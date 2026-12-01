@@ -1,0 +1,262 @@
+import SwiftUI
+
+@main
+struct C25KPhoneApp: App {
+    @State private var store = ProgressStore.shared
+    @State private var workout = PhoneWorkout.shared
+
+    var body: some Scene {
+        WindowGroup {
+            TabView {
+                Tab("Plan", systemImage: "calendar") { NavigationStack { PlanView() } }
+                Tab("History", systemImage: "clock.arrow.circlepath") { NavigationStack { HistoryView() } }
+                Tab("Settings", systemImage: "gearshape") { NavigationStack { SettingsView() } }
+            }
+            .tint(.orange)
+            .environment(store)
+            .environment(workout)
+            .fullScreenCover(isPresented: .constant(workout.isPresenting)) {
+                LiveRunView().environment(store).environment(workout)
+            }
+            .alert("Couldn't start run", isPresented: Binding(
+                get: { workout.errorMessage != nil }, set: { if !$0 { workout.errorMessage = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: { Text(workout.errorMessage ?? "") }
+            .task { await workout.requestAuthorization() }
+        }
+    }
+}
+
+extension SegmentKind {
+    var color: Color {
+        switch self {
+        case .run: .orange
+        case .walk: .green
+        case .warmup, .cooldown: .cyan
+        }
+    }
+}
+
+// MARK: Plan
+
+struct PlanView: View {
+    @Environment(ProgressStore.self) private var store
+
+    var body: some View {
+        List {
+            Section {
+                ProgressHeader()
+            }
+            ForEach(1...9, id: \.self) { week in
+                Section("Week \(week)") {
+                    ForEach(C25KPlan.days.filter { $0.week == week }) { day in
+                        NavigationLink { DayDetailView(day: day) } label: { DayRow(day: day) }
+                            .swipeActions {
+                                if store.isDone(day) {
+                                    Button("Not done") { store.markNotDone(day) }.tint(.gray)
+                                } else {
+                                    Button("Done") { store.markDone(day) }.tint(.green)
+                                }
+                            }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Couch to 5K")
+    }
+}
+
+struct ProgressHeader: View {
+    @Environment(ProgressStore.self) private var store
+
+    var body: some View {
+        let total = C25KPlan.days.count
+        HStack(spacing: 16) {
+            ZStack {
+                Circle().stroke(.orange.opacity(0.2), lineWidth: 10)
+                Circle().trim(from: 0, to: Double(store.completedCount) / Double(total))
+                    .stroke(.orange, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Text("\(store.completedCount)/\(total)").font(.headline.monospacedDigit())
+            }
+            .frame(width: 72, height: 72)
+            VStack(alignment: .leading, spacing: 4) {
+                if let next = store.nextDay {
+                    Text("Up next").font(.caption).foregroundStyle(.secondary)
+                    Text(next.title).font(.title3.bold())
+                    Text(next.summary).font(.footnote).foregroundStyle(.secondary)
+                } else {
+                    Text("Program complete 🎉").font(.title3.bold())
+                    Text("You can run 5K. Keep it going!").font(.footnote)
+                }
+            }
+        }
+        .padding(.vertical, 6)
+        if let next = store.nextDay {
+            StartRunButton(day: next)
+            Text("Or start it from the watch when you leave your phone at home.")
+                .font(.caption2).foregroundStyle(.secondary)
+        }
+    }
+}
+
+struct DayRow: View {
+    @Environment(ProgressStore.self) private var store
+    let day: PlanDay
+
+    var body: some View {
+        HStack {
+            Image(systemName: store.isDone(day) ? "checkmark.circle.fill" : (store.nextDay == day ? "play.circle.fill" : "circle"))
+                .foregroundStyle(store.isDone(day) ? .green : (store.nextDay == day ? .orange : .secondary))
+                .font(.title3)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text("Day \(day.day)").font(.body.weight(.medium))
+                    Spacer()
+                    Text(Format.clock(day.totalSeconds)).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                }
+                SegmentBar(segments: day.segments).frame(height: 6)
+                Text(day.summary).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// Proportional colored bar of a day's segments.
+struct SegmentBar: View {
+    let segments: [Segment]
+
+    var body: some View {
+        GeometryReader { geo in
+            let total = Double(segments.reduce(0) { $0 + $1.seconds })
+            HStack(spacing: 1) {
+                ForEach(Array(segments.enumerated()), id: \.offset) { _, s in
+                    s.kind.color.frame(width: max(1, geo.size.width * Double(s.seconds) / total - 1))
+                }
+            }
+            .clipShape(Capsule())
+        }
+    }
+}
+
+struct DayDetailView: View {
+    @Environment(ProgressStore.self) private var store
+    let day: PlanDay
+
+    var body: some View {
+        List {
+            Section {
+                SegmentBar(segments: day.segments).frame(height: 14)
+                LabeledContent("Total", value: Format.clock(day.totalSeconds))
+                LabeledContent("Running", value: Format.clock(day.runSeconds))
+            }
+            Section("Segments") {
+                ForEach(Array(day.segments.enumerated()), id: \.offset) { _, s in
+                    HStack {
+                        Circle().fill(s.kind.color).frame(width: 10)
+                        Text(s.kind.title)
+                        Spacer()
+                        Text(Format.clock(s.seconds)).monospacedDigit().foregroundStyle(.secondary)
+                    }
+                }
+            }
+            let runs = store.records.filter { $0.dayID == day.id }
+            if !runs.isEmpty {
+                Section("Your runs") { ForEach(runs) { RecordRow(record: $0) } }
+            }
+            Section {
+                StartRunButton(day: day)
+            }
+            Section {
+                if store.isDone(day) {
+                    Button("Mark as not done", role: .destructive) { store.markNotDone(day) }
+                } else {
+                    Button("Mark as done") { store.markDone(day) }
+                }
+            }
+        }
+        .navigationTitle(day.title)
+    }
+}
+
+// MARK: History
+
+struct HistoryView: View {
+    @Environment(ProgressStore.self) private var store
+
+    var body: some View {
+        List {
+            ForEach(store.records) { RecordRow(record: $0, showDay: true) }
+                .onDelete { idx in idx.map { store.records[$0] }.forEach(store.delete) }
+        }
+        .overlay {
+            if store.records.isEmpty {
+                ContentUnavailableView("No runs yet", systemImage: "figure.run",
+                                       description: Text("Runs you finish on your Apple Watch show up here."))
+            }
+        }
+        .navigationTitle("History")
+    }
+}
+
+struct RecordRow: View {
+    @Environment(ProgressStore.self) private var store
+    let record: RunRecord
+    var showDay = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                if showDay { Text(record.planDay?.title ?? record.dayID).font(.body.weight(.medium)) }
+                if !record.completed { Text("ENDED EARLY").font(.caption2.bold()).foregroundStyle(.yellow) }
+                if record.source == .manual { Text("MANUAL").font(.caption2.bold()).foregroundStyle(.secondary) }
+                Spacer()
+                Text(record.date, format: .dateTime.month().day().hour().minute())
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            HStack(spacing: 14) {
+                Label(Format.clock(record.activeSeconds), systemImage: "clock")
+                if let d = record.distanceMeters {
+                    Label(Format.distance(d, metric: store.settings.useMetric), systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+                }
+                if let hr = record.averageHeartRate { Label("\(Int(hr))", systemImage: "heart.fill") }
+            }
+            .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+        }
+    }
+}
+
+// MARK: Settings
+
+struct SettingsView: View {
+    @Environment(ProgressStore.self) private var store
+    @State private var confirmReset = false
+
+    var body: some View {
+        @Bindable var store = store
+        Form {
+            Section {
+                Toggle("Voice cues", isOn: $store.settings.voiceCues)
+                Toggle("Haptics", isOn: $store.settings.haptics)
+                Picker("Speak cues on", selection: $store.settings.cueOutput) {
+                    ForEach(CueOutput.allCases, id: \.self) { Text($0.label).tag($0) }
+                }
+                Picker("Audio on watch", selection: $store.settings.audioRoute) {
+                    ForEach(AudioRoute.allCases, id: \.self) { Text($0.label).tag($0) }
+                }
+            } header: { Text("During runs") } footer: {
+                Text("Cues come from the device you start on, so whichever one your headphones are paired to. If the iPhone loses touch with the watch mid-run, the watch takes over. Haptics always play on the watch.\n\n“Duck music” lowers your music while a cue speaks. If cues come out of the watch speaker instead of your headphones, switch to “Headphones only” — it routes reliably to Bluetooth but pauses other audio during the run.")
+            }
+            Section("Units") {
+                Toggle("Use kilometres", isOn: $store.settings.useMetric)
+            }
+            Section {
+                Button("Reset all progress", role: .destructive) { confirmReset = true }
+            } footer: { Text("Settings and progress sync with your Apple Watch.") }
+        }
+        .navigationTitle("Settings")
+        .confirmationDialog("Reset all progress?", isPresented: $confirmReset, titleVisibility: .visible) {
+            Button("Reset", role: .destructive) { store.resetAll() }
+        } message: { Text("This clears every completed run on both phone and watch.") }
+    }
+}

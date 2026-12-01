@@ -1,0 +1,81 @@
+# C25K — Couch to 5K for Apple Watch + iPhone
+
+Built for running with **just the watch and headphones**: the watch app is standalone
+(no phone needed on the run). It keeps itself alive with a HealthKit workout session, so
+cues keep firing when the screen is off or your wrist is down.
+
+## What's here
+
+| Folder | What |
+|---|---|
+| `Shared/` | 9-week plan (27 runs, 5-min warm-up and cool-down), interval timeline and cue logic, progress store that syncs between phone and watch |
+| `Watch/` | Workout engine (HKWorkoutSession, heart rate, GPS distance and route, saves to Health), voice and haptic cues, watch screens |
+| `iOS/` | Plan overview, run history, settings |
+| `Tests/` | Unit tests for the plan and timing |
+
+## Starting a run: phone or watch
+
+- **Watch only (phone at home):** press Start on the watch. Everything runs on the watch.
+- **Phone with you:** press **Start on Apple Watch** on the phone. The phone opens the watch
+  app into the run (it uses HealthKit's `startWatchApp`). The watch still does the timing,
+  heart rate, GPS and saving. The phone shows a live screen (countdown ring, next segment,
+  heart rate, distance) with its own Pause, Skip and End buttons.
+- A run you start on the watch also appears live on the phone if the phone is nearby.
+
+**Which device speaks the cues:** set in Settings › Speak cues on. The default, *Device I
+start on*, assumes your headphones are paired to the device you started on. *Watch* or
+*iPhone* forces one. If the phone loses its connection mid-run, the watch speaks the cues.
+Haptics always play on the watch.
+
+**During a run (watch):** swipe left for Pause / Skip / End. The main screen shows the current
+segment, a countdown ring, heart rate, distance, what's next and how long is left.
+
+**Cues:** spoken at each segment start, plus "Get ready to run" (10 s before a run),
+"Halfway" (runs of 8 min or longer), "One minute left" (runs of 3 min or longer), "Ten seconds",
+and "Workout complete". Each cue also gives a distinct haptic (run = up, walk = down).
+
+## Install on your devices
+
+1. Open the project in Xcode:
+   ```bash
+   open C25K.xcodeproj
+   ```
+   (After editing `project.yml`, regenerate it with `xcodegen generate`.)
+2. Select each target (**C25K**, **C25KWatch**) › Signing & Capabilities › choose your Team.
+   If the bundle ID is taken, change `dev.c25k.app` in `project.yml` (keep the watch ID as
+   `<app id>.watchkitapp` and update `WKCompanionAppBundleIdentifier`), then regenerate.
+3. Run the **C25K** scheme on your iPhone. The watch app installs with it. Or run the
+   **C25KWatch** scheme straight onto the Ultra.
+4. On the watch, open C25K once and allow Health and Location.
+
+A free Apple ID works, but apps installed with one expire after 7 days. A paid developer
+account ($99 a year) lasts a year and lets you use TestFlight.
+
+## ⚠️ Test the audio on your Ultra first
+
+watchOS is inconsistent about sending short speech to Bluetooth headphones. Settings › Audio
+offers two modes:
+
+- **Duck music** (default): your music keeps playing and is lowered while a cue speaks.
+  On some watchOS versions the speech may come out of the watch speaker instead of your
+  headphones.
+- **Headphones only**: uses a long-form audio session, which reliably goes to Bluetooth
+  headphones, but it pauses other audio (such as the Music app) for the whole run.
+
+Do a quick test walk with each mode. Haptics always fire either way.
+
+## Ideas for later
+
+- Map the Ultra's Action button to start and skip (App Intents)
+- A phone-only mode (no watch)
+- Recover a workout if the app crashes mid-run (`handleActiveWorkoutRecovery`)
+- Complications and Smart Stack widget showing the next run
+
+## Things only a real phone and watch can verify
+
+None of these can run in the simulator. Check them on your first runs:
+1. Phone **Start on Apple Watch** opens the run on the watch, with the day you picked.
+2. The phone's live screen stays current, and its Pause, Skip and End buttons control the watch.
+3. With the phone locked in your pocket, cues still speak through your headphones.
+   (The iPhone app has the background audio mode for this.)
+4. Walk out of range of the phone mid-run: the watch should start speaking the cues itself.

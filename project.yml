@@ -1,0 +1,81 @@
+name: C25K
+options:
+  bundleIdPrefix: dev.c25k
+  deploymentTarget:
+    iOS: "26.0"
+    watchOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""   # set your Apple team ID here (or in Xcode › Signing)
+    CODE_SIGN_STYLE: Automatic
+targets:
+  C25K:
+    type: application
+    platform: iOS
+    sources: [iOS, Shared]
+    dependencies:
+      - target: C25KWatch
+    entitlements:
+      path: iOS/C25K.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+    info:
+      path: iOS/Info.plist
+      properties:
+        CFBundleDisplayName: C25K
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [audio]
+        NSHealthShareUsageDescription: Shows your C25K runs from Apple Health.
+        NSHealthUpdateUsageDescription: Saves your C25K runs to Apple Health.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.c25k.app
+        GENERATE_INFOPLIST_FILE: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+  C25KWatch:
+    type: application
+    platform: watchOS
+    sources: [Watch, Shared]
+    entitlements:
+      path: Watch/C25KWatch.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+    info:
+      path: Watch/Info.plist
+      properties:
+        CFBundleDisplayName: C25K
+        WKApplication: true
+        WKRunsIndependentlyOfCompanionApp: true
+        WKCompanionAppBundleIdentifier: dev.c25k.app
+        WKBackgroundModes: [workout-processing]
+        NSHealthShareUsageDescription: Reads heart rate and distance during your runs.
+        NSHealthUpdateUsageDescription: Saves your C25K runs as workouts in Apple Health.
+        NSLocationWhenInUseUsageDescription: Uses GPS to measure distance and map your run.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.c25k.app.watchkitapp
+        GENERATE_INFOPLIST_FILE: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+  C25KTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: C25K
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  C25K:
+    build:
+      targets: {C25K: all, C25KTests: [test]}
+    test:
+      targets: [C25KTests]
+  C25KWatch:
+    build:
+      targets: {C25KWatch: all}

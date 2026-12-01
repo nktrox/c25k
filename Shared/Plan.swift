@@ -1,0 +1,119 @@
+import Foundation
+
+enum SegmentKind: String, Codable, Sendable {
+    case warmup, run, walk, cooldown
+
+    var isRun: Bool { self == .run }
+
+    var title: String {
+        switch self {
+        case .warmup: "Warm-up walk"
+        case .run: "Run"
+        case .walk: "Walk"
+        case .cooldown: "Cool-down walk"
+        }
+    }
+}
+
+struct Segment: Codable, Hashable, Sendable {
+    let kind: SegmentKind
+    let seconds: Int
+}
+
+struct PlanDay: Identifiable, Codable, Hashable, Sendable {
+    let week: Int
+    let day: Int
+    let segments: [Segment]
+
+    var id: String { "w\(week)d\(day)" }
+    var title: String { "Week \(week) · Day \(day)" }
+    var shortTitle: String { "W\(week) D\(day)" }
+    var totalSeconds: Int { segments.reduce(0) { $0 + $1.seconds } }
+    var runSeconds: Int { segments.filter(\.kind.isRun).reduce(0) { $0 + $1.seconds } }
+
+    /// Main set without warm-up / cool-down.
+    var mainSet: [Segment] { segments.filter { $0.kind == .run || $0.kind == .walk } }
+
+    /// e.g. "8 × (Run 1:00 · Walk 1:30)" or "Run 5:00 · Walk 3:00 · Run 5:00"
+    var summary: String {
+        let main = mainSet
+        func label(_ s: Segment) -> String { "\(s.kind == .run ? "Run" : "Walk") \(Format.clock(s.seconds))" }
+        for period in 1...max(1, main.count / 2) where main.count % period == 0 {
+            let unit = Array(main.prefix(period))
+            let reps = main.count / period
+            if reps > 1, (0..<reps).allSatisfy({ Array(main[$0 * period ..< ($0 + 1) * period]) == unit }) {
+                return "\(reps) × (" + unit.map(label).joined(separator: " · ") + ")"
+            }
+        }
+        return main.map(label).joined(separator: " · ")
+    }
+}
+
+/// The classic 9-week Couch to 5K program, 3 runs per week, each with a
+/// 5-minute warm-up walk and 5-minute cool-down walk.
+enum C25KPlan {
+    static let warmupSeconds = 300
+    static let cooldownSeconds = 300
+
+    static let days: [PlanDay] = {
+        var out: [PlanDay] = []
+        for week in 1...9 {
+            for day in 1...3 {
+                out.append(PlanDay(week: week, day: day,
+                                   segments: [Segment(kind: .warmup, seconds: warmupSeconds)]
+                                       + mainSet(week: week, day: day)
+                                       + [Segment(kind: .cooldown, seconds: cooldownSeconds)]))
+            }
+        }
+        return out
+    }()
+
+    static func day(id: String) -> PlanDay? { days.first { $0.id == id } }
+
+    private static func r(_ minutes: Double) -> Segment { Segment(kind: .run, seconds: Int(minutes * 60)) }
+    private static func w(_ minutes: Double) -> Segment { Segment(kind: .walk, seconds: Int(minutes * 60)) }
+    private static func repeated(_ unit: [Segment], _ n: Int) -> [Segment] { (0..<n).flatMap { _ in unit } }
+
+    private static func mainSet(week: Int, day: Int) -> [Segment] {
+        switch (week, day) {
+        case (1, _): repeated([r(1), w(1.5)], 8)
+        case (2, _): repeated([r(1.5), w(2)], 6)
+        case (3, _): repeated([r(1.5), w(1.5), r(3), w(3)], 2)
+        case (4, _): [r(3), w(1.5), r(5), w(2.5), r(3), w(1.5), r(5)]
+        case (5, 1): [r(5), w(3), r(5), w(3), r(5)]
+        case (5, 2): [r(8), w(5), r(8)]
+        case (5, 3): [r(20)]
+        case (6, 1): [r(5), w(3), r(8), w(3), r(5)]
+        case (6, 2): [r(10), w(3), r(10)]
+        case (6, 3): [r(22)]
+        case (7, _): [r(25)]
+        case (8, _): [r(28)]
+        default: [r(30)]
+        }
+    }
+}
+
+enum Format {
+    /// 90 -> "1:30", 3725 -> "1:02:05"
+    static func clock(_ seconds: Int) -> String {
+        let s = max(0, seconds)
+        if s >= 3600 { return String(format: "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60) }
+        return String(format: "%d:%02d", s / 60, s % 60)
+    }
+
+    /// Spoken duration: 90 -> "1 and a half minutes", 60 -> "1 minute", 45 -> "45 seconds"
+    static func spoken(_ seconds: Int) -> String {
+        if seconds < 60 { return "\(seconds) seconds" }
+        let mins = seconds / 60, rem = seconds % 60
+        let m = mins == 1 ? "1 minute" : "\(mins) minutes"
+        switch rem {
+        case 0: return m
+        case 30: return mins == 1 ? "1 and a half minutes" : "\(mins) and a half minutes"
+        default: return "\(m) \(rem) seconds"
+        }
+    }
+
+    static func distance(_ meters: Double, metric: Bool) -> String {
+        metric ? String(format: "%.2f km", meters / 1000) : String(format: "%.2f mi", meters / 1609.344)
+    }
+}
