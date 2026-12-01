@@ -22,7 +22,12 @@ struct C25KPhoneApp: App {
                 get: { workout.errorMessage != nil }, set: { if !$0 { workout.errorMessage = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(workout.errorMessage ?? "") }
-            .task { await workout.requestAuthorization() }
+            .task {
+                #if DEBUG
+                workout.showDemoIfRequested()
+                #endif
+                await workout.requestAuthorization()
+            }
         }
     }
 }

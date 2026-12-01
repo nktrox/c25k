@@ -114,9 +114,8 @@ final class WorkoutManager: NSObject {
             builder = b
             routeBuilder = HKWorkoutRouteBuilder(healthStore: health, device: nil)
             s.startActivity(with: startDate)
-            try await b.beginCollection(at: startDate)
         } catch {
-            // Simulator / no Health permission: still run the timer and cues.
+            // No Health permission: still run the timer and cues.
             session = nil
             builder = nil
         }
@@ -131,9 +130,13 @@ final class WorkoutManager: NSObject {
         phase = .running
         startTicker()
 
-        // Mirror to the phone if it's around. Without a phone this just fails quietly.
-        if let s = session {
+        // HealthKit setup finishes in the background so a slow or failing HealthKit
+        // never delays the timer and cues. Then mirror to the phone if it's around;
+        // without a phone that just fails quietly.
+        if let s = session, let b = builder {
+            let start = startDate
             Task {
+                try? await b.beginCollection(at: start)
                 do {
                     try await s.startMirroringToCompanionDevice()
                     phoneConnected = true

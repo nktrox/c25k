@@ -75,6 +75,15 @@ final class PhoneWorkout: NSObject {
         }
     }
 
+    #if DEBUG
+    /// Simulator testing: launch with `-demoLive w3d1` to show the live screen with sample data.
+    func showDemoIfRequested() {
+        guard let id = UserDefaults.standard.string(forKey: "demoLive"), C25KPlan.day(id: id) != nil else { return }
+        status = LiveStatus(dayID: id, paused: false, accumulated: 330, resumedAt: .now,
+                            heartRate: 152, distance: 820)
+    }
+    #endif
+
     func send(_ command: RemoteCommand) {
         guard let session else { return }
         let data = LiveMessage.command(command).data

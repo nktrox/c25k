@@ -20,7 +20,16 @@ struct C25KWatchApp: App {
             WatchRootView()
                 .environment(workout)
                 .environment(store)
-                .task { await workout.requestAuthorization() }
+                .task {
+                    #if DEBUG
+                    // Simulator testing: launch with `-autostart w1d1` to jump straight into a run.
+                    if let id = UserDefaults.standard.string(forKey: "autostart"), let day = C25KPlan.day(id: id) {
+                        await workout.start(day)
+                        return
+                    }
+                    #endif
+                    await workout.requestAuthorization()
+                }
         }
     }
 }
