@@ -1,0 +1,8 @@
+// Signing settings. Defaults for anyone who clones the repo.
+// Put your own team and bundle ID in Local.xcconfig (not committed), e.g.
+//   DEVELOPMENT_TEAM = ABCDE12345
+//   C25K_BUNDLE_ID = com.yourname.c25k
+DEVELOPMENT_TEAM =
+C25K_BUNDLE_ID = dev.c25k.app
+
+#include? "Local.xcconfig"

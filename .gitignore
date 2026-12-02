@@ -6,3 +6,5 @@ build/
 .swiftpm/
 # macOS
 .DS_Store
+# Personal signing (team ID, bundle ID)
+Local.xcconfig
