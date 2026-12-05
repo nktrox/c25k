@@ -10,16 +10,19 @@ import WatchKit
 ///  • .headphones — .longFormAudio policy, activated once at workout start; reliably
 ///                  routes to Bluetooth, but pauses other audio for the whole run.
 @MainActor
-final class CueSpeaker: NSObject, AVSpeechSynthesizerDelegate {
-    private let synth = AVSpeechSynthesizer()
+final class CueSpeaker {
+    private let audio = CueAudio()
     private var route: AudioRoute = .prompts
     private var voiceEnabled = true
     private var hapticsEnabled = true
     private var longFormActive = false
 
-    override init() {
-        super.init()
-        synth.delegate = self
+    init() {
+        // Release the session after each prompt so ducked music comes back up.
+        audio.onIdle = { [weak self] in
+            guard let self, self.route == .prompts else { return }
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
     }
 
     /// `speechOnPhone`: cues are expected to play on the iPhone, so don't take over the
@@ -57,15 +60,11 @@ final class CueSpeaker: NSObject, AVSpeechSynthesizerDelegate {
         if route == .prompts {
             try? AVAudioSession.sharedInstance().setActive(true)
         }
-        let u = AVSpeechUtterance(string: text)
-        u.voice = AVSpeechSynthesisVoice(language: AVSpeechSynthesisVoice.currentLanguageCode())
-        u.volume = 1
-        u.prefersAssistiveTechnologySettings = false
-        synth.speak(u)
+        audio.play(text)
     }
 
     func stop() {
-        synth.stopSpeaking(at: .word)
+        audio.stop()
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         longFormActive = false
     }
@@ -82,14 +81,6 @@ final class CueSpeaker: NSObject, AVSpeechSynthesizerDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { device.play(.directionDown) }
         case .notice: device.play(.notification)
         case .finish: device.play(.success)
-        }
-    }
-
-    // Release the session after each prompt so ducked music comes back up.
-    nonisolated func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) {
-        Task { @MainActor in
-            guard self.route == .prompts, !self.synth.isSpeaking else { return }
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
     }
 }

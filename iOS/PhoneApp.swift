@@ -246,6 +246,7 @@ struct SettingsView: View {
                 Picker("Speak cues on", selection: $store.settings.cueOutput) {
                     ForEach(CueOutput.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
+                Button("Play sample cue", systemImage: "play.circle") { VoicePreview.shared.play() }
                 Picker("Audio on watch", selection: $store.settings.audioRoute) {
                     ForEach(AudioRoute.allCases, id: \.self) { Text($0.label).tag($0) }
                 }

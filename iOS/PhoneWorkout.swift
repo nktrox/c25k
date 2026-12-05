@@ -154,12 +154,11 @@ extension PhoneWorkout: HKWorkoutSessionDelegate {
 
 /// Speaks cues on the iPhone (to whatever headphones are connected), lowering music.
 @MainActor
-final class PhoneSpeaker: NSObject, AVSpeechSynthesizerDelegate {
-    private let synth = AVSpeechSynthesizer()
+final class PhoneSpeaker {
+    private let audio = CueAudio()
 
-    override init() {
-        super.init()
-        synth.delegate = self
+    init() {
+        audio.onIdle = { [weak self] in self?.deactivate() }
     }
 
     func activate() {
@@ -169,18 +168,10 @@ final class PhoneSpeaker: NSObject, AVSpeechSynthesizerDelegate {
 
     func say(_ text: String) {
         try? AVAudioSession.sharedInstance().setActive(true)
-        let u = AVSpeechUtterance(string: text)
-        u.voice = AVSpeechSynthesisVoice(language: AVSpeechSynthesisVoice.currentLanguageCode())
-        synth.speak(u)
+        audio.play(text)
     }
 
     func deactivate() {
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-    }
-
-    nonisolated func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) {
-        Task { @MainActor in
-            if !self.synth.isSpeaking { self.deactivate() }
-        }
     }
 }

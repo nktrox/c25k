@@ -22,6 +22,12 @@ struct C25KWatchApp: App {
                 .environment(store)
                 .task {
                     #if DEBUG
+                    // Simulator testing: `-voiceSample 1` plays the sample cue.
+                    if UserDefaults.standard.bool(forKey: "voiceSample") {
+                        print("C25K sample clip:", CueClips.url(for: CueClips.sample)?.lastPathComponent ?? "missing")
+                        try? await Task.sleep(for: .seconds(1))
+                        VoicePreview.shared.play()
+                    }
                     // Simulator testing: launch with `-autostart w1d1` to jump straight into a run.
                     if let id = UserDefaults.standard.string(forKey: "autostart"), let day = C25KPlan.day(id: id) {
                         await workout.start(day)
@@ -70,6 +76,10 @@ struct HomeView: View {
     @Environment(WorkoutManager.self) private var workout
     @Environment(ProgressStore.self) private var store
     @State private var picked: PlanDay?
+    #if DEBUG
+    // Simulator testing: launch with `-showSettings 1` to open Settings.
+    @State private var showSettings = UserDefaults.standard.bool(forKey: "showSettings")
+    #endif
 
     private var day: PlanDay? { picked ?? store.nextDay }
 
@@ -107,6 +117,9 @@ struct HomeView: View {
             }
         }
         .navigationTitle("C25K")
+        #if DEBUG
+        .navigationDestination(isPresented: $showSettings) { WatchSettingsView() }
+        #endif
     }
 }
 
@@ -152,6 +165,7 @@ struct WatchSettingsView: View {
             Picker("Audio", selection: $store.settings.audioRoute) {
                 ForEach(AudioRoute.allCases, id: \.self) { Text($0.label).tag($0) }
             }
+            Button("Play sample cue", systemImage: "play.circle") { VoicePreview.shared.play() }
             Picker("Speak cues on", selection: $store.settings.cueOutput) {
                 ForEach(CueOutput.allCases, id: \.self) { Text($0.label).tag($0) }
             }

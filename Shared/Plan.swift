@@ -113,6 +113,11 @@ enum Format {
         }
     }
 
+    /// For use before a noun: "5-minute walk".
+    static func spokenAdjective(_ seconds: Int) -> String {
+        seconds % 60 == 0 && seconds >= 60 ? "\(seconds / 60)-minute" : spoken(seconds)
+    }
+
     static func distance(_ meters: Double, metric: Bool) -> String {
         metric ? String(format: "%.2f km", meters / 1000) : String(format: "%.2f mi", meters / 1609.344)
     }

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Re-render the pre-recorded cues (Shared/Cues) after changing any cue wording.
+# Uses the Mac's system voice: System Settings › Accessibility › Read & Speak.
+set -e
+cd "$(dirname "$0")/.."
+bin="${TMPDIR:-/tmp}/c25k-make-cues"
+swiftc -O -o "$bin" Shared/Plan.swift Shared/Timeline.swift Shared/CueClips.swift scripts/make-cues/main.swift
+"$bin" Shared/Cues

@@ -69,7 +69,7 @@ struct Timeline: Sendable {
             let dur = Format.spoken(seg.seconds)
             switch seg.kind {
             case .warmup:
-                cues.append(Cue(at: at, text: "Starting week \(plan.week), day \(plan.day). Warm up with a brisk \(dur) walk.", haptic: .walk))
+                cues.append(Cue(at: at, text: "Starting week \(plan.week), day \(plan.day). Warm up with a brisk \(Format.spokenAdjective(seg.seconds)) walk.", haptic: .walk))
             case .run:
                 runNumber += 1
                 let which = runCount > 1 ? (runNumber == runCount ? " Last run!" : " Run \(runNumber) of \(runCount).") : ""
@@ -77,7 +77,7 @@ struct Timeline: Sendable {
             case .walk:
                 cues.append(Cue(at: at, text: "Walk for \(dur).", haptic: .walk))
             case .cooldown:
-                cues.append(Cue(at: at, text: "Great work, that's the last run. Cool down with a \(dur) walk.", haptic: .walk))
+                cues.append(Cue(at: at, text: "Great work, that's the last run. Cool down with a \(Format.spokenAdjective(seg.seconds)) walk.", haptic: .walk))
             }
 
             // In-segment encouragement for longer runs.

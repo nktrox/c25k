@@ -7,24 +7,179 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0160D13D1139B5510EB17758 /* walk-for-2-and-a-half-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 1BFF81760D3D7BD293797055 /* walk-for-2-and-a-half-minutes.m4a */; };
+		01651F8AA4F9A1436FB7A505 /* starting-week-2-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 65684E0D448493AD3471E565 /* starting-week-2-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		040D2E477B2B1C206C306070 /* great-work-that-s-the-last-run-cool-down-with-a-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 3D0BF74C98BF71D5E1A202C2 /* great-work-that-s-the-last-run-cool-down-with-a-5-minute-walk.m4a */; };
+		050824D0F6486F3FBCB48990 /* starting-week-6-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = C67B311BED63B6C4D8F42D10 /* starting-week-6-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		07124E9D0656007DCA9C7548 /* start-running-for-5-minutes-run-2-of-3.m4a in Resources */ = {isa = PBXBuildFile; fileRef = E753BBBFF5FD6CCFB4F5721C /* start-running-for-5-minutes-run-2-of-3.m4a */; };
+		09B58A650FB6A5EA8FD92683 /* starting-week-9-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 1E07B23619F603CCC16983F4 /* starting-week-9-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		09F7D7055DD5AD9E1230345A /* starting-week-6-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = DAB18BDFEE31E00DA52F85EA /* starting-week-6-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		0AC7D4DD2D315858475C83DE /* starting-week-2-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = F13DF724C62D6BB58D9B5D0F /* starting-week-2-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		0C302B495F2891516983E2FA /* CueClips.swift in Sources */ = {isa = PBXBuildFile; fileRef = F06EEAAD742858AAC5E5CCAA /* CueClips.swift */; };
+		0C58568417181D680158967F /* start-running-for-20-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 4AB16BFFFA7818BE7D30E556 /* start-running-for-20-minutes.m4a */; };
+		0CF8169FAF064C503C54290B /* start-running-for-1-and-a-half-minutes-run-3-of-4.m4a in Resources */ = {isa = PBXBuildFile; fileRef = EAE1C4D581C835F77F7D1CAA /* start-running-for-1-and-a-half-minutes-run-3-of-4.m4a */; };
+		1039FC135F46F93A8D6151BC /* starting-week-1-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 8D06496D016F5EC279906B4E /* starting-week-1-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		111C8C974AD9DEDEE881239E /* walk-for-5-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 47EC024865DEEC6192FD0CC9 /* walk-for-5-minutes.m4a */; };
+		15BC28CFB4BBB876909FD711 /* start-running-for-1-minute-run-7-of-8.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 3FFDEC3BF4969272BDB269AF /* start-running-for-1-minute-run-7-of-8.m4a */; };
+		164183AEA874E5239CE75AE4 /* start-running-for-8-minutes-run-2-of-3.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 3A7A8E93731FECD56EBAF641 /* start-running-for-8-minutes-run-2-of-3.m4a */; };
 		193185EEA3A232156B28D998 /* LiveMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8347815FBA18C54D9FA7931C /* LiveMessages.swift */; };
+		19551A97E296B95C28511873 /* start-running-for-8-minutes-run-2-of-3.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 3A7A8E93731FECD56EBAF641 /* start-running-for-8-minutes-run-2-of-3.m4a */; };
+		1A1F26EBF625E6C420C402E5 /* start-running-for-1-minute-last-run.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 565D9714CA1148B7ABDCB2EB /* start-running-for-1-minute-last-run.m4a */; };
+		1C62EBBF2D4690C14056C82C /* start-running-for-22-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 161EA1AC6B4F662F3B9B70F1 /* start-running-for-22-minutes.m4a */; };
+		1E40B139C165851716F14412 /* start-running-for-1-minute-run-2-of-8.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 42EBD1EDDF694AB352F35A53 /* start-running-for-1-minute-run-2-of-8.m4a */; };
+		204EFB58A6EB5DB8E23D513A /* starting-week-3-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 74362218A301C06DCDB37EAA /* starting-week-3-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		205083CFCA75E4EFDA429886 /* workout-ended.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 043D12E5D8FE268CE983C565 /* workout-ended.m4a */; };
+		207D86CF78DD60B2C300CD00 /* starting-week-1-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = B1B602BAE7A9F1AAEC56B104 /* starting-week-1-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */; };
 		21E1D7FEF77EC1881C770C13 /* WatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7341F18CD34C69902F3A4BF9 /* WatchApp.swift */; };
 		2210496C6BED79E241823374 /* PhoneWorkout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F9F6402385B8CFC61E3A992 /* PhoneWorkout.swift */; };
+		226DE3AFDFEDC4233D83D612 /* CueClipTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92DF7C13BBF1ACEB1915C7D4 /* CueClipTests.swift */; };
 		252B7E7973CE8E94A62DA14A /* Timeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CAD207F52CDAE4A210D044 /* Timeline.swift */; };
+		27E0CCC8842BE42792F67B97 /* starting-week-9-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = EB1E66833C93EEE794B1DD95 /* starting-week-9-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		2831141BA1724FA5F518A9B1 /* starting-week-7-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = B8E7354AF80D3C2B0C21F977 /* starting-week-7-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		284322497D343452D391163B /* start-running-for-1-minute-run-7-of-8.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 3FFDEC3BF4969272BDB269AF /* start-running-for-1-minute-run-7-of-8.m4a */; };
+		2980A2E6FDEBA74850253EB3 /* get-ready-to-run.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 4DC2A51472E2F6B5EEE19EB8 /* get-ready-to-run.m4a */; };
+		2C62403B3433DBD600EF7275 /* starting-week-7-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = B8E7354AF80D3C2B0C21F977 /* starting-week-7-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		2E6B3FE508E47552AFCBB47E /* starting-week-7-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = D5EEC48207B046B7B010AA9B /* starting-week-7-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
 		32A7BF0F17CF355BABF0D35A /* Plan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 930BC06A5F6FC2804CBD8506 /* Plan.swift */; };
+		33F2A6B29E57E602BFB80129 /* start-running-for-28-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 08848B9CEC06F7652685A2BF /* start-running-for-28-minutes.m4a */; };
+		3569A1809383BB6F7B89444F /* start-running-for-8-minutes-last-run.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 23735C8ACCC4714903CCCADE /* start-running-for-8-minutes-last-run.m4a */; };
+		35772E6B838580F5AB1FC8E2 /* start-running-for-1-minute-run-6-of-8.m4a in Resources */ = {isa = PBXBuildFile; fileRef = AD859F10D61F9F911C9CBE62 /* start-running-for-1-minute-run-6-of-8.m4a */; };
+		3740E93CC2AAC0E163597F09 /* workout-ended.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 043D12E5D8FE268CE983C565 /* workout-ended.m4a */; };
+		37543144E0597A9DE922D5E3 /* start-running-for-1-and-a-half-minutes-run-5-of-6.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 88C7C7F2CAD1D110F941524F /* start-running-for-1-and-a-half-minutes-run-5-of-6.m4a */; };
+		37852A0CD88B5AEAA7704268 /* start-running-for-5-minutes-run-1-of-3.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 7E998524A64A8EF5E439AF23 /* start-running-for-5-minutes-run-1-of-3.m4a */; };
+		3987CFABE53FB2B8466C5241 /* starting-week-8-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 37B719A47E5B381584BA3F0D /* starting-week-8-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		3A7AA637F5D5AA3ACB63DEBE /* start-running-for-3-minutes-run-1-of-4.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 67B4A6E119B6D062BEA5DA53 /* start-running-for-3-minutes-run-1-of-4.m4a */; };
+		3F7DFC67540C80A6A2926038 /* start-running-for-10-minutes-last-run.m4a in Resources */ = {isa = PBXBuildFile; fileRef = D015515CE24CA5FCE00CE7D0 /* start-running-for-10-minutes-last-run.m4a */; };
+		3FE71B7EC2C9BADFCAD7EBA4 /* starting-week-7-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = E291340D58559E222B1B3CD9 /* starting-week-7-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		416495FCBCF77FADCB7271BD /* walk-for-2-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = AF2BF3F35B17F1D9818B7CD2 /* walk-for-2-minutes.m4a */; };
+		43CDF38AD78C0EA4C7BF9EC6 /* starting-week-3-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 74362218A301C06DCDB37EAA /* starting-week-3-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		44609B783BA969FC628191FE /* start-running-for-1-minute-last-run.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 565D9714CA1148B7ABDCB2EB /* start-running-for-1-minute-last-run.m4a */; };
+		4A5D70875143686E71A47BA7 /* start-running-for-20-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 4AB16BFFFA7818BE7D30E556 /* start-running-for-20-minutes.m4a */; };
+		4AA311353798ED088D3CBB0B /* start-running-for-1-and-a-half-minutes-run-3-of-6.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 1E490C081028E07C91CD425F /* start-running-for-1-and-a-half-minutes-run-3-of-6.m4a */; };
+		4DA0F9F0B9BA7E18575E1924 /* start-running-for-1-and-a-half-minutes-run-2-of-6.m4a in Resources */ = {isa = PBXBuildFile; fileRef = C169CADE8B265B552C30BEDC /* start-running-for-1-and-a-half-minutes-run-2-of-6.m4a */; };
+		4E65D3368A76B94F1F27A45B /* start-running-for-22-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 161EA1AC6B4F662F3B9B70F1 /* start-running-for-22-minutes.m4a */; };
+		4F2926063031F06B7E61E044 /* starting-week-2-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 75798B388D2DB084F5EFFAB2 /* starting-week-2-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		4FC812E1A12F871351428CAC /* walk-for-3-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = B7265D8BBFBF0F05A72AD6EE /* walk-for-3-minutes.m4a */; };
+		50D48A92206B6D71C24BE048 /* start-running-for-1-minute-run-2-of-8.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 42EBD1EDDF694AB352F35A53 /* start-running-for-1-minute-run-2-of-8.m4a */; };
+		513B517842D9B83269D02553 /* starting-week-3-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 357C3FDE6CF60F843D7612D5 /* starting-week-3-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
 		514E138B8A6AD719670D16FF /* WorkoutManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27615CD8C618C3B04DB895C7 /* WorkoutManager.swift */; };
+		542B35D4F284FD521792EF13 /* start-running-for-1-and-a-half-minutes-run-1-of-4.m4a in Resources */ = {isa = PBXBuildFile; fileRef = E9DC0D0951FDA3A621ACE796 /* start-running-for-1-and-a-half-minutes-run-1-of-4.m4a */; };
 		553391BDEC825B7ED89A0D43 /* C25KWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = FE590D2BC97A34B27DF8E4BA /* C25KWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		57F1A8CE5B7E8730B32ECAEB /* start-running-for-1-minute-run-6-of-8.m4a in Resources */ = {isa = PBXBuildFile; fileRef = AD859F10D61F9F911C9CBE62 /* start-running-for-1-minute-run-6-of-8.m4a */; };
+		59D487605F7942CF94A5CAF9 /* ten-seconds.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 3089B1515A253553DFBBBC0B /* ten-seconds.m4a */; };
+		5DE8956003273867EAA41FF2 /* start-running-for-1-minute-run-5-of-8.m4a in Resources */ = {isa = PBXBuildFile; fileRef = F8A0AA9B3335268E8F3D6A13 /* start-running-for-1-minute-run-5-of-8.m4a */; };
+		5FF57973ADF674DBA5F283BC /* start-running-for-5-minutes-run-2-of-4.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 452493171966F4A692E56F24 /* start-running-for-5-minutes-run-2-of-4.m4a */; };
+		621432D7D00EEC9BC1ECE93D /* starting-week-2-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 65684E0D448493AD3471E565 /* starting-week-2-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		6342FA65E6832F909463C0B9 /* start-running-for-1-minute-run-4-of-8.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 1FF497698A46590DA5A4A167 /* start-running-for-1-minute-run-4-of-8.m4a */; };
+		65D4C5ECE880E001C5E68C69 /* one-minute-left.m4a in Resources */ = {isa = PBXBuildFile; fileRef = CED02C13D5261529113BAEF2 /* one-minute-left.m4a */; };
+		673A730E8E0330699F044B23 /* walk-for-5-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 47EC024865DEEC6192FD0CC9 /* walk-for-5-minutes.m4a */; };
+		690482F9119D8038B010CAF8 /* start-running-for-1-minute-run-4-of-8.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 1FF497698A46590DA5A4A167 /* start-running-for-1-minute-run-4-of-8.m4a */; };
+		691821AD784622C445885D37 /* starting-week-1-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 8D06496D016F5EC279906B4E /* starting-week-1-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		6A3A95F7935269ECA71C2103 /* start-running-for-1-and-a-half-minutes-run-4-of-6.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 11BEF329359CFB7D3A87E984 /* start-running-for-1-and-a-half-minutes-run-4-of-6.m4a */; };
+		6ADBDED2CA769C8BE9D134CD /* start-running-for-5-minutes-run-2-of-3.m4a in Resources */ = {isa = PBXBuildFile; fileRef = E753BBBFF5FD6CCFB4F5721C /* start-running-for-5-minutes-run-2-of-3.m4a */; };
+		6B2EE9E475BDBBDA14AFDFEA /* start-running-for-3-minutes-run-1-of-4.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 67B4A6E119B6D062BEA5DA53 /* start-running-for-3-minutes-run-1-of-4.m4a */; };
+		718024A38C1ADFEB9F5A7A6B /* starting-week-6-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = A75BD75DD3726E62F83AE03D /* starting-week-6-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		7200F05AE03D861E6F985515 /* paused.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 846305F3A48DE283196483F2 /* paused.m4a */; };
+		744B99E4D330C280F79423C3 /* start-running-for-30-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = D1DF61E3248A01DA39258F54 /* start-running-for-30-minutes.m4a */; };
+		7755DAF2FCD235250CC02847 /* starting-week-8-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 3F667B436234B01121F0EAE5 /* starting-week-8-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		77877CEE8846B3DCE4DF825F /* CueVoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = E742F2EDB2A07A879EAA6C5F /* CueVoice.swift */; };
+		77BAC52451AAD30A39B1DAF0 /* get-ready-to-run.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 4DC2A51472E2F6B5EEE19EB8 /* get-ready-to-run.m4a */; };
+		78AF4883DD38BF6AE3DFA2B6 /* starting-week-4-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 4F1580580CB5AF2B39912D07 /* starting-week-4-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		7927D729A3EF19BA7129FD6A /* start-running-for-1-minute-run-3-of-8.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 319E74FD30C0F9BF6B280791 /* start-running-for-1-minute-run-3-of-8.m4a */; };
+		7D1C18A0F01FE9F9F8EABAC8 /* starting-week-7-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = E291340D58559E222B1B3CD9 /* starting-week-7-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
 		7EC3DCEE2BC169A3AC7E2BFB /* LiveMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8347815FBA18C54D9FA7931C /* LiveMessages.swift */; };
+		7ECC1C745917DF938AE89E3E /* start-running-for-5-minutes-run-2-of-4.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 452493171966F4A692E56F24 /* start-running-for-5-minutes-run-2-of-4.m4a */; };
+		7F4D0FD658DDE34A5354B83B /* start-running-for-10-minutes-run-1-of-2.m4a in Resources */ = {isa = PBXBuildFile; fileRef = B45DDC2259BB5FFBDD3312A5 /* start-running-for-10-minutes-run-1-of-2.m4a */; };
+		8108ECEF00F6A55A1A2C9071 /* starting-week-4-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 605EC4630C422FF1997BDA2E /* starting-week-4-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		81EAE3DD05419467D9F33091 /* starting-week-3-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 357C3FDE6CF60F843D7612D5 /* starting-week-3-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		84F965AD4585F996F25E9943 /* starting-week-1-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 6BC97124F9359F8D3F645122 /* starting-week-1-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		850909704923156E6E286695 /* starting-week-5-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = E1E905700CE83D20F48E6D94 /* starting-week-5-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		85A2F697710C958FA20F74F7 /* start-running-for-3-minutes-run-3-of-4.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 830BD6FF9E7739541970EAFB /* start-running-for-3-minutes-run-3-of-4.m4a */; };
 		86832D306CAA18A9207B673D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 05CB2665474F94B74DBBA938 /* Assets.xcassets */; };
 		87562D703669EFC8AFB31CF2 /* TimelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C64AD846D8AFE997565C66A9 /* TimelineTests.swift */; };
+		877E02BB35CA3C5ACB0E96A8 /* walk-for-1-and-a-half-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 4F2FF663CE6E52BC14C2CDA8 /* walk-for-1-and-a-half-minutes.m4a */; };
+		89FF251DD502A2F8E97BFC62 /* starting-week-5-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = E1E905700CE83D20F48E6D94 /* starting-week-5-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		8ACF01F27D08FE70C227885D /* starting-week-5-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 446D48D853FCA3EDBEF925E2 /* starting-week-5-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		8B4B7227DEF21787DDD5FE3E /* start-running-for-1-minute-run-3-of-8.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 319E74FD30C0F9BF6B280791 /* start-running-for-1-minute-run-3-of-8.m4a */; };
+		8C4FF84D00D98A9C78D28D46 /* start-running-for-1-and-a-half-minutes-run-3-of-6.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 1E490C081028E07C91CD425F /* start-running-for-1-and-a-half-minutes-run-3-of-6.m4a */; };
 		8F353FAE2E0BD815B3BC6D94 /* ProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40D0611A09DD957049F43217 /* ProgressStore.swift */; };
+		92C8A68714B59F8220FFAF4A /* start-running-for-5-minutes-last-run.m4a in Resources */ = {isa = PBXBuildFile; fileRef = EA3786E95EAE869E2A496BD0 /* start-running-for-5-minutes-last-run.m4a */; };
+		93092127F01EE716179D9FF1 /* start-running-for-30-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = D1DF61E3248A01DA39258F54 /* start-running-for-30-minutes.m4a */; };
+		94F756FB724CC625F903680A /* starting-week-6-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = A75BD75DD3726E62F83AE03D /* starting-week-6-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		959F33BB89892C54530614C9 /* starting-week-8-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 0991751A911707A2F38DA4D8 /* starting-week-8-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		98832F1125F2A66C8D376494 /* resuming.m4a in Resources */ = {isa = PBXBuildFile; fileRef = F13E5D2EBF9BE651D15829BC /* resuming.m4a */; };
+		9B3686C74DEE20C59F24C1F5 /* workout-complete-nice-job.m4a in Resources */ = {isa = PBXBuildFile; fileRef = E585394E5DED72CE36D12E0D /* workout-complete-nice-job.m4a */; };
+		9C3DE11EDC12C9B2A2B1F46E /* starting-week-8-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 3F667B436234B01121F0EAE5 /* starting-week-8-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		9EF04873D5AF4DA2383F853F /* starting-week-4-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = D43F641F363D772852F98A74 /* starting-week-4-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
 		9FB18D40BFCC039AE88DBBDE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 90A538478B6398796F5EAEF9 /* Assets.xcassets */; };
+		A0ABC01597E3AE84E8E07DEA /* starting-week-9-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 5D157A0DE21C3F0F161C62A2 /* starting-week-9-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		A0D91E00B9D57955E97BE3AB /* ten-seconds.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 3089B1515A253553DFBBBC0B /* ten-seconds.m4a */; };
+		A1C26D7E4715D18B84579E4D /* start-running-for-10-minutes-run-1-of-2.m4a in Resources */ = {isa = PBXBuildFile; fileRef = B45DDC2259BB5FFBDD3312A5 /* start-running-for-10-minutes-run-1-of-2.m4a */; };
+		A3DE25617803C602C488B82F /* starting-week-6-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = C67B311BED63B6C4D8F42D10 /* starting-week-6-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		A5167CE3095974777C7C3681 /* resuming.m4a in Resources */ = {isa = PBXBuildFile; fileRef = F13E5D2EBF9BE651D15829BC /* resuming.m4a */; };
+		A8159E51DE1E62508530404B /* starting-week-3-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = EC807185C9DCBBFABF4AA5B6 /* starting-week-3-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		A8394319A79636781BA1C2F3 /* paused.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 846305F3A48DE283196483F2 /* paused.m4a */; };
+		A909810F2D2220414D9A9212 /* start-running-for-1-and-a-half-minutes-run-5-of-6.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 88C7C7F2CAD1D110F941524F /* start-running-for-1-and-a-half-minutes-run-5-of-6.m4a */; };
+		ADBEA67B1CD8F50093C47A1A /* start-running-for-10-minutes-last-run.m4a in Resources */ = {isa = PBXBuildFile; fileRef = D015515CE24CA5FCE00CE7D0 /* start-running-for-10-minutes-last-run.m4a */; };
+		AED2290E9919ABB10EEAC5FC /* start-running-for-1-and-a-half-minutes-run-4-of-6.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 11BEF329359CFB7D3A87E984 /* start-running-for-1-and-a-half-minutes-run-4-of-6.m4a */; };
+		AF46F96A359C141BD3487162 /* walk-for-2-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = AF2BF3F35B17F1D9818B7CD2 /* walk-for-2-minutes.m4a */; };
+		AF750C75789400853F25DFBB /* starting-week-1-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = B1B602BAE7A9F1AAEC56B104 /* starting-week-1-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		B0235AEA958C1FFA247CEC14 /* start-running-for-1-minute-run-1-of-8.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 0D691251E0FF5AEA93A8530D /* start-running-for-1-minute-run-1-of-8.m4a */; };
+		B2C3D862F3EFCEE8DE9A692A /* walk-for-3-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = B7265D8BBFBF0F05A72AD6EE /* walk-for-3-minutes.m4a */; };
+		B3EBAC2236EB3098929C16E7 /* start-running-for-5-minutes-run-1-of-3.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 7E998524A64A8EF5E439AF23 /* start-running-for-5-minutes-run-1-of-3.m4a */; };
+		B6E7FF8FD68789A66E129CFF /* workout-complete-nice-job.m4a in Resources */ = {isa = PBXBuildFile; fileRef = E585394E5DED72CE36D12E0D /* workout-complete-nice-job.m4a */; };
+		B7E98FFABBEE8B8542587C18 /* start-running-for-28-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 08848B9CEC06F7652685A2BF /* start-running-for-28-minutes.m4a */; };
+		B87E41DE0C857856EC8F352C /* start-running-for-1-and-a-half-minutes-run-1-of-6.m4a in Resources */ = {isa = PBXBuildFile; fileRef = E1C3ADE5B01006E9EE1CC01D /* start-running-for-1-and-a-half-minutes-run-1-of-6.m4a */; };
+		B8E2E215766CAA037D27B04E /* start-running-for-1-and-a-half-minutes-run-3-of-4.m4a in Resources */ = {isa = PBXBuildFile; fileRef = EAE1C4D581C835F77F7D1CAA /* start-running-for-1-and-a-half-minutes-run-3-of-4.m4a */; };
+		B914EAAEBE07344F5CA41929 /* start-running-for-3-minutes-last-run.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 01D08B7AB1BAAD7E54EEC544 /* start-running-for-3-minutes-last-run.m4a */; };
+		B9D8038B7782EEAB3CF02685 /* start-running-for-3-minutes-run-2-of-4.m4a in Resources */ = {isa = PBXBuildFile; fileRef = D839A4F44E235C93C90D5FA5 /* start-running-for-3-minutes-run-2-of-4.m4a */; };
+		BD934A24EF6D3FABE5635415 /* starting-week-5-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 446D48D853FCA3EDBEF925E2 /* starting-week-5-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		BDEDD9CBBBB5FEE34B753C0B /* starting-week-4-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 605EC4630C422FF1997BDA2E /* starting-week-4-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		BE3ED769B8A2A4753F9FF0C6 /* starting-week-2-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 75798B388D2DB084F5EFFAB2 /* starting-week-2-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		BE4F5AEE89356D8CC3991AA2 /* starting-week-2-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = F13DF724C62D6BB58D9B5D0F /* starting-week-2-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		C034DAF27235D975E2F710B7 /* CueClips.swift in Sources */ = {isa = PBXBuildFile; fileRef = F06EEAAD742858AAC5E5CCAA /* CueClips.swift */; };
 		C35886B9778EB92258AB4863 /* Plan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 930BC06A5F6FC2804CBD8506 /* Plan.swift */; };
 		C492298CB33478C09D966945 /* LiveRunView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58E966C44D013BB76E3C061 /* LiveRunView.swift */; };
+		C4E65178A563121511081269 /* walk-for-1-and-a-half-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 4F2FF663CE6E52BC14C2CDA8 /* walk-for-1-and-a-half-minutes.m4a */; };
+		C4FE948C70651BF46B551B18 /* start-running-for-3-minutes-run-3-of-4.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 830BD6FF9E7739541970EAFB /* start-running-for-3-minutes-run-3-of-4.m4a */; };
+		C60AC36F7895F62BA0525683 /* starting-week-1-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 6BC97124F9359F8D3F645122 /* starting-week-1-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		C65DF766C7C0D034A383C1AA /* starting-week-4-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 4F1580580CB5AF2B39912D07 /* starting-week-4-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		C6FF9801C7E4A4949E4E9D07 /* start-running-for-1-and-a-half-minutes-run-1-of-6.m4a in Resources */ = {isa = PBXBuildFile; fileRef = E1C3ADE5B01006E9EE1CC01D /* start-running-for-1-and-a-half-minutes-run-1-of-6.m4a */; };
+		C753D5C63284666EF6461DC6 /* starting-week-3-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = EC807185C9DCBBFABF4AA5B6 /* starting-week-3-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		C86405FF2A76BC1D29E9ABCA /* start-running-for-3-minutes-last-run.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 01D08B7AB1BAAD7E54EEC544 /* start-running-for-3-minutes-last-run.m4a */; };
 		C8A06AE0F9581B0B82D7B469 /* PhoneApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03CCABD325314D1B32AADB62 /* PhoneApp.swift */; };
+		C9837E71583E443F454CBB17 /* one-minute-left.m4a in Resources */ = {isa = PBXBuildFile; fileRef = CED02C13D5261529113BAEF2 /* one-minute-left.m4a */; };
+		CA3B5984D0978335AA04B88A /* halfway-through-this-run.m4a in Resources */ = {isa = PBXBuildFile; fileRef = A5827348F4423329B9AC6E34 /* halfway-through-this-run.m4a */; };
+		CA8B306E68CE636359F68148 /* start-running-for-1-minute-run-1-of-8.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 0D691251E0FF5AEA93A8530D /* start-running-for-1-minute-run-1-of-8.m4a */; };
+		CD69F5985DA9C95F7885F730 /* start-running-for-8-minutes-last-run.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 23735C8ACCC4714903CCCADE /* start-running-for-8-minutes-last-run.m4a */; };
+		CE016572FFFEF42AEE6AF78A /* starting-week-7-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = D5EEC48207B046B7B010AA9B /* starting-week-7-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		CF9D2F9C3EF6FC6A07502694 /* start-running-for-8-minutes-run-1-of-2.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 300F2DE567BAD333664D4747 /* start-running-for-8-minutes-run-1-of-2.m4a */; };
+		D188EBB50AA24B3410828C9B /* starting-week-9-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = EB1E66833C93EEE794B1DD95 /* starting-week-9-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		D2DA2E785DD64B616FEC080E /* halfway-through-this-run.m4a in Resources */ = {isa = PBXBuildFile; fileRef = A5827348F4423329B9AC6E34 /* halfway-through-this-run.m4a */; };
+		D51E3669334FF8F0B4067CC8 /* starting-week-4-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = D43F641F363D772852F98A74 /* starting-week-4-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		D5AF6BA327E736EEF809B7BA /* start-running-for-3-minutes-run-2-of-4.m4a in Resources */ = {isa = PBXBuildFile; fileRef = D839A4F44E235C93C90D5FA5 /* start-running-for-3-minutes-run-2-of-4.m4a */; };
+		D5B0B37C57FC25C74C48BAA2 /* start-running-for-1-minute-run-5-of-8.m4a in Resources */ = {isa = PBXBuildFile; fileRef = F8A0AA9B3335268E8F3D6A13 /* start-running-for-1-minute-run-5-of-8.m4a */; };
+		D6680B8734F08AAF966D6A6C /* starting-week-8-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 0991751A911707A2F38DA4D8 /* starting-week-8-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		D681207FB499A1A4502079F0 /* start-running-for-1-and-a-half-minutes-run-1-of-4.m4a in Resources */ = {isa = PBXBuildFile; fileRef = E9DC0D0951FDA3A621ACE796 /* start-running-for-1-and-a-half-minutes-run-1-of-4.m4a */; };
+		D6A90514CAC6AC2838806D02 /* start-running-for-25-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = EBCA7816FEA49EFFF49CE5C0 /* start-running-for-25-minutes.m4a */; };
+		D736AC3DB4F1630226B912FB /* start-running-for-1-and-a-half-minutes-run-2-of-6.m4a in Resources */ = {isa = PBXBuildFile; fileRef = C169CADE8B265B552C30BEDC /* start-running-for-1-and-a-half-minutes-run-2-of-6.m4a */; };
+		D77093D1B90757C019B10AE8 /* starting-week-5-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = D34F80AF14F2E43B471DABEF /* starting-week-5-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */; };
 		D99A8D6197034D171EB483AD /* Timeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CAD207F52CDAE4A210D044 /* Timeline.swift */; };
+		D9D6E4B9D889206065445B29 /* start-running-for-5-minutes-last-run.m4a in Resources */ = {isa = PBXBuildFile; fileRef = EA3786E95EAE869E2A496BD0 /* start-running-for-5-minutes-last-run.m4a */; };
 		DE986679E87388F35548AB99 /* CueSpeaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45780E0D1994E878E5C5CC98 /* CueSpeaker.swift */; };
+		E05196C6A6FEDB4734C23CD4 /* CueVoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = E742F2EDB2A07A879EAA6C5F /* CueVoice.swift */; };
+		E95DA088668C4232A2AB3DBE /* start-running-for-1-and-a-half-minutes-last-run.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 01E72CD8607FF99A9988C0A4 /* start-running-for-1-and-a-half-minutes-last-run.m4a */; };
+		E9D111C1DB13610565C3074C /* start-running-for-8-minutes-run-1-of-2.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 300F2DE567BAD333664D4747 /* start-running-for-8-minutes-run-1-of-2.m4a */; };
+		EADB2A3ADE122571F8932CCA /* starting-week-8-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 37B719A47E5B381584BA3F0D /* starting-week-8-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		EC241BD1118EC2378DE38B5D /* starting-week-9-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 1E07B23619F603CCC16983F4 /* starting-week-9-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		EC8E50D4BAE6BF8EC4C77F7C /* start-running-for-1-and-a-half-minutes-last-run.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 01E72CD8607FF99A9988C0A4 /* start-running-for-1-and-a-half-minutes-last-run.m4a */; };
+		F0936DF085C3A17C0FFACAB0 /* starting-week-6-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = DAB18BDFEE31E00DA52F85EA /* starting-week-6-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		F1D92E492FEEAAD1DFDDD81B /* great-work-that-s-the-last-run-cool-down-with-a-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 3D0BF74C98BF71D5E1A202C2 /* great-work-that-s-the-last-run-cool-down-with-a-5-minute-walk.m4a */; };
+		F58501720B76A85890AF4281 /* starting-week-5-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = D34F80AF14F2E43B471DABEF /* starting-week-5-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		F5D08E915DD9C125387BFC38 /* start-running-for-25-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = EBCA7816FEA49EFFF49CE5C0 /* start-running-for-25-minutes.m4a */; };
+		F97994D184EF05189A899114 /* walk-for-2-and-a-half-minutes.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 1BFF81760D3D7BD293797055 /* walk-for-2-and-a-half-minutes.m4a */; };
 		FB0D2CD6516CD99A96D7AA1F /* ProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40D0611A09DD957049F43217 /* ProgressStore.swift */; };
+		FEEF98A6D35D41B4EDD244DE /* starting-week-9-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 5D157A0DE21C3F0F161C62A2 /* starting-week-9-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,37 +214,118 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		01D08B7AB1BAAD7E54EEC544 /* start-running-for-3-minutes-last-run.m4a */ = {isa = PBXFileReference; path = "start-running-for-3-minutes-last-run.m4a"; sourceTree = "<group>"; };
+		01E72CD8607FF99A9988C0A4 /* start-running-for-1-and-a-half-minutes-last-run.m4a */ = {isa = PBXFileReference; path = "start-running-for-1-and-a-half-minutes-last-run.m4a"; sourceTree = "<group>"; };
 		03CCABD325314D1B32AADB62 /* PhoneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneApp.swift; sourceTree = "<group>"; };
+		043D12E5D8FE268CE983C565 /* workout-ended.m4a */ = {isa = PBXFileReference; path = "workout-ended.m4a"; sourceTree = "<group>"; };
 		05CB2665474F94B74DBBA938 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		08848B9CEC06F7652685A2BF /* start-running-for-28-minutes.m4a */ = {isa = PBXFileReference; path = "start-running-for-28-minutes.m4a"; sourceTree = "<group>"; };
+		0991751A911707A2F38DA4D8 /* starting-week-8-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-8-day-2-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		0D691251E0FF5AEA93A8530D /* start-running-for-1-minute-run-1-of-8.m4a */ = {isa = PBXFileReference; path = "start-running-for-1-minute-run-1-of-8.m4a"; sourceTree = "<group>"; };
 		0F3A121B477993E8E4F79E08 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		11BEF329359CFB7D3A87E984 /* start-running-for-1-and-a-half-minutes-run-4-of-6.m4a */ = {isa = PBXFileReference; path = "start-running-for-1-and-a-half-minutes-run-4-of-6.m4a"; sourceTree = "<group>"; };
 		12FABC451C9C29314CFB51C6 /* C25KWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = C25KWatch.entitlements; sourceTree = "<group>"; };
+		161EA1AC6B4F662F3B9B70F1 /* start-running-for-22-minutes.m4a */ = {isa = PBXFileReference; path = "start-running-for-22-minutes.m4a"; sourceTree = "<group>"; };
+		1BFF81760D3D7BD293797055 /* walk-for-2-and-a-half-minutes.m4a */ = {isa = PBXFileReference; path = "walk-for-2-and-a-half-minutes.m4a"; sourceTree = "<group>"; };
+		1E07B23619F603CCC16983F4 /* starting-week-9-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-9-day-3-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		1E490C081028E07C91CD425F /* start-running-for-1-and-a-half-minutes-run-3-of-6.m4a */ = {isa = PBXFileReference; path = "start-running-for-1-and-a-half-minutes-run-3-of-6.m4a"; sourceTree = "<group>"; };
+		1FF497698A46590DA5A4A167 /* start-running-for-1-minute-run-4-of-8.m4a */ = {isa = PBXFileReference; path = "start-running-for-1-minute-run-4-of-8.m4a"; sourceTree = "<group>"; };
+		23735C8ACCC4714903CCCADE /* start-running-for-8-minutes-last-run.m4a */ = {isa = PBXFileReference; path = "start-running-for-8-minutes-last-run.m4a"; sourceTree = "<group>"; };
 		27615CD8C618C3B04DB895C7 /* WorkoutManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutManager.swift; sourceTree = "<group>"; };
+		300F2DE567BAD333664D4747 /* start-running-for-8-minutes-run-1-of-2.m4a */ = {isa = PBXFileReference; path = "start-running-for-8-minutes-run-1-of-2.m4a"; sourceTree = "<group>"; };
+		3089B1515A253553DFBBBC0B /* ten-seconds.m4a */ = {isa = PBXFileReference; path = "ten-seconds.m4a"; sourceTree = "<group>"; };
+		319E74FD30C0F9BF6B280791 /* start-running-for-1-minute-run-3-of-8.m4a */ = {isa = PBXFileReference; path = "start-running-for-1-minute-run-3-of-8.m4a"; sourceTree = "<group>"; };
+		357C3FDE6CF60F843D7612D5 /* starting-week-3-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-3-day-1-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		37B719A47E5B381584BA3F0D /* starting-week-8-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-8-day-3-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		3A7A8E93731FECD56EBAF641 /* start-running-for-8-minutes-run-2-of-3.m4a */ = {isa = PBXFileReference; path = "start-running-for-8-minutes-run-2-of-3.m4a"; sourceTree = "<group>"; };
+		3D0BF74C98BF71D5E1A202C2 /* great-work-that-s-the-last-run-cool-down-with-a-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "great-work-that-s-the-last-run-cool-down-with-a-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		3F667B436234B01121F0EAE5 /* starting-week-8-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-8-day-1-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
 		3F9F6402385B8CFC61E3A992 /* PhoneWorkout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneWorkout.swift; sourceTree = "<group>"; };
+		3FFDEC3BF4969272BDB269AF /* start-running-for-1-minute-run-7-of-8.m4a */ = {isa = PBXFileReference; path = "start-running-for-1-minute-run-7-of-8.m4a"; sourceTree = "<group>"; };
 		40D0611A09DD957049F43217 /* ProgressStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressStore.swift; sourceTree = "<group>"; };
+		42EBD1EDDF694AB352F35A53 /* start-running-for-1-minute-run-2-of-8.m4a */ = {isa = PBXFileReference; path = "start-running-for-1-minute-run-2-of-8.m4a"; sourceTree = "<group>"; };
+		446D48D853FCA3EDBEF925E2 /* starting-week-5-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-5-day-3-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		452493171966F4A692E56F24 /* start-running-for-5-minutes-run-2-of-4.m4a */ = {isa = PBXFileReference; path = "start-running-for-5-minutes-run-2-of-4.m4a"; sourceTree = "<group>"; };
 		45780E0D1994E878E5C5CC98 /* CueSpeaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CueSpeaker.swift; sourceTree = "<group>"; };
+		47EC024865DEEC6192FD0CC9 /* walk-for-5-minutes.m4a */ = {isa = PBXFileReference; path = "walk-for-5-minutes.m4a"; sourceTree = "<group>"; };
+		4AB16BFFFA7818BE7D30E556 /* start-running-for-20-minutes.m4a */ = {isa = PBXFileReference; path = "start-running-for-20-minutes.m4a"; sourceTree = "<group>"; };
+		4DC2A51472E2F6B5EEE19EB8 /* get-ready-to-run.m4a */ = {isa = PBXFileReference; path = "get-ready-to-run.m4a"; sourceTree = "<group>"; };
+		4F1580580CB5AF2B39912D07 /* starting-week-4-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-4-day-1-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		4F2FF663CE6E52BC14C2CDA8 /* walk-for-1-and-a-half-minutes.m4a */ = {isa = PBXFileReference; path = "walk-for-1-and-a-half-minutes.m4a"; sourceTree = "<group>"; };
+		565D9714CA1148B7ABDCB2EB /* start-running-for-1-minute-last-run.m4a */ = {isa = PBXFileReference; path = "start-running-for-1-minute-last-run.m4a"; sourceTree = "<group>"; };
+		5D157A0DE21C3F0F161C62A2 /* starting-week-9-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-9-day-1-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		605EC4630C422FF1997BDA2E /* starting-week-4-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-4-day-2-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		65684E0D448493AD3471E565 /* starting-week-2-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-2-day-1-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		67B4A6E119B6D062BEA5DA53 /* start-running-for-3-minutes-run-1-of-4.m4a */ = {isa = PBXFileReference; path = "start-running-for-3-minutes-run-1-of-4.m4a"; sourceTree = "<group>"; };
+		6BC97124F9359F8D3F645122 /* starting-week-1-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-1-day-3-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
 		7341F18CD34C69902F3A4BF9 /* WatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchApp.swift; sourceTree = "<group>"; };
+		74362218A301C06DCDB37EAA /* starting-week-3-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-3-day-3-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		75798B388D2DB084F5EFFAB2 /* starting-week-2-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-2-day-3-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		7E998524A64A8EF5E439AF23 /* start-running-for-5-minutes-run-1-of-3.m4a */ = {isa = PBXFileReference; path = "start-running-for-5-minutes-run-1-of-3.m4a"; sourceTree = "<group>"; };
+		830BD6FF9E7739541970EAFB /* start-running-for-3-minutes-run-3-of-4.m4a */ = {isa = PBXFileReference; path = "start-running-for-3-minutes-run-3-of-4.m4a"; sourceTree = "<group>"; };
 		8347815FBA18C54D9FA7931C /* LiveMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveMessages.swift; sourceTree = "<group>"; };
+		846305F3A48DE283196483F2 /* paused.m4a */ = {isa = PBXFileReference; path = paused.m4a; sourceTree = "<group>"; };
+		88C7C7F2CAD1D110F941524F /* start-running-for-1-and-a-half-minutes-run-5-of-6.m4a */ = {isa = PBXFileReference; path = "start-running-for-1-and-a-half-minutes-run-5-of-6.m4a"; sourceTree = "<group>"; };
+		8D06496D016F5EC279906B4E /* starting-week-1-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-1-day-1-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
 		90A538478B6398796F5EAEF9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		92DF7C13BBF1ACEB1915C7D4 /* CueClipTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CueClipTests.swift; sourceTree = "<group>"; };
 		930BC06A5F6FC2804CBD8506 /* Plan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Plan.swift; sourceTree = "<group>"; };
 		98045BA1406370EE40B74BA1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9CB93A225D2AF650A670C64C /* C25K.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = C25K.entitlements; sourceTree = "<group>"; };
+		A5827348F4423329B9AC6E34 /* halfway-through-this-run.m4a */ = {isa = PBXFileReference; path = "halfway-through-this-run.m4a"; sourceTree = "<group>"; };
+		A75BD75DD3726E62F83AE03D /* starting-week-6-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-6-day-2-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		AD859F10D61F9F911C9CBE62 /* start-running-for-1-minute-run-6-of-8.m4a */ = {isa = PBXFileReference; path = "start-running-for-1-minute-run-6-of-8.m4a"; sourceTree = "<group>"; };
+		AF2BF3F35B17F1D9818B7CD2 /* walk-for-2-minutes.m4a */ = {isa = PBXFileReference; path = "walk-for-2-minutes.m4a"; sourceTree = "<group>"; };
+		B1B602BAE7A9F1AAEC56B104 /* starting-week-1-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-1-day-2-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		B45DDC2259BB5FFBDD3312A5 /* start-running-for-10-minutes-run-1-of-2.m4a */ = {isa = PBXFileReference; path = "start-running-for-10-minutes-run-1-of-2.m4a"; sourceTree = "<group>"; };
 		B58E966C44D013BB76E3C061 /* LiveRunView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveRunView.swift; sourceTree = "<group>"; };
+		B7265D8BBFBF0F05A72AD6EE /* walk-for-3-minutes.m4a */ = {isa = PBXFileReference; path = "walk-for-3-minutes.m4a"; sourceTree = "<group>"; };
+		B8E7354AF80D3C2B0C21F977 /* starting-week-7-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-7-day-2-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
 		B918A55AE6684E1DE884C7D5 /* C25K.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = C25K.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BD34E7D1EADBF9A7EC9D92C1 /* C25KTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = C25KTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C169CADE8B265B552C30BEDC /* start-running-for-1-and-a-half-minutes-run-2-of-6.m4a */ = {isa = PBXFileReference; path = "start-running-for-1-and-a-half-minutes-run-2-of-6.m4a"; sourceTree = "<group>"; };
 		C64AD846D8AFE997565C66A9 /* TimelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineTests.swift; sourceTree = "<group>"; };
+		C67B311BED63B6C4D8F42D10 /* starting-week-6-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-6-day-3-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		CED02C13D5261529113BAEF2 /* one-minute-left.m4a */ = {isa = PBXFileReference; path = "one-minute-left.m4a"; sourceTree = "<group>"; };
+		D015515CE24CA5FCE00CE7D0 /* start-running-for-10-minutes-last-run.m4a */ = {isa = PBXFileReference; path = "start-running-for-10-minutes-last-run.m4a"; sourceTree = "<group>"; };
+		D1DF61E3248A01DA39258F54 /* start-running-for-30-minutes.m4a */ = {isa = PBXFileReference; path = "start-running-for-30-minutes.m4a"; sourceTree = "<group>"; };
+		D34F80AF14F2E43B471DABEF /* starting-week-5-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-5-day-2-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		D43F641F363D772852F98A74 /* starting-week-4-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-4-day-3-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		D5EEC48207B046B7B010AA9B /* starting-week-7-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-7-day-1-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		D839A4F44E235C93C90D5FA5 /* start-running-for-3-minutes-run-2-of-4.m4a */ = {isa = PBXFileReference; path = "start-running-for-3-minutes-run-2-of-4.m4a"; sourceTree = "<group>"; };
+		DAB18BDFEE31E00DA52F85EA /* starting-week-6-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-6-day-1-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		E1C3ADE5B01006E9EE1CC01D /* start-running-for-1-and-a-half-minutes-run-1-of-6.m4a */ = {isa = PBXFileReference; path = "start-running-for-1-and-a-half-minutes-run-1-of-6.m4a"; sourceTree = "<group>"; };
+		E1E905700CE83D20F48E6D94 /* starting-week-5-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-5-day-1-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		E291340D58559E222B1B3CD9 /* starting-week-7-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-7-day-3-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		E585394E5DED72CE36D12E0D /* workout-complete-nice-job.m4a */ = {isa = PBXFileReference; path = "workout-complete-nice-job.m4a"; sourceTree = "<group>"; };
+		E742F2EDB2A07A879EAA6C5F /* CueVoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CueVoice.swift; sourceTree = "<group>"; };
+		E753BBBFF5FD6CCFB4F5721C /* start-running-for-5-minutes-run-2-of-3.m4a */ = {isa = PBXFileReference; path = "start-running-for-5-minutes-run-2-of-3.m4a"; sourceTree = "<group>"; };
+		E9DC0D0951FDA3A621ACE796 /* start-running-for-1-and-a-half-minutes-run-1-of-4.m4a */ = {isa = PBXFileReference; path = "start-running-for-1-and-a-half-minutes-run-1-of-4.m4a"; sourceTree = "<group>"; };
+		EA3786E95EAE869E2A496BD0 /* start-running-for-5-minutes-last-run.m4a */ = {isa = PBXFileReference; path = "start-running-for-5-minutes-last-run.m4a"; sourceTree = "<group>"; };
+		EAE1C4D581C835F77F7D1CAA /* start-running-for-1-and-a-half-minutes-run-3-of-4.m4a */ = {isa = PBXFileReference; path = "start-running-for-1-and-a-half-minutes-run-3-of-4.m4a"; sourceTree = "<group>"; };
+		EB1E66833C93EEE794B1DD95 /* starting-week-9-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-9-day-2-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		EBCA7816FEA49EFFF49CE5C0 /* start-running-for-25-minutes.m4a */ = {isa = PBXFileReference; path = "start-running-for-25-minutes.m4a"; sourceTree = "<group>"; };
+		EC807185C9DCBBFABF4AA5B6 /* starting-week-3-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-3-day-2-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		F06EEAAD742858AAC5E5CCAA /* CueClips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CueClips.swift; sourceTree = "<group>"; };
 		F0CAD207F52CDAE4A210D044 /* Timeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Timeline.swift; sourceTree = "<group>"; };
+		F13DF724C62D6BB58D9B5D0F /* starting-week-2-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-2-day-2-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		F13E5D2EBF9BE651D15829BC /* resuming.m4a */ = {isa = PBXFileReference; path = resuming.m4a; sourceTree = "<group>"; };
+		F8A0AA9B3335268E8F3D6A13 /* start-running-for-1-minute-run-5-of-8.m4a */ = {isa = PBXFileReference; path = "start-running-for-1-minute-run-5-of-8.m4a"; sourceTree = "<group>"; };
 		FE590D2BC97A34B27DF8E4BA /* C25KWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = C25KWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		"TEMP_A06D68FA-5360-4751-90FB-F02779225637" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		"TEMP_BA34872E-ABE8-4C42-8B16-31ECED8AB146" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
 		22A1DB70ED354EBB4DC51C97 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				F06EEAAD742858AAC5E5CCAA /* CueClips.swift */,
+				E742F2EDB2A07A879EAA6C5F /* CueVoice.swift */,
 				8347815FBA18C54D9FA7931C /* LiveMessages.swift */,
 				930BC06A5F6FC2804CBD8506 /* Plan.swift */,
 				40D0611A09DD957049F43217 /* ProgressStore.swift */,
 				F0CAD207F52CDAE4A210D044 /* Timeline.swift */,
+				C4EC2F5856CA6C216E89EAD0 /* Cues */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -130,6 +366,88 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		C4EC2F5856CA6C216E89EAD0 /* Cues */ = {
+			isa = PBXGroup;
+			children = (
+				4DC2A51472E2F6B5EEE19EB8 /* get-ready-to-run.m4a */,
+				3D0BF74C98BF71D5E1A202C2 /* great-work-that-s-the-last-run-cool-down-with-a-5-minute-walk.m4a */,
+				A5827348F4423329B9AC6E34 /* halfway-through-this-run.m4a */,
+				CED02C13D5261529113BAEF2 /* one-minute-left.m4a */,
+				846305F3A48DE283196483F2 /* paused.m4a */,
+				F13E5D2EBF9BE651D15829BC /* resuming.m4a */,
+				01E72CD8607FF99A9988C0A4 /* start-running-for-1-and-a-half-minutes-last-run.m4a */,
+				E9DC0D0951FDA3A621ACE796 /* start-running-for-1-and-a-half-minutes-run-1-of-4.m4a */,
+				E1C3ADE5B01006E9EE1CC01D /* start-running-for-1-and-a-half-minutes-run-1-of-6.m4a */,
+				C169CADE8B265B552C30BEDC /* start-running-for-1-and-a-half-minutes-run-2-of-6.m4a */,
+				EAE1C4D581C835F77F7D1CAA /* start-running-for-1-and-a-half-minutes-run-3-of-4.m4a */,
+				1E490C081028E07C91CD425F /* start-running-for-1-and-a-half-minutes-run-3-of-6.m4a */,
+				11BEF329359CFB7D3A87E984 /* start-running-for-1-and-a-half-minutes-run-4-of-6.m4a */,
+				88C7C7F2CAD1D110F941524F /* start-running-for-1-and-a-half-minutes-run-5-of-6.m4a */,
+				565D9714CA1148B7ABDCB2EB /* start-running-for-1-minute-last-run.m4a */,
+				0D691251E0FF5AEA93A8530D /* start-running-for-1-minute-run-1-of-8.m4a */,
+				42EBD1EDDF694AB352F35A53 /* start-running-for-1-minute-run-2-of-8.m4a */,
+				319E74FD30C0F9BF6B280791 /* start-running-for-1-minute-run-3-of-8.m4a */,
+				1FF497698A46590DA5A4A167 /* start-running-for-1-minute-run-4-of-8.m4a */,
+				F8A0AA9B3335268E8F3D6A13 /* start-running-for-1-minute-run-5-of-8.m4a */,
+				AD859F10D61F9F911C9CBE62 /* start-running-for-1-minute-run-6-of-8.m4a */,
+				3FFDEC3BF4969272BDB269AF /* start-running-for-1-minute-run-7-of-8.m4a */,
+				01D08B7AB1BAAD7E54EEC544 /* start-running-for-3-minutes-last-run.m4a */,
+				67B4A6E119B6D062BEA5DA53 /* start-running-for-3-minutes-run-1-of-4.m4a */,
+				D839A4F44E235C93C90D5FA5 /* start-running-for-3-minutes-run-2-of-4.m4a */,
+				830BD6FF9E7739541970EAFB /* start-running-for-3-minutes-run-3-of-4.m4a */,
+				EA3786E95EAE869E2A496BD0 /* start-running-for-5-minutes-last-run.m4a */,
+				7E998524A64A8EF5E439AF23 /* start-running-for-5-minutes-run-1-of-3.m4a */,
+				E753BBBFF5FD6CCFB4F5721C /* start-running-for-5-minutes-run-2-of-3.m4a */,
+				452493171966F4A692E56F24 /* start-running-for-5-minutes-run-2-of-4.m4a */,
+				23735C8ACCC4714903CCCADE /* start-running-for-8-minutes-last-run.m4a */,
+				300F2DE567BAD333664D4747 /* start-running-for-8-minutes-run-1-of-2.m4a */,
+				3A7A8E93731FECD56EBAF641 /* start-running-for-8-minutes-run-2-of-3.m4a */,
+				D015515CE24CA5FCE00CE7D0 /* start-running-for-10-minutes-last-run.m4a */,
+				B45DDC2259BB5FFBDD3312A5 /* start-running-for-10-minutes-run-1-of-2.m4a */,
+				4AB16BFFFA7818BE7D30E556 /* start-running-for-20-minutes.m4a */,
+				161EA1AC6B4F662F3B9B70F1 /* start-running-for-22-minutes.m4a */,
+				EBCA7816FEA49EFFF49CE5C0 /* start-running-for-25-minutes.m4a */,
+				08848B9CEC06F7652685A2BF /* start-running-for-28-minutes.m4a */,
+				D1DF61E3248A01DA39258F54 /* start-running-for-30-minutes.m4a */,
+				8D06496D016F5EC279906B4E /* starting-week-1-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				B1B602BAE7A9F1AAEC56B104 /* starting-week-1-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				6BC97124F9359F8D3F645122 /* starting-week-1-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				65684E0D448493AD3471E565 /* starting-week-2-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				F13DF724C62D6BB58D9B5D0F /* starting-week-2-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				75798B388D2DB084F5EFFAB2 /* starting-week-2-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				357C3FDE6CF60F843D7612D5 /* starting-week-3-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				EC807185C9DCBBFABF4AA5B6 /* starting-week-3-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				74362218A301C06DCDB37EAA /* starting-week-3-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				4F1580580CB5AF2B39912D07 /* starting-week-4-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				605EC4630C422FF1997BDA2E /* starting-week-4-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				D43F641F363D772852F98A74 /* starting-week-4-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				E1E905700CE83D20F48E6D94 /* starting-week-5-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				D34F80AF14F2E43B471DABEF /* starting-week-5-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				446D48D853FCA3EDBEF925E2 /* starting-week-5-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				DAB18BDFEE31E00DA52F85EA /* starting-week-6-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				A75BD75DD3726E62F83AE03D /* starting-week-6-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				C67B311BED63B6C4D8F42D10 /* starting-week-6-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				D5EEC48207B046B7B010AA9B /* starting-week-7-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				B8E7354AF80D3C2B0C21F977 /* starting-week-7-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				E291340D58559E222B1B3CD9 /* starting-week-7-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				3F667B436234B01121F0EAE5 /* starting-week-8-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				0991751A911707A2F38DA4D8 /* starting-week-8-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				37B719A47E5B381584BA3F0D /* starting-week-8-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				5D157A0DE21C3F0F161C62A2 /* starting-week-9-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				EB1E66833C93EEE794B1DD95 /* starting-week-9-day-2-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				1E07B23619F603CCC16983F4 /* starting-week-9-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */,
+				3089B1515A253553DFBBBC0B /* ten-seconds.m4a */,
+				4F2FF663CE6E52BC14C2CDA8 /* walk-for-1-and-a-half-minutes.m4a */,
+				1BFF81760D3D7BD293797055 /* walk-for-2-and-a-half-minutes.m4a */,
+				AF2BF3F35B17F1D9818B7CD2 /* walk-for-2-minutes.m4a */,
+				B7265D8BBFBF0F05A72AD6EE /* walk-for-3-minutes.m4a */,
+				47EC024865DEEC6192FD0CC9 /* walk-for-5-minutes.m4a */,
+				E585394E5DED72CE36D12E0D /* workout-complete-nice-job.m4a */,
+				043D12E5D8FE268CE983C565 /* workout-ended.m4a */,
+			);
+			path = Cues;
+			sourceTree = "<group>";
+		};
 		EEA43C6E5B75049DA90DF1D5 = {
 			isa = PBXGroup;
 			children = (
@@ -144,15 +462,16 @@
 		F6F5054C9C1C426349A5D849 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				92DF7C13BBF1ACEB1915C7D4 /* CueClipTests.swift */,
 				C64AD846D8AFE997565C66A9 /* TimelineTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
 		};
-		"TEMP_D9F613D7-E724-47DB-A8E3-51FEE732BFEC" /* c25k */ = {
+		"TEMP_43C07179-175F-407D-B4F9-73BFCCD88057" /* c25k */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_A06D68FA-5360-4751-90FB-F02779225637" /* Signing.xcconfig */,
+				"TEMP_BA34872E-ABE8-4C42-8B16-31ECED8AB146" /* Signing.xcconfig */,
 			);
 			path = c25k;
 			sourceTree = "<group>";
@@ -266,6 +585,81 @@
 			buildActionMask = 2147483647;
 			files = (
 				9FB18D40BFCC039AE88DBBDE /* Assets.xcassets in Resources */,
+				77BAC52451AAD30A39B1DAF0 /* get-ready-to-run.m4a in Resources */,
+				F1D92E492FEEAAD1DFDDD81B /* great-work-that-s-the-last-run-cool-down-with-a-5-minute-walk.m4a in Resources */,
+				D2DA2E785DD64B616FEC080E /* halfway-through-this-run.m4a in Resources */,
+				C9837E71583E443F454CBB17 /* one-minute-left.m4a in Resources */,
+				7200F05AE03D861E6F985515 /* paused.m4a in Resources */,
+				98832F1125F2A66C8D376494 /* resuming.m4a in Resources */,
+				E95DA088668C4232A2AB3DBE /* start-running-for-1-and-a-half-minutes-last-run.m4a in Resources */,
+				D681207FB499A1A4502079F0 /* start-running-for-1-and-a-half-minutes-run-1-of-4.m4a in Resources */,
+				C6FF9801C7E4A4949E4E9D07 /* start-running-for-1-and-a-half-minutes-run-1-of-6.m4a in Resources */,
+				D736AC3DB4F1630226B912FB /* start-running-for-1-and-a-half-minutes-run-2-of-6.m4a in Resources */,
+				B8E2E215766CAA037D27B04E /* start-running-for-1-and-a-half-minutes-run-3-of-4.m4a in Resources */,
+				4AA311353798ED088D3CBB0B /* start-running-for-1-and-a-half-minutes-run-3-of-6.m4a in Resources */,
+				AED2290E9919ABB10EEAC5FC /* start-running-for-1-and-a-half-minutes-run-4-of-6.m4a in Resources */,
+				A909810F2D2220414D9A9212 /* start-running-for-1-and-a-half-minutes-run-5-of-6.m4a in Resources */,
+				44609B783BA969FC628191FE /* start-running-for-1-minute-last-run.m4a in Resources */,
+				B0235AEA958C1FFA247CEC14 /* start-running-for-1-minute-run-1-of-8.m4a in Resources */,
+				50D48A92206B6D71C24BE048 /* start-running-for-1-minute-run-2-of-8.m4a in Resources */,
+				7927D729A3EF19BA7129FD6A /* start-running-for-1-minute-run-3-of-8.m4a in Resources */,
+				690482F9119D8038B010CAF8 /* start-running-for-1-minute-run-4-of-8.m4a in Resources */,
+				D5B0B37C57FC25C74C48BAA2 /* start-running-for-1-minute-run-5-of-8.m4a in Resources */,
+				57F1A8CE5B7E8730B32ECAEB /* start-running-for-1-minute-run-6-of-8.m4a in Resources */,
+				15BC28CFB4BBB876909FD711 /* start-running-for-1-minute-run-7-of-8.m4a in Resources */,
+				ADBEA67B1CD8F50093C47A1A /* start-running-for-10-minutes-last-run.m4a in Resources */,
+				7F4D0FD658DDE34A5354B83B /* start-running-for-10-minutes-run-1-of-2.m4a in Resources */,
+				0C58568417181D680158967F /* start-running-for-20-minutes.m4a in Resources */,
+				1C62EBBF2D4690C14056C82C /* start-running-for-22-minutes.m4a in Resources */,
+				F5D08E915DD9C125387BFC38 /* start-running-for-25-minutes.m4a in Resources */,
+				33F2A6B29E57E602BFB80129 /* start-running-for-28-minutes.m4a in Resources */,
+				C86405FF2A76BC1D29E9ABCA /* start-running-for-3-minutes-last-run.m4a in Resources */,
+				3A7AA637F5D5AA3ACB63DEBE /* start-running-for-3-minutes-run-1-of-4.m4a in Resources */,
+				D5AF6BA327E736EEF809B7BA /* start-running-for-3-minutes-run-2-of-4.m4a in Resources */,
+				C4FE948C70651BF46B551B18 /* start-running-for-3-minutes-run-3-of-4.m4a in Resources */,
+				93092127F01EE716179D9FF1 /* start-running-for-30-minutes.m4a in Resources */,
+				92C8A68714B59F8220FFAF4A /* start-running-for-5-minutes-last-run.m4a in Resources */,
+				37852A0CD88B5AEAA7704268 /* start-running-for-5-minutes-run-1-of-3.m4a in Resources */,
+				6ADBDED2CA769C8BE9D134CD /* start-running-for-5-minutes-run-2-of-3.m4a in Resources */,
+				7ECC1C745917DF938AE89E3E /* start-running-for-5-minutes-run-2-of-4.m4a in Resources */,
+				3569A1809383BB6F7B89444F /* start-running-for-8-minutes-last-run.m4a in Resources */,
+				E9D111C1DB13610565C3074C /* start-running-for-8-minutes-run-1-of-2.m4a in Resources */,
+				164183AEA874E5239CE75AE4 /* start-running-for-8-minutes-run-2-of-3.m4a in Resources */,
+				691821AD784622C445885D37 /* starting-week-1-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				AF750C75789400853F25DFBB /* starting-week-1-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				C60AC36F7895F62BA0525683 /* starting-week-1-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				621432D7D00EEC9BC1ECE93D /* starting-week-2-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				0AC7D4DD2D315858475C83DE /* starting-week-2-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				BE3ED769B8A2A4753F9FF0C6 /* starting-week-2-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				81EAE3DD05419467D9F33091 /* starting-week-3-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				A8159E51DE1E62508530404B /* starting-week-3-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				43CDF38AD78C0EA4C7BF9EC6 /* starting-week-3-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				78AF4883DD38BF6AE3DFA2B6 /* starting-week-4-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				BDEDD9CBBBB5FEE34B753C0B /* starting-week-4-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				9EF04873D5AF4DA2383F853F /* starting-week-4-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				89FF251DD502A2F8E97BFC62 /* starting-week-5-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				D77093D1B90757C019B10AE8 /* starting-week-5-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				BD934A24EF6D3FABE5635415 /* starting-week-5-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				09F7D7055DD5AD9E1230345A /* starting-week-6-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				718024A38C1ADFEB9F5A7A6B /* starting-week-6-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				050824D0F6486F3FBCB48990 /* starting-week-6-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				CE016572FFFEF42AEE6AF78A /* starting-week-7-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				2831141BA1724FA5F518A9B1 /* starting-week-7-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				3FE71B7EC2C9BADFCAD7EBA4 /* starting-week-7-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				7755DAF2FCD235250CC02847 /* starting-week-8-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				959F33BB89892C54530614C9 /* starting-week-8-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				3987CFABE53FB2B8466C5241 /* starting-week-8-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				FEEF98A6D35D41B4EDD244DE /* starting-week-9-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				D188EBB50AA24B3410828C9B /* starting-week-9-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				EC241BD1118EC2378DE38B5D /* starting-week-9-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				59D487605F7942CF94A5CAF9 /* ten-seconds.m4a in Resources */,
+				877E02BB35CA3C5ACB0E96A8 /* walk-for-1-and-a-half-minutes.m4a in Resources */,
+				F97994D184EF05189A899114 /* walk-for-2-and-a-half-minutes.m4a in Resources */,
+				416495FCBCF77FADCB7271BD /* walk-for-2-minutes.m4a in Resources */,
+				B2C3D862F3EFCEE8DE9A692A /* walk-for-3-minutes.m4a in Resources */,
+				111C8C974AD9DEDEE881239E /* walk-for-5-minutes.m4a in Resources */,
+				9B3686C74DEE20C59F24C1F5 /* workout-complete-nice-job.m4a in Resources */,
+				205083CFCA75E4EFDA429886 /* workout-ended.m4a in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -274,6 +668,81 @@
 			buildActionMask = 2147483647;
 			files = (
 				86832D306CAA18A9207B673D /* Assets.xcassets in Resources */,
+				2980A2E6FDEBA74850253EB3 /* get-ready-to-run.m4a in Resources */,
+				040D2E477B2B1C206C306070 /* great-work-that-s-the-last-run-cool-down-with-a-5-minute-walk.m4a in Resources */,
+				CA3B5984D0978335AA04B88A /* halfway-through-this-run.m4a in Resources */,
+				65D4C5ECE880E001C5E68C69 /* one-minute-left.m4a in Resources */,
+				A8394319A79636781BA1C2F3 /* paused.m4a in Resources */,
+				A5167CE3095974777C7C3681 /* resuming.m4a in Resources */,
+				EC8E50D4BAE6BF8EC4C77F7C /* start-running-for-1-and-a-half-minutes-last-run.m4a in Resources */,
+				542B35D4F284FD521792EF13 /* start-running-for-1-and-a-half-minutes-run-1-of-4.m4a in Resources */,
+				B87E41DE0C857856EC8F352C /* start-running-for-1-and-a-half-minutes-run-1-of-6.m4a in Resources */,
+				4DA0F9F0B9BA7E18575E1924 /* start-running-for-1-and-a-half-minutes-run-2-of-6.m4a in Resources */,
+				0CF8169FAF064C503C54290B /* start-running-for-1-and-a-half-minutes-run-3-of-4.m4a in Resources */,
+				8C4FF84D00D98A9C78D28D46 /* start-running-for-1-and-a-half-minutes-run-3-of-6.m4a in Resources */,
+				6A3A95F7935269ECA71C2103 /* start-running-for-1-and-a-half-minutes-run-4-of-6.m4a in Resources */,
+				37543144E0597A9DE922D5E3 /* start-running-for-1-and-a-half-minutes-run-5-of-6.m4a in Resources */,
+				1A1F26EBF625E6C420C402E5 /* start-running-for-1-minute-last-run.m4a in Resources */,
+				CA8B306E68CE636359F68148 /* start-running-for-1-minute-run-1-of-8.m4a in Resources */,
+				1E40B139C165851716F14412 /* start-running-for-1-minute-run-2-of-8.m4a in Resources */,
+				8B4B7227DEF21787DDD5FE3E /* start-running-for-1-minute-run-3-of-8.m4a in Resources */,
+				6342FA65E6832F909463C0B9 /* start-running-for-1-minute-run-4-of-8.m4a in Resources */,
+				5DE8956003273867EAA41FF2 /* start-running-for-1-minute-run-5-of-8.m4a in Resources */,
+				35772E6B838580F5AB1FC8E2 /* start-running-for-1-minute-run-6-of-8.m4a in Resources */,
+				284322497D343452D391163B /* start-running-for-1-minute-run-7-of-8.m4a in Resources */,
+				3F7DFC67540C80A6A2926038 /* start-running-for-10-minutes-last-run.m4a in Resources */,
+				A1C26D7E4715D18B84579E4D /* start-running-for-10-minutes-run-1-of-2.m4a in Resources */,
+				4A5D70875143686E71A47BA7 /* start-running-for-20-minutes.m4a in Resources */,
+				4E65D3368A76B94F1F27A45B /* start-running-for-22-minutes.m4a in Resources */,
+				D6A90514CAC6AC2838806D02 /* start-running-for-25-minutes.m4a in Resources */,
+				B7E98FFABBEE8B8542587C18 /* start-running-for-28-minutes.m4a in Resources */,
+				B914EAAEBE07344F5CA41929 /* start-running-for-3-minutes-last-run.m4a in Resources */,
+				6B2EE9E475BDBBDA14AFDFEA /* start-running-for-3-minutes-run-1-of-4.m4a in Resources */,
+				B9D8038B7782EEAB3CF02685 /* start-running-for-3-minutes-run-2-of-4.m4a in Resources */,
+				85A2F697710C958FA20F74F7 /* start-running-for-3-minutes-run-3-of-4.m4a in Resources */,
+				744B99E4D330C280F79423C3 /* start-running-for-30-minutes.m4a in Resources */,
+				D9D6E4B9D889206065445B29 /* start-running-for-5-minutes-last-run.m4a in Resources */,
+				B3EBAC2236EB3098929C16E7 /* start-running-for-5-minutes-run-1-of-3.m4a in Resources */,
+				07124E9D0656007DCA9C7548 /* start-running-for-5-minutes-run-2-of-3.m4a in Resources */,
+				5FF57973ADF674DBA5F283BC /* start-running-for-5-minutes-run-2-of-4.m4a in Resources */,
+				CD69F5985DA9C95F7885F730 /* start-running-for-8-minutes-last-run.m4a in Resources */,
+				CF9D2F9C3EF6FC6A07502694 /* start-running-for-8-minutes-run-1-of-2.m4a in Resources */,
+				19551A97E296B95C28511873 /* start-running-for-8-minutes-run-2-of-3.m4a in Resources */,
+				1039FC135F46F93A8D6151BC /* starting-week-1-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				207D86CF78DD60B2C300CD00 /* starting-week-1-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				84F965AD4585F996F25E9943 /* starting-week-1-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				01651F8AA4F9A1436FB7A505 /* starting-week-2-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				BE4F5AEE89356D8CC3991AA2 /* starting-week-2-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				4F2926063031F06B7E61E044 /* starting-week-2-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				513B517842D9B83269D02553 /* starting-week-3-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				C753D5C63284666EF6461DC6 /* starting-week-3-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				204EFB58A6EB5DB8E23D513A /* starting-week-3-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				C65DF766C7C0D034A383C1AA /* starting-week-4-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				8108ECEF00F6A55A1A2C9071 /* starting-week-4-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				D51E3669334FF8F0B4067CC8 /* starting-week-4-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				850909704923156E6E286695 /* starting-week-5-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				F58501720B76A85890AF4281 /* starting-week-5-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				8ACF01F27D08FE70C227885D /* starting-week-5-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				F0936DF085C3A17C0FFACAB0 /* starting-week-6-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				94F756FB724CC625F903680A /* starting-week-6-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				A3DE25617803C602C488B82F /* starting-week-6-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				2E6B3FE508E47552AFCBB47E /* starting-week-7-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				2C62403B3433DBD600EF7275 /* starting-week-7-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				7D1C18A0F01FE9F9F8EABAC8 /* starting-week-7-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				9C3DE11EDC12C9B2A2B1F46E /* starting-week-8-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				D6680B8734F08AAF966D6A6C /* starting-week-8-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				EADB2A3ADE122571F8932CCA /* starting-week-8-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				A0ABC01597E3AE84E8E07DEA /* starting-week-9-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				27E0CCC8842BE42792F67B97 /* starting-week-9-day-2-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				09B58A650FB6A5EA8FD92683 /* starting-week-9-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */,
+				A0D91E00B9D57955E97BE3AB /* ten-seconds.m4a in Resources */,
+				C4E65178A563121511081269 /* walk-for-1-and-a-half-minutes.m4a in Resources */,
+				0160D13D1139B5510EB17758 /* walk-for-2-and-a-half-minutes.m4a in Resources */,
+				AF46F96A359C141BD3487162 /* walk-for-2-minutes.m4a in Resources */,
+				4FC812E1A12F871351428CAC /* walk-for-3-minutes.m4a in Resources */,
+				673A730E8E0330699F044B23 /* walk-for-5-minutes.m4a in Resources */,
+				B6E7FF8FD68789A66E129CFF /* workout-complete-nice-job.m4a in Resources */,
+				3740E93CC2AAC0E163597F09 /* workout-ended.m4a in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -284,6 +753,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C034DAF27235D975E2F710B7 /* CueClips.swift in Sources */,
+				E05196C6A6FEDB4734C23CD4 /* CueVoice.swift in Sources */,
 				7EC3DCEE2BC169A3AC7E2BFB /* LiveMessages.swift in Sources */,
 				C492298CB33478C09D966945 /* LiveRunView.swift in Sources */,
 				C8A06AE0F9581B0B82D7B469 /* PhoneApp.swift in Sources */,
@@ -298,6 +769,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				226DE3AFDFEDC4233D83D612 /* CueClipTests.swift in Sources */,
 				87562D703669EFC8AFB31CF2 /* TimelineTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -306,7 +778,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0C302B495F2891516983E2FA /* CueClips.swift in Sources */,
 				DE986679E87388F35548AB99 /* CueSpeaker.swift in Sources */,
+				77877CEE8846B3DCE4DF825F /* CueVoice.swift in Sources */,
 				193185EEA3A232156B28D998 /* LiveMessages.swift in Sources */,
 				32A7BF0F17CF355BABF0D35A /* Plan.swift in Sources */,
 				FB0D2CD6516CD99A96D7AA1F /* ProgressStore.swift in Sources */,
@@ -334,7 +808,7 @@
 /* Begin XCBuildConfiguration section */
 		05AE70D7E0775FCFB5CAA356 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_A06D68FA-5360-4751-90FB-F02779225637" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_BA34872E-ABE8-4C42-8B16-31ECED8AB146" /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -433,7 +907,7 @@
 		};
 		7DE947F427D0FEFF0375FAAF /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_A06D68FA-5360-4751-90FB-F02779225637" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_BA34872E-ABE8-4C42-8B16-31ECED8AB146" /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
