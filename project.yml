@@ -29,6 +29,7 @@ targets:
       path: iOS/Info.plist
       properties:
         CFBundleDisplayName: C25K
+        ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [audio]
@@ -37,8 +38,9 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(C25K_BUNDLE_ID)
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
-        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
   C25KWatch:
     type: application
     platform: watchOS
@@ -51,6 +53,7 @@ targets:
       path: Watch/Info.plist
       properties:
         CFBundleDisplayName: C25K
+        ITSAppUsesNonExemptEncryption: false
         WKApplication: true
         WKRunsIndependentlyOfCompanionApp: true
         WKCompanionAppBundleIdentifier: $(C25K_BUNDLE_ID)
@@ -62,7 +65,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(C25K_BUNDLE_ID).watchkitapp
         GENERATE_INFOPLIST_FILE: YES
-        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
   C25KTests:
     type: bundle.unit-test
     platform: iOS
