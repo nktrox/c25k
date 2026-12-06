@@ -19,12 +19,14 @@ final class WorkoutManager: NSObject {
 
     private(set) var phase: Phase = .idle
     private(set) var plan: PlanDay?
-    private(set) var timeline: Timeline?
+    /// Timing for the current run (shared with the iPhone's own runs).
+    private(set) var clock: RunClock?
+    var timeline: Timeline? { clock?.timeline }
     private(set) var heartRate: Double = 0
     private(set) var distance: Double = 0
     private(set) var summary: RunRecord?
     /// Recent pace in seconds per metre (last ~30 s), nil until there's enough distance.
-    private(set) var pace: Double?
+    var pace: Double? { clock?.pace }
     /// When the 3-2-1 before a run ends.
     private(set) var countdownEnd: Date?
     /// True while the phone is connected to this run.
@@ -37,16 +39,9 @@ final class WorkoutManager: NSObject {
     @ObservationIgnored private let location = CLLocationManager()
     @ObservationIgnored private let speaker = CueSpeaker()
     @ObservationIgnored private var ticker: Timer?
-    @ObservationIgnored private var accumulated: Double = 0
-    @ObservationIgnored private var resumedAt: Date?
-    @ObservationIgnored private var lastCueCheck: Double = -1
     @ObservationIgnored private var lastStatusSent = Date.distantPast
     @ObservationIgnored private var startDate = Date()
     @ObservationIgnored private var speechOnPhone = false
-    @ObservationIgnored private var paceSamples: [(t: Double, d: Double)] = []
-    /// Segment index, active time and distance at the start of each segment reached.
-    @ObservationIgnored private var segmentMarks: [(index: Int, elapsed: Double, distance: Double)] = []
-    @ObservationIgnored private var lastCountdownTick = 0
 
     var isActive: Bool { phase == .running || phase == .paused }
 
@@ -55,9 +50,7 @@ final class WorkoutManager: NSObject {
         ProgressStore.shared.onStartRequest = { [weak self] day in self?.startRequestedByPhone(day) }
     }
 
-    func activeElapsed(at date: Date = .now) -> Double {
-        accumulated + (resumedAt.map { date.timeIntervalSince($0) } ?? 0)
-    }
+    func activeElapsed(at date: Date = .now) -> Double { clock?.elapsed(at: date) ?? 0 }
 
     // MARK: Authorization
 
@@ -107,16 +100,10 @@ final class WorkoutManager: NSObject {
         guard !isActive, phase != .countdown else { return }
         let settings = ProgressStore.shared.settings
         plan = day
-        timeline = Timeline(plan: day)
+        clock = RunClock(plan: day)
         summary = nil
         heartRate = 0
         distance = 0
-        pace = nil
-        paceSamples = []
-        segmentMarks = []
-        lastCountdownTick = 0
-        accumulated = 0
-        lastCueCheck = -1
         startDate = .now
         phoneConnected = false
         speechOnPhone = settings.cueOutput == .phone || (settings.cueOutput == .auto && startedFromPhone)
@@ -161,9 +148,8 @@ final class WorkoutManager: NSObject {
         countdownEnd = nil
         startDate = .now
         session?.startActivity(with: startDate)
-        resumedAt = .now
+        clock?.start(at: startDate)
         phase = .running
-        segmentMarks = [(0, 0, 0)]
         startTicker()
 
         // HealthKit setup finishes in the background so a slow or failing HealthKit
@@ -187,8 +173,7 @@ final class WorkoutManager: NSObject {
 
     func pause() {
         guard phase == .running else { return }
-        accumulated = activeElapsed()
-        resumedAt = nil
+        clock?.pause(at: .now)
         phase = .paused
         session?.pause()
         announce("Paused.")
@@ -197,7 +182,7 @@ final class WorkoutManager: NSObject {
 
     func resume() {
         guard phase == .paused else { return }
-        resumedAt = .now
+        clock?.resume(at: .now)
         phase = .running
         session?.resume()
         announce("Resuming.")
@@ -206,11 +191,8 @@ final class WorkoutManager: NSObject {
 
     /// Jump to the start of the next segment (its start cue fires).
     func skipSegment() {
-        guard let t = timeline, isActive else { return }
-        let now = activeElapsed()
-        let target = Double(t.nextSegmentStart(after: now))
-        accumulated += target - now
-        lastCueCheck = target - 0.01
+        guard isActive else { return }
+        clock?.skip(at: .now)
         sendStatus()
         tick()
     }
@@ -230,7 +212,7 @@ final class WorkoutManager: NSObject {
         speaker.stop()
         session?.end()
         session = nil; builder = nil; routeBuilder = nil
-        plan = nil; timeline = nil
+        plan = nil; clock = nil
     }
 
     func end() {
@@ -242,8 +224,7 @@ final class WorkoutManager: NSObject {
     #if DEBUG
     func debugJump(to seconds: Double) {
         guard isActive else { return }
-        accumulated += seconds - activeElapsed()
-        lastCueCheck = seconds - 0.01
+        clock?.jump(to: seconds, at: .now)
         tick()
     }
 
@@ -262,7 +243,7 @@ final class WorkoutManager: NSObject {
     func dismissSummary() {
         summary = nil
         plan = nil
-        timeline = nil
+        clock = nil
         phase = .idle
     }
 
@@ -297,31 +278,20 @@ final class WorkoutManager: NSObject {
     }
 
     private func tick() {
-        guard phase == .running, let t = timeline else { return }
-        let e = activeElapsed()
-        let motivation = ProgressStore.shared.settings.motivation
-        let due = t.cues(after: lastCueCheck, through: e).filter { $0.spoken(motivation: motivation) != nil || $0.haptic != .none }
-        lastCueCheck = e
-        // If several are due at once (e.g. after a skip), only the latest is relevant.
-        if let cue = due.last { fire(cue) }
-
-        let pos = t.position(at: e)
-        if segmentMarks.last?.index != pos.index { segmentMarks.append((pos.index, e, distance)) }
-        // A tap a second for the last 5 seconds before the next segment.
-        let left = Int(pos.segmentRemaining.rounded(.up))
-        if pos.index + 1 < t.plan.segments.count, (1...5).contains(left), left != lastCountdownTick {
-            speaker.countdownTick()
-        }
-        lastCountdownTick = left
+        guard phase == .running, let r = clock?.tick(at: .now, distance: distance,
+                                                      motivation: ProgressStore.shared.settings.motivation) else { return }
+        if let cue = r.cue { fire(cue) }
+        if r.countdownTick { speaker.countdownTick() }
         if Date.now.timeIntervalSince(lastStatusSent) > 5 { sendStatus() }
-        if t.isFinished(at: e) { finish(completed: true) }
+        if r.finished { finish(completed: true) }
     }
 
     private func sendStatus() {
-        guard phoneConnected, let s = session, let plan else { return }
+        guard phoneConnected, let s = session, let plan, let clock else { return }
         lastStatusSent = .now
-        let status = LiveStatus(dayID: plan.id, paused: phase == .paused, accumulated: accumulated,
-                                resumedAt: resumedAt, heartRate: heartRate, distance: distance)
+        let status = LiveStatus(dayID: plan.id, paused: phase == .paused, accumulated: clock.accumulated,
+                                resumedAt: clock.resumedAt, heartRate: heartRate, distance: distance,
+                                pace: clock.pace)
         let data = LiveMessage.status(status).data
         Task { try? await s.sendToRemoteWorkoutSession(data: data) }
     }
@@ -330,9 +300,7 @@ final class WorkoutManager: NSObject {
         guard let plan else { return }
         ticker?.invalidate()
         ticker = nil
-        let active = Int(min(activeElapsed(), Double(plan.totalSeconds)))
-        accumulated = Double(active)
-        resumedAt = nil
+        let active = clock?.stop(at: .now) ?? 0
         phase = .finished
         location.stopUpdatingLocation()
         if !completed { announce("Workout ended.") }
@@ -341,14 +309,7 @@ final class WorkoutManager: NSObject {
 
         let avgHR = builder?.statistics(for: HKQuantityType(.heartRate))?
             .averageQuantity()?.doubleValue(for: .count().unitDivided(by: .minute()))
-        var intervals: [IntervalSplit] = []
-        for (i, m) in segmentMarks.enumerated() {
-            let next = i + 1 < segmentMarks.count ? segmentMarks[i + 1] : (index: m.index, elapsed: Double(active), distance: distance)
-            let meters = next.distance - m.distance
-            intervals.append(IntervalSplit(kind: plan.segments[m.index].kind,
-                                           seconds: Int((next.elapsed - m.elapsed).rounded()),
-                                           meters: meters > 0 ? meters : nil))
-        }
+        let intervals = clock?.intervals(activeSeconds: active, distance: distance) ?? []
         let record = RunRecord(dayID: plan.id, date: startDate, activeSeconds: active,
                                distanceMeters: distance > 0 ? distance : nil,
                                averageHeartRate: avgHR, completed: completed, source: .watch,
@@ -379,20 +340,9 @@ final class WorkoutManager: NSObject {
             heartRate = stats.mostRecentQuantity()?.doubleValue(for: .count().unitDivided(by: .minute())) ?? heartRate
         case HKQuantityType(.distanceWalkingRunning):
             distance = stats.sumQuantity()?.doubleValue(for: .meter()) ?? distance
-            updatePace()
+            clock?.record(distance: distance, at: .now)
         default: break
         }
-    }
-
-    private func updatePace() {
-        let now = activeElapsed()
-        paceSamples.append((now, distance))
-        paceSamples.removeAll { now - $0.t > 30 }
-        guard let first = paceSamples.first, now - first.t >= 10, distance - first.d >= 10 else {
-            if now - (paceSamples.first?.t ?? now) >= 20 { pace = nil }   // standing still
-            return
-        }
-        pace = (now - first.t) / (distance - first.d)
     }
 
     fileprivate func ingest(_ locations: [CLLocation]) {

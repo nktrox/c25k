@@ -3,8 +3,12 @@ import HealthKit
 import Observation
 import WatchConnectivity
 
-/// iPhone side of a live run. The watch runs the workout; this starts it remotely,
-/// receives the mirrored session (status, cues, final record) and sends controls back.
+/// iPhone side of a live run, in one of two modes:
+///  • on the watch: this starts it remotely, receives the mirrored session (status,
+///    cues, final record) and sends controls back;
+///  • on the iPhone only: a PhoneRunner runs it here.
+/// Either way the live screen reads `status`, and a Live Activity shows it on the
+/// lock screen.
 @MainActor
 @Observable
 final class PhoneWorkout: NSObject {
@@ -15,11 +19,32 @@ final class PhoneWorkout: NSObject {
     private(set) var summary: RunRecord?
     var errorMessage: String?
 
+    /// True while the current run is on this iPhone (no watch).
+    private(set) var runningOnPhone = false
+
     var isPresenting: Bool { starting != nil || status != nil || summary != nil }
+
+    /// C25K is installed on a paired watch.
+    var watchAvailable: Bool {
+        WCSession.isSupported() && WCSession.default.activationState == .activated
+            && WCSession.default.isPaired && WCSession.default.isWatchAppInstalled
+    }
+
+    /// Where a run started from the iPhone happens, per Settings › Run with.
+    var startsOnWatch: Bool {
+        switch ProgressStore.shared.settings.runOn {
+        case .auto: watchAvailable
+        case .watch: true
+        case .phone: false
+        }
+    }
 
     @ObservationIgnored private let health = HKHealthStore()
     @ObservationIgnored private var session: HKWorkoutSession?
     @ObservationIgnored private let speaker = PhoneSpeaker()
+    @ObservationIgnored private var local: PhoneRunner?
+    @ObservationIgnored private let activity = RunActivityController()
+    @ObservationIgnored private var activityTimer: Timer?
 
     private override init() {
         super.init()
@@ -32,21 +57,55 @@ final class PhoneWorkout: NSObject {
 
     func requestAuthorization() async {
         guard HKHealthStore.isHealthDataAvailable() else { return }
-        let types: Set<HKSampleType> = [HKQuantityType.workoutType()]
+        let types: Set<HKSampleType> = [HKQuantityType.workoutType(), HKSeriesType.workoutRoute()]
         let read: Set<HKObjectType> = [HKQuantityType(.heartRate), HKQuantityType(.distanceWalkingRunning),
-                                       HKQuantityType.workoutType()]
+                                       HKQuantityType(.activeEnergyBurned), HKQuantityType.workoutType()]
         try? await health.requestAuthorization(toShare: types, read: read)
     }
 
-    /// Launch the watch app into a running workout for `day`.
-    func start(_ day: PlanDay) async {
-        guard starting == nil, status == nil else { return }
+    /// Start `day` where Settings says (`onWatch` overrides it).
+    func start(_ day: PlanDay, onWatch: Bool? = nil) async {
+        if onWatch ?? startsOnWatch {
+            await startOnWatch(day)
+        } else {
+            startOnPhone(day)
+        }
+    }
+
+    /// Run `day` on this iPhone, no watch.
+    func startOnPhone(_ day: PlanDay) {
+        guard !isPresenting else { return }
         errorMessage = nil
         summary = nil
+        let runner = PhoneRunner(plan: day, health: health, speaker: speaker)
+        runner.onStatus = { [weak self] s in self?.status = s }
+        runner.onFinish = { [weak self] record in self?.localFinished(record) }
+        local = runner
+        runningOnPhone = true
+        runner.start()
+        startActivityUpdates()
+    }
+
+    private func localFinished(_ record: RunRecord) {
+        ProgressStore.shared.add(record)
+        summary = record
+        status = nil
+        local = nil
+        stopActivityUpdates()
+        // Let the last phrase play before releasing audio.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [speaker] in speaker.deactivate() }
+    }
+
+    /// Launch the watch app into a running workout for `day`.
+    func startOnWatch(_ day: PlanDay) async {
+        guard !isPresenting else { return }
+        errorMessage = nil
+        summary = nil
+        runningOnPhone = false
         starting = day
 
         guard WCSession.isSupported(), WCSession.default.isPaired, WCSession.default.isWatchAppInstalled else {
-            fail("Install C25K on your Apple Watch first.")
+            fail("Install C25K on your Apple Watch, or choose “iPhone only” in Settings › Run with.")
             return
         }
 
@@ -85,6 +144,7 @@ final class PhoneWorkout: NSObject {
     #endif
 
     func send(_ command: RemoteCommand) {
+        if let local { local.handle(command); return }
         guard let session else { return }
         let data = LiveMessage.command(command).data
         Task { try? await session.sendToRemoteWorkoutSession(data: data) }
@@ -94,6 +154,39 @@ final class PhoneWorkout: NSObject {
         summary = nil
         starting = nil
         status = nil
+        local = nil
+        runningOnPhone = false
+    }
+
+    #if DEBUG
+    /// Simulator testing: `-phoneRun w1d1` starts an iPhone-only run, `-startAt 290`
+    /// jumps into it.
+    func startPhoneRunIfRequested() {
+        guard let id = UserDefaults.standard.string(forKey: "phoneRun"), let day = C25KPlan.day(id: id) else { return }
+        startOnPhone(day)
+        let at = UserDefaults.standard.double(forKey: "startAt")
+        if at > 0 { local?.debugJump(to: at) }
+    }
+    #endif
+
+    // MARK: Live Activity
+
+    /// Keeps the lock-screen Live Activity in step with the run (both modes); it only
+    /// pushes an update when the segment or pause state changes.
+    private func startActivityUpdates() {
+        activityTimer?.invalidate()
+        activityTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, let s = self.status, let plan = s.plan else { return }
+                self.activity.update(plan: plan, elapsed: s.elapsed(at: .now), paused: s.paused)
+            }
+        }
+    }
+
+    private func stopActivityUpdates() {
+        activityTimer?.invalidate()
+        activityTimer = nil
+        activity.end()
     }
 
     private func fail(_ message: String) {
@@ -110,6 +203,7 @@ final class PhoneWorkout: NSObject {
     fileprivate func receive(_ message: LiveMessage) {
         switch message {
         case .status(let s):
+            if status == nil { startActivityUpdates() }
             status = s
             starting = nil
         case .cue(let text):
@@ -119,12 +213,14 @@ final class PhoneWorkout: NSObject {
             summary = record
             status = nil
             starting = nil
+            stopActivityUpdates()
         case .command:
             break
         }
     }
 
     fileprivate func sessionEnded() {
+        stopActivityUpdates()
         session = nil
         status = nil
         starting = nil

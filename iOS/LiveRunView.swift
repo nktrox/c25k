@@ -4,6 +4,7 @@ import SwiftUI
 struct LiveRunView: View {
     @Environment(PhoneWorkout.self) private var workout
     @Environment(ProgressStore.self) private var store
+    @State private var confirmEnd = false
 
     var body: some View {
         NavigationStack {
@@ -22,6 +23,9 @@ struct LiveRunView: View {
             }
             .padding()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .confirmationDialog("End this run?", isPresented: $confirmEnd, titleVisibility: .visible) {
+                Button("End run", role: .destructive) { workout.send(.end) }
+            } message: { Text("If you end before the cool-down finishes, it won't count as done.") }
         }
     }
 
@@ -58,9 +62,16 @@ struct LiveRunView: View {
 
                 HStack {
                     metric("heart.fill", status.heartRate > 0 ? "\(Int(status.heartRate))" : "--", "bpm", .red)
+                    metric("speedometer", Format.pace(status.pace, metric: store.settings.useMetric),
+                           Format.paceUnit(metric: store.settings.useMetric), .orange)
                     metric("point.topleft.down.to.point.bottomright.curvepath",
                            Format.distance(status.distance, metric: store.settings.useMetric), "", .blue)
                     metric("clock", Format.clock(Int(pos.totalRemaining)), "left", .secondary)
+                }
+
+                if workout.runningOnPhone {
+                    Label("Running on this iPhone. You can lock it; cues keep playing.", systemImage: "iphone")
+                        .font(.footnote).foregroundStyle(.secondary)
                 }
 
                 Spacer()
@@ -70,7 +81,7 @@ struct LiveRunView: View {
                         workout.send(status.paused ? .resume : .pause)
                     }
                     control("Skip", "forward.end.fill", .blue) { workout.send(.skip) }
-                    control("End", "xmark", .red) { workout.send(.end) }
+                    control("End", "xmark", .red) { confirmEnd = true }
                 }
             }
         }
@@ -116,19 +127,32 @@ struct LiveRunView: View {
     }
 }
 
-/// "Start on Apple Watch" button used on the plan header and day screens.
+/// Start button for the plan header and day screens. Starts where Settings › Run with
+/// says; when that's the watch, a second button runs it on the iPhone instead.
 struct StartRunButton: View {
     @Environment(PhoneWorkout.self) private var workout
+    @Environment(ProgressStore.self) private var store
     let day: PlanDay
 
     var body: some View {
-        Button {
-            Task { await workout.start(day) }
-        } label: {
-            Label("Start on Apple Watch", systemImage: "applewatch")
-                .frame(maxWidth: .infinity)
+        let onWatch = workout.startsOnWatch
+        VStack(spacing: 8) {
+            Button {
+                Task { await workout.start(day, onWatch: onWatch) }
+            } label: {
+                Label(onWatch ? "Start on Apple Watch" : "Start run", systemImage: onWatch ? "applewatch" : "figure.run")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            if onWatch {
+                Button {
+                    Task { await workout.start(day, onWatch: false) }
+                } label: {
+                    Label("Run with iPhone only", systemImage: "iphone").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+            }
         }
-        .buttonStyle(.borderedProminent)
         .disabled(workout.isPresenting)
     }
 }

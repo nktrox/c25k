@@ -23,12 +23,17 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Shows your C25K runs from Apple Health.</string>
+	<string>Reads heart rate and distance during runs, and shows your C25K runs from Apple Health.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Saves your C25K runs to Apple Health.</string>
+	<string>Saves your C25K runs as workouts in Apple Health.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Uses GPS to measure distance and map runs you do with your iPhone.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
+		<string>location</string>
 	</array>
 	<key>UILaunchScreen</key>
 	<dict/>

@@ -21,6 +21,7 @@ targets:
     sources: [iOS, Shared]
     dependencies:
       - target: C25KWatch
+      - target: C25KWidgets
     entitlements:
       path: iOS/C25K.entitlements
       properties:
@@ -32,9 +33,11 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        UIBackgroundModes: [audio]
-        NSHealthShareUsageDescription: Shows your C25K runs from Apple Health.
-        NSHealthUpdateUsageDescription: Saves your C25K runs to Apple Health.
+        UIBackgroundModes: [audio, location]
+        NSSupportsLiveActivities: true
+        NSHealthShareUsageDescription: Reads heart rate and distance during runs, and shows your C25K runs from Apple Health.
+        NSHealthUpdateUsageDescription: Saves your C25K runs as workouts in Apple Health.
+        NSLocationWhenInUseUsageDescription: Uses GPS to measure distance and map runs you do with your iPhone.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(C25K_BUNDLE_ID)
@@ -66,6 +69,23 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: $(C25K_BUNDLE_ID).watchkitapp
         GENERATE_INFOPLIST_FILE: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  C25KWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+      - iOS/Activity/RunActivityAttributes.swift
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: C25K
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(C25K_BUNDLE_ID).widgets
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"
   C25KTests:
     type: bundle.unit-test
     platform: iOS

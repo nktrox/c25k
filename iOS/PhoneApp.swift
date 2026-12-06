@@ -25,6 +25,10 @@ struct C25KPhoneApp: App {
             .task {
                 #if DEBUG
                 workout.showDemoIfRequested()
+                if UserDefaults.standard.string(forKey: "phoneRun") != nil {
+                    workout.startPhoneRunIfRequested()
+                    return
+                }
                 #endif
                 await workout.requestAuthorization()
             }
@@ -241,6 +245,9 @@ struct SettingsView: View {
         @Bindable var store = store
         Form {
             Section {
+                Picker("Run with", selection: $store.settings.runOn) {
+                    ForEach(RunDevice.allCases, id: \.self) { Text($0.label).tag($0) }
+                }
                 Toggle("Voice cues", isOn: $store.settings.voiceCues)
                 Toggle("Motivation", isOn: $store.settings.motivation)
                     .disabled(!store.settings.voiceCues)
@@ -253,7 +260,7 @@ struct SettingsView: View {
                     ForEach(AudioRoute.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
             } header: { Text("During runs") } footer: {
-                Text("Cues come from the device you start on, so whichever one your headphones are paired to. If the iPhone loses touch with the watch mid-run, the watch takes over. Haptics always play on the watch. Motivation adds encouragement between the instructions.\n\n“Duck music” lowers your music while a cue speaks. If cues come out of the watch speaker instead of your headphones, switch to “Headphones only” — it routes reliably to Bluetooth but pauses other audio during the run.")
+                Text("“iPhone only” runs without a watch: GPS measures distance, and the run is saved to Apple Health. Heart rate needs AirPods or Beats that measure it.\n\nCues come from the device you start on, so whichever one your headphones are paired to. If the iPhone loses touch with the watch mid-run, the watch takes over. Haptics always play on the watch. Motivation adds encouragement between the instructions.\n\n“Duck music” lowers your music while a cue speaks. If cues come out of the watch speaker instead of your headphones, switch to “Headphones only” — it routes reliably to Bluetooth but pauses other audio during the run.")
             }
             Section("Units") {
                 Toggle("Use kilometres", isOn: $store.settings.useMetric)

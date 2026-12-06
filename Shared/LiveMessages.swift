@@ -13,6 +13,8 @@ struct LiveStatus: Codable, Equatable, Sendable {
     var resumedAt: Date?
     var heartRate: Double
     var distance: Double
+    /// Seconds per metre over the last ~30 s (nil from older watch builds or no GPS).
+    var pace: Double? = nil
 
     var plan: PlanDay? { C25KPlan.day(id: dayID) }
 
@@ -43,6 +45,20 @@ enum CueOutput: String, Codable, CaseIterable, Sendable {
         case .auto: "Device I start on"
         case .watch: "Watch"
         case .phone: "iPhone"
+        }
+    }
+}
+
+/// Which device runs the workout when you start from the iPhone.
+enum RunDevice: String, Codable, CaseIterable, Sendable {
+    /// The watch if C25K is installed on one, otherwise the iPhone.
+    case auto, watch, phone
+
+    var label: String {
+        switch self {
+        case .auto: "Watch if available"
+        case .watch: "Apple Watch"
+        case .phone: "iPhone only"
         }
     }
 }

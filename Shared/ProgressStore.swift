@@ -15,7 +15,15 @@ struct RunRecord: Codable, Identifiable, Hashable, Sendable {
     /// Time and distance of each segment, for the summary (watch runs only).
     var intervals: [IntervalSplit]? = nil
 
-    enum Source: String, Codable, Sendable { case watch, manual }
+    enum Source: String, Codable, Sendable {
+        case watch, manual, phone
+
+        // Unknown values (from a newer build) read as a watch run rather than failing
+        // to decode the whole synced state.
+        init(from decoder: Decoder) throws {
+            self = Source(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .watch
+        }
+    }
 
     var planDay: PlanDay? { C25KPlan.day(id: dayID) }
 }
@@ -43,6 +51,7 @@ struct Settings: Codable, Equatable, Sendable {
     var audioRoute: AudioRoute = .prompts
     var useMetric = Locale.current.measurementSystem == .metric
     var cueOutput: CueOutput = .auto
+    var runOn: RunDevice = .auto
     var modifiedAt = Date.distantPast
 
     init() {}
@@ -57,6 +66,7 @@ struct Settings: Codable, Equatable, Sendable {
         audioRoute = try c.decodeIfPresent(AudioRoute.self, forKey: .audioRoute) ?? d.audioRoute
         useMetric = try c.decodeIfPresent(Bool.self, forKey: .useMetric) ?? d.useMetric
         cueOutput = try c.decodeIfPresent(CueOutput.self, forKey: .cueOutput) ?? d.cueOutput
+        runOn = try c.decodeIfPresent(RunDevice.self, forKey: .runOn) ?? d.runOn
         modifiedAt = try c.decodeIfPresent(Date.self, forKey: .modifiedAt) ?? d.modifiedAt
     }
 }
