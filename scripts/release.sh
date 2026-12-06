@@ -27,16 +27,18 @@ team=$(sed -n 's/^DEVELOPMENT_TEAM *= *//p' Local.xcconfig 2>/dev/null)
 [ -n "$team" ] || { echo "Set DEVELOPMENT_TEAM in Local.xcconfig." >&2; exit 1; }
 
 archive="$HOME/Library/Developer/Xcode/Archives/$(date +%F)/C25K $version ($build).xcarchive"
-if [ -e "$archive" ]; then
-    echo "Already archived: $archive" >&2
-    echo "Each upload needs a new build number, so commit something first." >&2
-    exit 1
+existing=$(ls -d "$HOME"/Library/Developer/Xcode/Archives/*/"C25K $version ($build).xcarchive" 2>/dev/null | head -1)
+if [ -n "$existing" ]; then
+    # Same commit as before: upload that archive again (say, after a failed upload).
+    # App Store Connect refuses a build number it already has.
+    archive="$existing"
+    echo "Using the existing archive of C25K $version ($build)."
+else
+    echo "Archiving C25K $version ($build) from $(git rev-parse --short HEAD)…"
+    xcodebuild -project C25K.xcodeproj -scheme C25K -configuration Release \
+        -destination 'generic/platform=iOS' -archivePath "$archive" \
+        CURRENT_PROJECT_VERSION="$build" -allowProvisioningUpdates archive -quiet
 fi
-
-echo "Archiving C25K $version ($build) from $(git rev-parse --short HEAD)…"
-xcodebuild -project C25K.xcodeproj -scheme C25K -configuration Release \
-    -destination 'generic/platform=iOS' -archivePath "$archive" \
-    CURRENT_PROJECT_VERSION="$build" -allowProvisioningUpdates archive -quiet
 
 key=$(ls "$HOME"/.appstoreconnect/private_keys/AuthKey_*.p8 2>/dev/null | head -1)
 issuer=$(cat "$HOME/.config/c25k/asc-issuer" 2>/dev/null | tr -d '[:space:]')
