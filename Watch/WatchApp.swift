@@ -134,11 +134,12 @@ struct HomeView: View {
                     Button {
                         Task { await workout.start(day) }
                     } label: {
-                        Label("Start · \(Format.clock(day.totalSeconds))", systemImage: "play.fill")
-                            .font(.headline).frame(maxWidth: .infinity, minHeight: 52)
+                        PipPrimaryLabel(minHeight: 52) {
+                            Label("Start · \(Format.clock(day.totalSeconds))", systemImage: "play.fill")
+                        }
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(.orange)
+                    .tint(PipPalette.orange)
                     WeekProgress(week: day.week, current: day)
                 } else {
                     Text("Program complete! 🎉").font(.title3.bold())
@@ -220,6 +221,16 @@ struct DayPickerView: View {
     }
 }
 
+/// Plays the sample cue, and while it plays offers to stop it.
+struct SampleCueButton: View {
+    private let preview = VoicePreview.shared
+
+    var body: some View {
+        Button(preview.isPlaying ? "Stop sample cue" : "Play sample cue",
+               systemImage: preview.isPlaying ? "stop.circle" : "play.circle") { preview.toggle() }
+    }
+}
+
 struct WatchSettingsView: View {
     @Environment(ProgressStore.self) private var store
 
@@ -233,7 +244,7 @@ struct WatchSettingsView: View {
             Picker("Audio", selection: $store.settings.audioRoute) {
                 ForEach(AudioRoute.allCases, id: \.self) { Text($0.label).tag($0) }
             }
-            Button("Play sample cue", systemImage: "play.circle") { VoicePreview.shared.play() }
+            SampleCueButton()
             Picker("Speak cues on", selection: $store.settings.cueOutput) {
                 ForEach(CueOutput.allCases, id: \.self) { Text($0.label).tag($0) }
             }
@@ -245,7 +256,8 @@ struct WatchSettingsView: View {
 
 // MARK: Countdown
 
-/// 3-2-1 before a run. Tap anywhere to start now; the X in the corner cancels.
+/// 3-2-1 before a run, with Start now and Cancel buttons side by side. Neither is a
+/// whole-screen tap, so a near miss on Cancel doesn't start the run.
 struct StartCountdownView: View {
     @Environment(WorkoutManager.self) private var workout
 
@@ -253,28 +265,33 @@ struct StartCountdownView: View {
         TimelineView(.periodic(from: .now, by: 0.1)) { ctx in
             let left = max(1, Int((workout.countdownEnd ?? ctx.date).timeIntervalSince(ctx.date).rounded(.up)))
             let first = workout.plan?.segments.first
-            VStack(spacing: 0) {
+            VStack(spacing: 4) {
                 Text("\(left)")
-                    .font(.system(size: 110, weight: .heavy, design: .rounded))
+                    .font(.system(size: 88, weight: .heavy, design: .rounded))
                     .foregroundStyle(first?.kind.color ?? .cyan)
                     .contentTransition(.numericText(countsDown: true))
                     .animation(.snappy, value: left)
                 if let first {
-                    Text("\(first.kind.title) \(Format.clock(first.seconds))")
-                        .font(.headline).foregroundStyle(.white)
+                    HStack(spacing: 4) {
+                        PipView(mood: .determined, motion: .run, legColor: .white)
+                            .frame(width: 26, height: 26)
+                        Text("\(first.kind.title) \(Format.clock(first.seconds))")
+                            .font(.headline).foregroundStyle(.white)
+                    }
                 }
-                PipView(mood: .determined, motion: .run, legColor: .white)
-                    .frame(width: 34, height: 34).padding(.top, 4)
-                Text("Tap to start now").font(.caption2).foregroundStyle(.secondary)
+                Spacer(minLength: 4)
+                HStack(spacing: 6) {
+                    Button("Cancel") { workout.cancelCountdown() }
+                        .buttonStyle(.bordered)
+                    Button { workout.skipCountdown() } label: {
+                        Text("Start").foregroundStyle(PipPalette.ink).fontWeight(.semibold)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(PipPalette.orange)
+                    .accessibilityLabel("Start now")
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .contentShape(Rectangle())
-            .onTapGesture { workout.skipCountdown() }
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button("Cancel", systemImage: "xmark") { workout.cancelCountdown() }
-            }
         }
     }
 }
@@ -387,9 +404,10 @@ struct RunDashboard: View {
                     paused ? workout.resume() : workout.pause()
                 } label: {
                     Image(systemName: paused ? "play.fill" : "pause.fill")
-                        .font(.footnote.weight(.bold))
-                        .frame(width: 30, height: 26)
+                        .font(.body.weight(.bold))
+                        .frame(width: 44, height: 36)
                         .background(.black.opacity(0.2), in: Capsule())
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .handGestureShortcut(.primaryAction)
@@ -599,9 +617,6 @@ struct SummaryView: View {
                         }
                     }
 
-                    Button("Done") { workout.dismissSummary() }
-                        .buttonStyle(.borderedProminent).tint(.orange)
-                        .frame(maxWidth: .infinity).padding(.top, 6)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

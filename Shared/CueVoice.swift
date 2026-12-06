@@ -1,4 +1,5 @@
 import AVFoundation
+import Observation
 
 /// Plays a cue: its pre-recorded clip if there is one (see CueClips), otherwise
 /// on-device speech with the best voice installed. Used on both phone and watch;
@@ -76,13 +77,16 @@ enum CueVoice {
 }
 
 /// Plays the sample cue from Settings.
-@MainActor
+@MainActor @Observable
 final class VoicePreview {
     static let shared = VoicePreview()
-    private let audio = CueAudio()
+    @ObservationIgnored private let audio = CueAudio()
+    /// The sample is playing, so Settings can offer to stop it.
+    private(set) var isPlaying = false
 
     private init() {
-        audio.onIdle = {
+        audio.onIdle = { [weak self] in
+            self?.isPlaying = false
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
     }
@@ -91,6 +95,16 @@ final class VoicePreview {
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers])
         try? session.setActive(true)
+        isPlaying = true
         audio.play(CueClips.sample)
+    }
+
+    /// Plays the sample, or stops it if it's already playing.
+    func toggle() {
+        guard isPlaying else { play(); return }
+        // Stopping doesn't report "finished", so release the session here.
+        audio.stop()
+        isPlaying = false
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 }

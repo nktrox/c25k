@@ -5,6 +5,7 @@ struct LiveRunView: View {
     @Environment(PhoneWorkout.self) private var workout
     @Environment(ProgressStore.self) private var store
     @State private var confirmEnd = false
+    @State private var confirmSkip = false
     /// The run whose milestone moment has been shown and dismissed.
     @State private var celebrated: UUID?
     /// The larger of the side safe-area insets. On the iPhone Duo's inner screen the
@@ -24,6 +25,11 @@ struct LiveRunView: View {
                         ProgressView().controlSize(.large)
                         Text("Starting \(day.title) on your watch…").font(.headline)
                         Text("Keep your watch on and unlocked.").font(.footnote).foregroundStyle(.secondary)
+                        Button("Cancel") { workout.dismiss() }
+                            .buttonStyle(.bordered).controlSize(.large).tint(.primary)
+                            .padding(.top, 8)
+                        Text("If the run has already begun on your watch, end it there.")
+                            .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     }
                 }
             }
@@ -40,6 +46,8 @@ struct LiveRunView: View {
                 } action: { sideInset = $0 }
             }
         }
+        // The TabView's tint doesn't reach a full-screen cover.
+        .tint(Color.appTint)
     }
 
     private func live(_ status: LiveStatus, _ plan: PlanDay) -> some View {
@@ -91,13 +99,25 @@ struct LiveRunView: View {
                 Spacer()
 
                 HStack(spacing: 12) {
-                    control(status.paused ? "Resume" : "Pause", status.paused ? "play.fill" : "pause.fill", .yellow) {
+                    control("Skip", "forward.end.fill", .blue) { confirmSkip = true }
+                        // Dialogs sit on their buttons so that on wide screens, where they
+                        // become popovers, they point at the button. Same rule as the watch.
+                        .confirmationDialog("Skip to the next segment?", isPresented: $confirmSkip, titleVisibility: .visible) {
+                            Button("Skip") { workout.send(.skip) }
+                        }
+                    Button {
                         workout.send(status.paused ? .resume : .pause)
+                    } label: {
+                        VStack(spacing: 4) {
+                            Image(systemName: status.paused ? "play.fill" : "pause.fill").font(.title)
+                            Text(status.paused ? "Resume" : "Pause").font(.headline)
+                        }
+                        .foregroundStyle(PipPalette.ink)
+                        .frame(maxWidth: .infinity, minHeight: 72)
                     }
-                    control("Skip", "forward.end.fill", .blue) { workout.send(.skip) }
+                    .buttonStyle(.borderedProminent)
+                    .tint(PipPalette.yellow)
                     control("End", "xmark", .red) { confirmEnd = true }
-                        // Attached to the button so that on wide screens, where the dialog
-                        // becomes a popover, it points at End.
                         .confirmationDialog("End this run?", isPresented: $confirmEnd, titleVisibility: .visible) {
                             Button("End run", role: .destructive) { workout.send(.end) }
                         } message: { Text("If you end before the cool-down finishes, it won't count as done.") }
@@ -124,6 +144,7 @@ struct LiveRunView: View {
     private func summaryDetails(_ r: RunRecord) -> some View {
         let pip = PipStory.reaction(to: r)
         return VStack(spacing: 12) {
+            Spacer(minLength: 0)
             PipView(mood: pip.mood, motion: pip.mood == .cheering ? .cheer : .still)
                 .frame(width: 96, height: 96)
                 .padding(14)
@@ -142,8 +163,10 @@ struct LiveRunView: View {
             }
             .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20))
             .padding(.vertical, 8)
-            Button("Done") { workout.dismiss() }
-                .buttonStyle(.borderedProminent).controlSize(.large)
+            Spacer(minLength: 0)
+            // Pinned to the bottom, so it's in the same place whatever the stats show.
+            Button { workout.dismiss() } label: { PipPrimaryLabel { Text("Done") } }
+                .buttonStyle(.borderedProminent).tint(PipPalette.orange)
         }
     }
 
@@ -165,13 +188,17 @@ struct LiveRunView: View {
         .frame(maxWidth: .infinity)
     }
 
+    /// A secondary run control: only the glyph is coloured; the label stays readable.
     private func control(_ title: String, _ icon: String, _ tint: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 4) { Image(systemName: icon).font(.title2); Text(title).font(.caption) }
-                .frame(maxWidth: .infinity, minHeight: 64)
+            VStack(spacing: 4) {
+                Image(systemName: icon).font(.title2).foregroundStyle(tint)
+                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+            }
+            .frame(width: 84, height: 72)
         }
         .buttonStyle(.bordered)
-        .tint(tint)
+        .tint(.secondary)
     }
 }
 
@@ -184,21 +211,27 @@ struct StartRunButton: View {
 
     var body: some View {
         let onWatch = workout.startsOnWatch
-        VStack(spacing: 8) {
+        VStack(spacing: 12) {
             Button {
                 Task { await workout.start(day, onWatch: onWatch) }
             } label: {
-                Label(onWatch ? "Start on Apple Watch" : "Start run", systemImage: onWatch ? "applewatch" : "figure.run")
-                    .labelStyle(CenteredTitleLabel())
+                PipPrimaryLabel {
+                    Label(onWatch ? "Start on Apple Watch" : "Start run", systemImage: onWatch ? "applewatch" : "figure.run")
+                        .labelStyle(CenteredTitleLabel())
+                }
             }
             .buttonStyle(.borderedProminent)
+            .tint(PipPalette.orange)
             if onWatch {
                 Button {
                     Task { await workout.start(day, onWatch: false) }
                 } label: {
                     Label("Run with iPhone only", systemImage: "iphone").labelStyle(CenteredTitleLabel())
+                        .font(.body.weight(.semibold))
+                        .frame(minHeight: 44)
                 }
                 .buttonStyle(.bordered)
+                .tint(.primary)
             }
         }
         .disabled(workout.isPresenting)

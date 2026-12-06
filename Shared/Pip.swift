@@ -30,6 +30,20 @@ enum PipPalette {
     static let ink = Color(red: 0.086, green: 0.075, blue: 0.059)       // #16130f
 }
 
+/// The app's main buttons: ink on Pip orange (or yellow), full width. White on orange
+/// is about 2.3:1, too faint to read in sunlight; ink is about 7:1.
+struct PipPrimaryLabel<Content: View>: View {
+    var minHeight: CGFloat = 50
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        content
+            .font(.headline)
+            .foregroundStyle(PipPalette.ink)
+            .frame(maxWidth: .infinity, minHeight: minHeight)
+    }
+}
+
 struct PipView: View {
     var mood: PipMood = .happy
     var motion: PipMotion = .still

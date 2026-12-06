@@ -12,7 +12,7 @@ struct C25KPhoneApp: App {
                 Tab("History", systemImage: "clock.arrow.circlepath") { NavigationStack { HistoryView() } }
                 Tab("Settings", systemImage: "gearshape") { NavigationStack { SettingsView() } }
             }
-            .tint(.orange)
+            .tint(Color.appTint)
             .environment(store)
             .environment(workout)
             .fullScreenCover(isPresented: .constant(workout.isPresenting)) {
@@ -33,6 +33,59 @@ struct C25KPhoneApp: App {
                 await workout.requestAuthorization()
             }
         }
+    }
+}
+
+extension Color {
+    /// The app's tint, used for text and links. Pip orange is too light to read as text
+    /// on white (about 2.3:1), so light mode uses a deeper orange (about 4.6:1).
+    static let appTint = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(PipPalette.orange)
+            : UIColor(red: 0.769, green: 0.314, blue: 0.039, alpha: 1)   // #c4500a
+    })
+}
+
+extension ProgressStore {
+    /// Completed runs for a day that were actually run, rather than marked done by hand.
+    func recordedRuns(for day: PlanDay) -> Int {
+        records.filter { $0.dayID == day.id && $0.completed && $0.source != .manual }.count
+    }
+}
+
+/// "Not done" deletes the day's completed runs. A day only marked done by hand goes
+/// straight away; one with real runs asks first, since those can't be brought back.
+struct NotDoneConfirmation: ViewModifier {
+    @Environment(ProgressStore.self) private var store
+    let day: PlanDay
+    @Binding var pending: PlanDay?
+
+    func body(content: Content) -> some View {
+        let runs = store.recordedRuns(for: day)
+        content.confirmationDialog(
+            "Mark \(day.title) as not done?",
+            isPresented: Binding(get: { pending == day }, set: { if !$0 { pending = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button(runs == 1 ? "Delete run" : "Delete \(runs) runs", role: .destructive) { store.markNotDone(day) }
+        } message: {
+            Text(runs == 1
+                 ? "This deletes the run you recorded from History, on your iPhone and watch."
+                 : "This deletes the \(runs) runs you recorded from History, on your iPhone and watch.")
+        }
+    }
+}
+
+extension View {
+    func notDoneConfirmation(for day: PlanDay, pending: Binding<PlanDay?>) -> some View {
+        modifier(NotDoneConfirmation(day: day, pending: pending))
+    }
+}
+
+extension ProgressStore {
+    /// Marks a day not done, or asks first (via `pending`) when that would delete real runs.
+    func requestNotDone(_ day: PlanDay, pending: inout PlanDay?) {
+        if recordedRuns(for: day) > 0 { pending = day } else { markNotDone(day) }
     }
 }
 
@@ -69,6 +122,7 @@ extension View {
 
 struct PlanView: View {
     @Environment(ProgressStore.self) private var store
+    @State private var pendingNotDone: PlanDay?
 
     var body: some View {
         List {
@@ -85,11 +139,15 @@ struct PlanView: View {
                         NavigationLink { DayDetailView(day: day) } label: { DayRow(day: day) }
                             .swipeActions {
                                 if store.isDone(day) {
-                                    Button("Not done") { store.markNotDone(day) }.tint(.gray)
+                                    Button("Not done", systemImage: "arrow.uturn.backward") {
+                                        store.requestNotDone(day, pending: &pendingNotDone)
+                                    }
+                                    .tint(.red)
                                 } else {
-                                    Button("Done") { store.markDone(day) }.tint(.green)
+                                    Button("Done", systemImage: "checkmark") { store.markDone(day) }.tint(.green)
                                 }
                             }
+                            .notDoneConfirmation(for: day, pending: $pendingNotDone)
                     }
                 }
             }
@@ -126,11 +184,14 @@ struct ProgressHeader: View {
             }
         }
         .padding(.vertical, 6)
+        .listRowSeparator(.hidden)
         if let next = store.nextDay {
             StartRunButton(day: next)
+                .listRowSeparator(.hidden)
             if workout.startsOnWatch {
                 Text("Or start it from the watch when you leave your phone at home.")
                     .font(.caption2).foregroundStyle(.secondary)
+                    .listRowSeparator(.hidden)
             }
         }
     }
@@ -200,6 +261,7 @@ struct SegmentBar: View {
 struct DayDetailView: View {
     @Environment(ProgressStore.self) private var store
     let day: PlanDay
+    @State private var pendingNotDone: PlanDay?
 
     var body: some View {
         List {
@@ -225,15 +287,23 @@ struct DayDetailView: View {
             Section {
                 StartRunButton(day: day)
             }
-            Section {
-                if store.isDone(day) {
-                    Button("Mark as not done", role: .destructive) { store.markNotDone(day) }
-                } else {
-                    Button("Mark as done") { store.markDone(day) }
-                }
-            }
         }
         .navigationTitle(day.title)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                // Kept out of the way of Start: marking by hand is the rare case.
+                Menu("More", systemImage: "ellipsis") {
+                    if store.isDone(day) {
+                        Button("Mark as not done", systemImage: "arrow.uturn.backward", role: .destructive) {
+                            store.requestNotDone(day, pending: &pendingNotDone)
+                        }
+                    } else {
+                        Button("Mark as done", systemImage: "checkmark") { store.markDone(day) }
+                    }
+                }
+                .notDoneConfirmation(for: day, pending: $pendingNotDone)
+            }
+        }
         .readableWidth()
     }
 }
@@ -242,11 +312,24 @@ struct DayDetailView: View {
 
 struct HistoryView: View {
     @Environment(ProgressStore.self) private var store
+    @State private var pendingDelete: [RunRecord] = []
 
     var body: some View {
         List {
             ForEach(store.records) { RecordRow(record: $0, showDay: true) }
-                .onDelete { idx in idx.map { store.records[$0] }.forEach(store.delete) }
+                .onDelete { idx in
+                    let picked = idx.map { store.records[$0] }
+                    // A hand-marked day goes straight away; a real run asks first.
+                    if picked.allSatisfy({ $0.source == .manual }) { picked.forEach(store.delete) }
+                    else { pendingDelete = picked }
+                }
+        }
+        .confirmationDialog("Delete this run?",
+                            isPresented: Binding(get: { !pendingDelete.isEmpty }, set: { if !$0 { pendingDelete = [] } }),
+                            titleVisibility: .visible) {
+            Button("Delete run", role: .destructive) { pendingDelete.forEach(store.delete) }
+        } message: {
+            Text("It's removed from History on your iPhone and watch. If it was a finished run, its day is no longer done.")
         }
         .overlay {
             if store.records.isEmpty {
@@ -297,6 +380,16 @@ struct CompactLabel: LabelStyle {
 
 // MARK: Settings
 
+/// Plays the sample cue, and while it plays offers to stop it.
+struct SampleCueButton: View {
+    private let preview = VoicePreview.shared
+
+    var body: some View {
+        Button(preview.isPlaying ? "Stop sample cue" : "Play sample cue",
+               systemImage: preview.isPlaying ? "stop.circle" : "play.circle") { preview.toggle() }
+    }
+}
+
 struct SettingsView: View {
     @Environment(ProgressStore.self) private var store
     @State private var confirmReset = false
@@ -315,7 +408,7 @@ struct SettingsView: View {
                 Picker("Speak cues on", selection: $store.settings.cueOutput) {
                     ForEach(CueOutput.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
-                Button("Play sample cue", systemImage: "play.circle") { VoicePreview.shared.play() }
+                SampleCueButton()
                 Picker("Audio on watch", selection: $store.settings.audioRoute) {
                     ForEach(AudioRoute.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
