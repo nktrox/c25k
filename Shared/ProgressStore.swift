@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import WatchConnectivity
+import os
 
 struct RunRecord: Codable, Identifiable, Hashable, Sendable {
     var id = UUID()
@@ -115,6 +116,7 @@ final class ProgressStore {
         } else {
             state = SyncState()
         }
+        bridge.latest = try? JSONEncoder().encode(state)
         bridge.onReceive = { [weak self] data in
             Task { @MainActor in self?.merge(data) }
         }
@@ -186,6 +188,7 @@ final class ProgressStore {
         state = merged
         if let out = try? JSONEncoder().encode(state) {
             UserDefaults.standard.set(out, forKey: defaultsKey)
+            bridge.latest = out
             // Echo back only if we hold something the other side lacked.
             if merged.records.count > remote.records.count || merged.deletedRecordIDs.count > remote.deletedRecordIDs.count {
                 bridge.send(out)
@@ -197,9 +200,21 @@ final class ProgressStore {
 /// Thin WatchConnectivity wrapper. Sends the full state as application context
 /// (latest-wins, delivered when the counterpart is next reachable — including
 /// over Wi-Fi/cellular when the phone is far away).
+///
+/// A send can be dropped (session not ready, counterpart not yet known), so the
+/// latest state is sent again whenever the session activates or the other side
+/// comes back. Merging is a union, so repeats are harmless.
 final class SyncBridge: NSObject, WCSessionDelegate, @unchecked Sendable {
     var onReceive: (@Sendable (Data) -> Void)?
-    private var pending: Data?
+    private let log = Logger(subsystem: "com.nktrox.c25k", category: "sync")
+    private let lock = NSLock()
+    private var _latest: Data?
+
+    /// The state as last saved on this device; what a re-send sends.
+    var latest: Data? {
+        get { lock.withLock { _latest } }
+        set { lock.withLock { _latest = newValue } }
+    }
 
     func activate() {
         guard WCSession.isSupported() else { return }
@@ -208,21 +223,49 @@ final class SyncBridge: NSObject, WCSessionDelegate, @unchecked Sendable {
     }
 
     func send(_ data: Data) {
-        guard WCSession.isSupported() else { return }
+        latest = data
+        resend()
+    }
+
+    /// Sends the latest state if the session can take it; otherwise it goes on the
+    /// next activation or reconnection.
+    func resend() {
+        guard WCSession.isSupported(), let data = latest else { return }
         let session = WCSession.default
-        guard session.activationState == .activated else { pending = data; return }
+        guard session.activationState == .activated else {
+            log.info("Sync deferred: session not active")
+            return
+        }
         #if os(iOS)
-        guard session.isPaired, session.isWatchAppInstalled else { return }
-        #else
-        guard session.isCompanionAppInstalled else { return }
+        guard session.isPaired, session.isWatchAppInstalled else {
+            log.info("Sync skipped: no paired watch with the app")
+            return
+        }
         #endif
-        try? session.updateApplicationContext(["state": data])
+        // No isCompanionAppInstalled check on the watch: it can read false for a
+        // while after launch, and updateApplicationContext is safe to call anyway.
+        do {
+            try session.updateApplicationContext(["state": data])
+        } catch {
+            log.error("Sync failed: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
+        if let error { log.error("Activation failed: \(error.localizedDescription, privacy: .public)") }
         if let data = session.receivedApplicationContext["state"] as? Data { onReceive?(data) }
-        if let p = pending { pending = nil; send(p) }
+        resend()
     }
+
+    func sessionReachabilityDidChange(_ session: WCSession) {
+        if session.isReachable { resend() }
+    }
+
+    #if os(iOS)
+    func sessionWatchStateDidChange(_ session: WCSession) { resend() }
+    #else
+    func sessionCompanionAppInstalledDidChange(_ session: WCSession) { resend() }
+    #endif
 
     func session(_ session: WCSession, didReceiveApplicationContext ctx: [String: Any]) {
         if let data = ctx["state"] as? Data { onReceive?(data) }
