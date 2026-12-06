@@ -20,19 +20,23 @@ enum PipStory {
                            message: "All 27 runs done. Keep running three times a week and that 5K stays yours.")
         }
         let completed = records.filter(\.completed)
-        guard let last = completed.map(\.date).max() else {
+        if completed.isEmpty {
             return PipLine(mood: .happy, title: "Hi, I'm Pip!",
                            message: "I'm your running buddy for the next 9 weeks. Day one is mostly walking, with 1-minute jogs. Let's go together.")
         }
-        if calendar.isDate(last, inSameDayAs: now) {
-            return PipLine(mood: .happy, title: "Nice run today!",
-                           message: "Rest days are when your legs get stronger. Next up: \(next.title).")
-        }
-        let daysAway = calendar.dateComponents([.day], from: calendar.startOfDay(for: last),
-                                               to: calendar.startOfDay(for: now)).day ?? 0
-        if daysAway >= 7 {
-            return PipLine(mood: .encouraging, title: "Welcome back!",
-                           message: "It's been \(daysAway) days. No guilt. If \(next.shortTitle) feels hard, it's fine to repeat a day.")
+        // When you last ran: only finished runs count. A day marked done by hand is
+        // dated when you marked it, not when (or whether) you ran.
+        if let last = completed.filter({ $0.source != .manual }).map(\.date).max() {
+            if calendar.isDate(last, inSameDayAs: now) {
+                return PipLine(mood: .happy, title: "Nice run today!",
+                               message: "Rest days are when your legs get stronger. Next up: \(next.title).")
+            }
+            let daysAway = calendar.dateComponents([.day], from: calendar.startOfDay(for: last),
+                                                   to: calendar.startOfDay(for: now)).day ?? 0
+            if daysAway >= 7 {
+                return PipLine(mood: .encouraging, title: "Welcome back!",
+                               message: "It's been \(daysAway) days. No guilt. If \(next.shortTitle) feels hard, it's fine to repeat a day.")
+            }
         }
         switch next.id {
         case "w5d3":

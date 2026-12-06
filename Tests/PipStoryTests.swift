@@ -5,9 +5,10 @@ final class PipStoryTests: XCTestCase {
     private let cal = Calendar(identifier: .gregorian)
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
-    private func run(_ id: String, daysAgo: Int, completed: Bool = true) -> RunRecord {
+    private func run(_ id: String, daysAgo: Int, completed: Bool = true,
+                     source: RunRecord.Source = .watch) -> RunRecord {
         RunRecord(dayID: id, date: now.addingTimeInterval(Double(-daysAgo) * 86_400),
-                  activeSeconds: 1800, completed: completed, source: .watch)
+                  activeSeconds: 1800, completed: completed, source: source)
     }
     private func day(_ id: String) -> PlanDay { C25KPlan.day(id: id)! }
 
@@ -19,6 +20,19 @@ final class PipStoryTests: XCTestCase {
     func testRanTodaySaysRest() {
         let line = PipStory.greeting(next: day("w1d2"), records: [run("w1d1", daysAgo: 0)], now: now, calendar: cal)
         XCTAssertEqual(line.title, "Nice run today!")
+    }
+
+    func testMarkedDoneTodayIsNotARun() {
+        let records = [run("w2d1", daysAgo: 0, source: .manual), run("w2d2", daysAgo: 0, source: .manual),
+                       run("w2d3", daysAgo: 0, completed: false)]
+        let line = PipStory.greeting(next: day("w2d3"), records: records, now: now, calendar: cal)
+        XCTAssertNotEqual(line.title, "Nice run today!")
+        XCTAssertNotEqual(line.title, "Hi, I'm Pip!")
+    }
+
+    func testMarkingDaysDoneDoesNotHideALongGap() {
+        let records = [run("w2d1", daysAgo: 10), run("w2d2", daysAgo: 0, source: .manual)]
+        XCTAssertEqual(PipStory.greeting(next: day("w2d3"), records: records, now: now, calendar: cal).title, "Welcome back!")
     }
 
     func testLongGapWelcomesBack() {
