@@ -411,7 +411,12 @@ struct SettingsView: View {
                     .confirmationDialog("Reset all progress?", isPresented: $confirmReset, titleVisibility: .visible) {
                         Button("Reset", role: .destructive) { store.resetAll() }
                     } message: { Text("This clears every completed run on both phone and watch.") }
-            } footer: { Text("Settings and progress sync with your Apple Watch.") }
+            } footer: {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Settings and progress sync with your Apple Watch.")
+                    Text(Format.appVersion)
+                }
+            }
         }
         .navigationTitle("Settings")
         .readableWidth()

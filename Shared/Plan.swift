@@ -137,4 +137,12 @@ enum Format {
     }
 
     static func distanceUnit(metric: Bool) -> String { metric ? "km" : "mi" }
+
+    /// "Version 1.1 (42)": the version and build number, as TestFlight shows them.
+    static var appVersion: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "Version \(version) (\(build))"
+    }
 }

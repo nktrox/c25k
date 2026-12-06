@@ -249,6 +249,9 @@ struct WatchSettingsView: View {
                 ForEach(CueOutput.allCases, id: \.self) { Text($0.label).tag($0) }
             }
             Toggle("Kilometres", isOn: $store.settings.useMetric)
+            Text(Format.appVersion)
+                .font(.footnote).foregroundStyle(.secondary)
+                .listRowBackground(Color.clear)
         }
         .navigationTitle("Settings")
     }
