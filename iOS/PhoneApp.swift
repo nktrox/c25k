@@ -312,24 +312,11 @@ struct DayDetailView: View {
 
 struct HistoryView: View {
     @Environment(ProgressStore.self) private var store
-    @State private var pendingDelete: [RunRecord] = []
 
     var body: some View {
         List {
             ForEach(store.records) { RecordRow(record: $0, showDay: true) }
-                .onDelete { idx in
-                    let picked = idx.map { store.records[$0] }
-                    // A hand-marked day goes straight away; a real run asks first.
-                    if picked.allSatisfy({ $0.source == .manual }) { picked.forEach(store.delete) }
-                    else { pendingDelete = picked }
-                }
-        }
-        .confirmationDialog("Delete this run?",
-                            isPresented: Binding(get: { !pendingDelete.isEmpty }, set: { if !$0 { pendingDelete = [] } }),
-                            titleVisibility: .visible) {
-            Button("Delete run", role: .destructive) { pendingDelete.forEach(store.delete) }
-        } message: {
-            Text("It's removed from History on your iPhone and watch. If it was a finished run, its day is no longer done.")
+                .onDelete { idx in idx.map { store.records[$0] }.forEach(store.delete) }
         }
         .overlay {
             if store.records.isEmpty {
