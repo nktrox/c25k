@@ -81,6 +81,13 @@ final class CueSpeaker {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { device.play(.directionDown) }
         case .notice: device.play(.notification)
         case .finish: device.play(.success)
+        case .none: break
         }
+    }
+
+    /// One tap of a countdown (3-2-1 before the run, and the last seconds of a segment).
+    func countdownTick() {
+        guard hapticsEnabled else { return }
+        WKInterfaceDevice.current().play(.click)
     }
 }

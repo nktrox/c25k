@@ -8,9 +8,7 @@ final class CueClipTests: XCTestCase {
         let cues = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Shared/Cues")
-        var phrases = Set(CueClips.extras + [CueClips.sample])
-        for day in C25KPlan.days { for cue in Timeline(plan: day).cues { phrases.insert(cue.text) } }
-        let missing = phrases.filter {
+        let missing = CueClips.allPhrases.filter {
             !FileManager.default.fileExists(atPath: cues.appendingPathComponent(CueClips.key($0) + ".m4a").path)
         }
         XCTAssertEqual(missing.sorted(), [])

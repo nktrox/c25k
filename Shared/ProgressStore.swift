@@ -12,10 +12,18 @@ struct RunRecord: Codable, Identifiable, Hashable, Sendable {
     /// false if the run was ended before the last segment.
     var completed: Bool
     var source: Source
+    /// Time and distance of each segment, for the summary (watch runs only).
+    var intervals: [IntervalSplit]? = nil
 
     enum Source: String, Codable, Sendable { case watch, manual }
 
     var planDay: PlanDay? { C25KPlan.day(id: dayID) }
+}
+
+struct IntervalSplit: Codable, Hashable, Sendable {
+    let kind: SegmentKind
+    let seconds: Int
+    let meters: Double?
 }
 
 enum AudioRoute: String, Codable, CaseIterable, Sendable {
@@ -29,6 +37,8 @@ enum AudioRoute: String, Codable, CaseIterable, Sendable {
 
 struct Settings: Codable, Equatable, Sendable {
     var voiceCues = true
+    /// Encouragement between the instructions (see Motivation).
+    var motivation = true
     var haptics = true
     var audioRoute: AudioRoute = .prompts
     var useMetric = Locale.current.measurementSystem == .metric
@@ -42,6 +52,7 @@ struct Settings: Codable, Equatable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let d = Settings()
         voiceCues = try c.decodeIfPresent(Bool.self, forKey: .voiceCues) ?? d.voiceCues
+        motivation = try c.decodeIfPresent(Bool.self, forKey: .motivation) ?? d.motivation
         haptics = try c.decodeIfPresent(Bool.self, forKey: .haptics) ?? d.haptics
         audioRoute = try c.decodeIfPresent(AudioRoute.self, forKey: .audioRoute) ?? d.audioRoute
         useMetric = try c.decodeIfPresent(Bool.self, forKey: .useMetric) ?? d.useMetric

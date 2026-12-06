@@ -31,8 +31,18 @@ struct C25KWatchApp: App {
                     // Simulator testing: launch with `-autostart w1d1` to jump straight into a run.
                     if let id = UserDefaults.standard.string(forKey: "autostart"), let day = C25KPlan.day(id: id) {
                         await workout.start(day)
+                        // `-startAt 290` jumps that many seconds into the run.
+                        let at = UserDefaults.standard.double(forKey: "startAt")
+                        if at > 0 { workout.debugJump(to: at) }
                         return
                     }
+                    // Simulator testing: `-demoSummary w1d1` shows a made-up summary;
+                    // `-noAuth 1` skips the Health prompt.
+                    if let id = UserDefaults.standard.string(forKey: "demoSummary"), let day = C25KPlan.day(id: id) {
+                        workout.showDemoSummary(day)
+                        return
+                    }
+                    if UserDefaults.standard.bool(forKey: "noAuth") { return }
                     #endif
                     await workout.requestAuthorization()
                 }
@@ -48,7 +58,25 @@ extension SegmentKind {
         case .warmup, .cooldown: .cyan
         }
     }
-    var symbol: String { self == .run ? "figure.run" : "figure.walk" }
+    var symbol: String {
+        switch self {
+        case .run: "figure.run"
+        case .walk: "figure.walk"
+        case .warmup: "figure.walk.motion"
+        case .cooldown: "figure.cooldown"
+        }
+    }
+    /// Short all-caps name for the run screen's band.
+    var bandTitle: String {
+        switch self {
+        case .run: "RUN"
+        case .walk: "WALK"
+        case .warmup: "WARM-UP"
+        case .cooldown: "COOL-DOWN"
+        }
+    }
+    /// What the next segment is called in "RUN IN" / "WALK IN".
+    var nextWord: String { self == .run ? "RUN" : "WALK" }
 }
 
 struct WatchRootView: View {
@@ -56,7 +84,9 @@ struct WatchRootView: View {
 
     var body: some View {
         if workout.summary != nil {
-            SummaryView()
+            NavigationStack { SummaryView() }
+        } else if workout.phase == .countdown {
+            NavigationStack { StartCountdownView() }
         } else if workout.isActive {
             ActiveWorkoutView()
         } else if workout.phase == .waitingForPhone {
@@ -76,50 +106,75 @@ struct HomeView: View {
     @Environment(WorkoutManager.self) private var workout
     @Environment(ProgressStore.self) private var store
     @State private var picked: PlanDay?
-    #if DEBUG
-    // Simulator testing: launch with `-showSettings 1` to open Settings.
-    @State private var showSettings = UserDefaults.standard.bool(forKey: "showSettings")
-    #endif
+    @State private var showPicker = false
+    @State private var showSettings = false
 
     private var day: PlanDay? { picked ?? store.nextDay }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 if let day {
                     Text(picked == nil ? "UP NEXT" : "SELECTED")
-                        .font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-                    Text(day.title).font(.title3.bold())
+                        .font(.caption2.weight(.semibold)).foregroundStyle(.orange)
+                    Text(day.title).font(.headline)
                     Text(day.summary).font(.footnote).foregroundStyle(.secondary)
-                    Label(Format.clock(day.totalSeconds), systemImage: "clock")
-                        .font(.footnote)
-
+                        .lineLimit(2).minimumScaleFactor(0.8)
                     Button {
                         Task { await workout.start(day) }
                     } label: {
-                        Label("Start", systemImage: "play.fill").frame(maxWidth: .infinity)
+                        Label("Start · \(Format.clock(day.totalSeconds))", systemImage: "play.fill")
+                            .font(.headline).frame(maxWidth: .infinity, minHeight: 52)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(.orange)
+                    WeekProgress(week: day.week, current: day)
                 } else {
                     Text("Program complete! 🎉").font(.title3.bold())
                     Text("You finished all 27 runs.").font(.footnote)
                 }
-
-                NavigationLink { DayPickerView(picked: $picked) } label: {
-                    Label("Choose day", systemImage: "list.bullet")
-                }
-                NavigationLink { WatchSettingsView() } label: {
-                    Label("Settings", systemImage: "gearshape")
-                }
-                Text("\(store.completedCount) of \(C25KPlan.days.count) runs done")
-                    .font(.caption2).foregroundStyle(.secondary)
             }
         }
-        .navigationTitle("C25K")
-        #if DEBUG
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("Choose day", systemImage: "list.bullet") { showPicker = true }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Settings", systemImage: "gearshape") { showSettings = true }
+            }
+        }
+        .navigationDestination(isPresented: $showPicker) { DayPickerView(picked: $picked) }
         .navigationDestination(isPresented: $showSettings) { WatchSettingsView() }
+        #if DEBUG
+        // Simulator testing: launch with `-showSettings 1` to open Settings.
+        .onAppear { if UserDefaults.standard.bool(forKey: "showSettings") { showSettings = true } }
         #endif
+    }
+}
+
+/// One line of progress: this week's three days as dots, then runs done overall.
+struct WeekProgress: View {
+    @Environment(ProgressStore.self) private var store
+    let week: Int
+    let current: PlanDay
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Text("Week \(week)")
+            ForEach(C25KPlan.days.filter { $0.week == week }) { d in
+                if store.isDone(d) {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                } else if d.id == current.id {
+                    Image(systemName: "circle.inset.filled").foregroundStyle(.orange)
+                } else {
+                    Image(systemName: "circle").foregroundStyle(.secondary)
+                }
+            }
+            Text("· \(store.completedCount)/\(C25KPlan.days.count)")
+        }
+        .font(.footnote).foregroundStyle(.secondary)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Week \(week): \(C25KPlan.days.filter { $0.week == week && store.isDone($0) }.count) of 3 done. \(store.completedCount) of \(C25KPlan.days.count) runs done overall.")
     }
 }
 
@@ -161,6 +216,8 @@ struct WatchSettingsView: View {
         @Bindable var store = store
         Form {
             Toggle("Voice cues", isOn: $store.settings.voiceCues)
+            Toggle("Motivation", isOn: $store.settings.motivation)
+                .disabled(!store.settings.voiceCues)
             Toggle("Haptics", isOn: $store.settings.haptics)
             Picker("Audio", selection: $store.settings.audioRoute) {
                 ForEach(AudioRoute.allCases, id: \.self) { Text($0.label).tag($0) }
@@ -175,15 +232,55 @@ struct WatchSettingsView: View {
     }
 }
 
+// MARK: Countdown
+
+/// 3-2-1 before a run. Tap anywhere to start now; the X in the corner cancels.
+struct StartCountdownView: View {
+    @Environment(WorkoutManager.self) private var workout
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.1)) { ctx in
+            let left = max(1, Int((workout.countdownEnd ?? ctx.date).timeIntervalSince(ctx.date).rounded(.up)))
+            let first = workout.plan?.segments.first
+            VStack(spacing: 0) {
+                Text("\(left)")
+                    .font(.system(size: 110, weight: .heavy, design: .rounded))
+                    .foregroundStyle(first?.kind.color ?? .cyan)
+                    .contentTransition(.numericText(countsDown: true))
+                    .animation(.snappy, value: left)
+                if let first {
+                    Text("\(first.kind.title) \(Format.clock(first.seconds))")
+                        .font(.headline).foregroundStyle(.white)
+                }
+                Text("Tap to start now").font(.caption2).foregroundStyle(.secondary).padding(.top, 2)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .onTapGesture { workout.skipCountdown() }
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("Cancel", systemImage: "xmark") { workout.cancelCountdown() }
+            }
+        }
+    }
+}
+
 // MARK: Active workout
 
 struct ActiveWorkoutView: View {
+    #if DEBUG
+    // Simulator testing: `-page 0` opens on the controls, `-page 2` on music.
+    @State private var page = UserDefaults.standard.object(forKey: "page") == nil ? 1 : UserDefaults.standard.integer(forKey: "page")
+    #else
     @State private var page = 1
+    #endif
 
     var body: some View {
         TabView(selection: $page) {
             ControlsView(page: $page).tag(0)
             MetricsView().tag(1)
+            NowPlayingView().tag(2)
         }
         .tabViewStyle(.page)
     }
@@ -191,82 +288,237 @@ struct ActiveWorkoutView: View {
 
 struct MetricsView: View {
     @Environment(WorkoutManager.self) private var workout
-    @Environment(ProgressStore.self) private var store
     @Environment(\.isLuminanceReduced) private var dimmed
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: dimmed ? 1 : 0.5)) { ctx in
+        TimelineView(.periodic(from: .now, by: dimmed ? 1 : 0.25)) { ctx in
             if let t = workout.timeline {
-                let pos = t.position(at: workout.activeElapsed(at: ctx.date))
+                let elapsed = workout.activeElapsed(at: ctx.date)
+                let pos = t.position(at: elapsed)
                 let next = pos.index + 1 < t.plan.segments.count ? t.plan.segments[pos.index + 1] : nil
-                VStack(spacing: 4) {
-                    HStack {
-                        Label(pos.segment.kind.title, systemImage: pos.segment.kind.symbol)
-                            .font(.headline).foregroundStyle(pos.segment.kind.color)
-                        Spacer()
-                        if workout.phoneConnected {
-                            Image(systemName: "iphone").font(.caption2).foregroundStyle(.secondary)
-                        }
-                        if workout.phase == .paused {
-                            Text("PAUSED").font(.caption2.bold()).foregroundStyle(.yellow)
-                        }
-                    }
-                    ZStack {
-                        Circle().stroke(pos.segment.kind.color.opacity(0.25), lineWidth: 8)
-                        Circle().trim(from: 0, to: pos.progress)
-                            .stroke(pos.segment.kind.color, style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
-                        Text(Format.clock(Int(pos.segmentRemaining.rounded(.up))))
-                            .font(.system(size: 40, weight: .semibold, design: .rounded))
-                            .monospacedDigit()
-                            .minimumScaleFactor(0.5)
-                    }
-                    .padding(.horizontal, 14)
-                    HStack {
-                        Label("\(Int(workout.heartRate))", systemImage: "heart.fill")
-                            .foregroundStyle(.red)
-                        Spacer()
-                        Text(Format.distance(workout.distance, metric: store.settings.useMetric))
-                    }
-                    .font(.footnote.monospacedDigit())
-                    HStack {
-                        if let next { Text("Next: \(next.kind.title) \(Format.clock(next.seconds))") }
-                        Spacer()
-                        Text(Format.clock(Int(pos.totalRemaining)) + " left")
-                    }
-                    .font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
+                let left = Int(pos.segmentRemaining.rounded(.up))
+                let running = workout.phase == .running
+                if running, let next, left <= 5 {
+                    SegmentChangeView(word: "\(next.kind.nextWord) IN", big: "\(left)",
+                                      detail: "for \(Format.clock(next.seconds))", color: next.kind.color, bigSize: 100)
+                } else if running, pos.index > 0, pos.segmentElapsed < 1.5 {
+                    // Just switched: name the new segment for a moment, clock already running.
+                    SegmentChangeView(word: pos.segment.kind.bandTitle, big: Format.clock(left),
+                                      detail: nil, color: pos.segment.kind.color, bigSize: 84)
+                } else {
+                    RunDashboard(timeline: t, pos: pos, elapsed: elapsed, next: next, left: left)
                 }
             }
         }
     }
 }
 
+/// Full-screen takeover around a segment change: solid phase colour with black text
+/// (readable in sun); black with coloured text when the wrist is down.
+struct SegmentChangeView: View {
+    @Environment(\.isLuminanceReduced) private var dimmed
+    let word: String
+    let big: String
+    let detail: String?
+    let color: Color
+    let bigSize: CGFloat
+
+    var body: some View {
+        VStack(spacing: -6) {
+            Text(word).font(.title3.weight(.heavy))
+            Text(big)
+                .font(.system(size: bigSize, weight: .heavy, design: .rounded))
+                .monospacedDigit()
+                .minimumScaleFactor(0.5).lineLimit(1)
+                .contentTransition(.numericText(countsDown: true))
+            if let detail { Text(detail).font(.title3.weight(.bold).monospacedDigit()) }
+        }
+        .foregroundStyle(dimmed ? color : .black)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(dimmed ? Color.black : color)
+        .ignoresSafeArea()
+        .animation(.snappy, value: big)
+    }
+}
+
+struct RunDashboard: View {
+    @Environment(WorkoutManager.self) private var workout
+    @Environment(ProgressStore.self) private var store
+    @Environment(\.isLuminanceReduced) private var dimmed
+    let timeline: Timeline
+    let pos: Timeline.Position
+    let elapsed: Double
+    let next: Segment?
+    let left: Int
+
+    var body: some View {
+        let kind = pos.segment.kind
+        let metric = store.settings.useMetric
+        let paused = workout.phase == .paused
+        let phaseName: String = {
+            if let n = timeline.runNumber(at: pos.index), n.of > 1 { return "RUN \(n.number)/\(n.of)" }
+            return kind.bandTitle
+        }()
+        // No sensor data well into the run: show a warning instead of "--".
+        let settled = elapsed > 30 && !paused
+        let metricFont = Font.system(size: 24, weight: .semibold, design: .rounded).monospacedDigit()
+
+        VStack(spacing: 5) {
+            // Phase band: the one thing to read at a glance. The pause glyph is also
+            // the double-tap target.
+            HStack(spacing: 5) {
+                Image(systemName: kind.symbol)
+                Text(paused ? "PAUSED · \(phaseName)" : phaseName)
+                Spacer(minLength: 2)
+                Button {
+                    paused ? workout.resume() : workout.pause()
+                } label: {
+                    Image(systemName: paused ? "play.fill" : "pause.fill")
+                        .font(.footnote.weight(.bold))
+                        .frame(width: 30, height: 26)
+                        .background(.black.opacity(0.2), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .handGestureShortcut(.primaryAction)
+                .accessibilityLabel(paused ? "Resume" : "Pause")
+            }
+            .font(.title3.weight(.heavy))
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .foregroundStyle(.black)
+            .padding(.leading, 8).padding(.trailing, 4).padding(.vertical, 3)
+            .background(paused ? Color.yellow : kind.color, in: RoundedRectangle(cornerRadius: 10))
+            .opacity(dimmed ? 0.55 : 1)
+
+            Text(Format.clock(left))
+                .font(.system(size: 72, weight: .heavy, design: .rounded))
+                .monospacedDigit()
+                .minimumScaleFactor(0.5).lineLimit(1)
+                .foregroundStyle(paused ? Color.secondary : Color.white)
+                .frame(maxWidth: .infinity)
+
+            HStack(alignment: .firstTextBaseline) {
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Image(systemName: "heart.fill").foregroundStyle(.red).font(.body)
+                    if workout.heartRate > 0 {
+                        Text("\(Int(workout.heartRate))")
+                    } else if settled {
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow).font(.body)
+                            .accessibilityLabel("No heart rate")
+                    } else {
+                        Text("--")
+                    }
+                }
+                Spacer(minLength: 4)
+                HStack(alignment: .firstTextBaseline, spacing: 1) {
+                    if workout.pace == nil, workout.distance == 0, settled {
+                        Image(systemName: "location.slash.fill").foregroundStyle(.yellow).font(.body)
+                            .accessibilityLabel("No GPS")
+                    } else {
+                        Text(Format.pace(workout.pace, metric: metric))
+                    }
+                    Text(Format.paceUnit(metric: metric)).font(.caption2).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 4)
+                HStack(alignment: .firstTextBaseline, spacing: 1) {
+                    Text(String(format: "%.2f", workout.distance / (metric ? 1000 : 1609.344)))
+                    Text(metric ? "km" : "mi").font(.caption2).foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            .font(metricFont)
+            .foregroundStyle(.white)
+            .lineLimit(1).minimumScaleFactor(0.7)
+
+            WorkoutStrip(timeline: timeline, elapsed: elapsed).frame(height: 10)
+                .opacity(dimmed ? 0.55 : 1)
+
+            HStack {
+                if let next { Text("Next: \(next.kind == .run ? "Run" : "Walk") \(Format.clock(next.seconds))") }
+                Spacer()
+                Text("\(Format.clock(Int(pos.totalRemaining))) left")
+            }
+            .font(.footnote.monospacedDigit()).foregroundStyle(.white)
+            .lineLimit(1).minimumScaleFactor(0.7)
+        }
+    }
+}
+
+/// The whole session as a bar of segments, filled up to now, with a white marker
+/// for where you are. Runs are drawn taller than walks so it reads without colour.
+struct WorkoutStrip: View {
+    let timeline: Timeline
+    let elapsed: Double
+
+    var body: some View {
+        Canvas { ctx, size in
+            let total = Double(timeline.total)
+            var x = 0.0
+            for (i, seg) in timeline.plan.segments.enumerated() {
+                let w = size.width * Double(seg.seconds) / total
+                let width = max(0, w - 1.5)
+                let h = seg.kind.isRun ? size.height : size.height * 0.55
+                let y = size.height - h
+                ctx.fill(Path(roundedRect: CGRect(x: x, y: y, width: width, height: h), cornerRadius: 1.5),
+                         with: .color(seg.kind.color.opacity(0.5)))
+                let done = min(max(elapsed - Double(timeline.starts[i]), 0), Double(seg.seconds))
+                if done > 0 {
+                    ctx.fill(Path(roundedRect: CGRect(x: x, y: y, width: width * done / Double(seg.seconds), height: h), cornerRadius: 1.5),
+                             with: .color(seg.kind.color))
+                }
+                x += w
+            }
+            let mx = size.width * min(elapsed / max(total, 1), 1)
+            ctx.fill(Path(roundedRect: CGRect(x: min(max(mx - 1.5, 0), size.width - 3), y: 0, width: 3, height: size.height), cornerRadius: 1.5),
+                     with: .color(.white))
+        }
+        .accessibilityElement()
+        .accessibilityLabel("\(Int(min(elapsed / Double(max(timeline.total, 1)), 1) * 100)) percent of the workout done")
+    }
+}
+
 struct ControlsView: View {
     @Environment(WorkoutManager.self) private var workout
     @Binding var page: Int
+    @State private var confirmEnd = false
+    @State private var confirmSkip = false
 
     var body: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 8) {
-                control(workout.phase == .paused ? "Resume" : "Pause",
-                        workout.phase == .paused ? "play.fill" : "pause.fill", .yellow) {
-                    workout.phase == .paused ? workout.resume() : workout.pause()
+        let paused = workout.phase == .paused
+        Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+            GridRow {
+                control("Lock", "drop.fill", .cyan) {
+                    WKInterfaceDevice.current().enableWaterLock()
                     page = 1
                 }
-                control("Skip", "forward.end.fill", .blue) {
-                    workout.skipSegment()
+                control("Skip", "forward.end.fill", .blue) { confirmSkip = true }
+            }
+            GridRow {
+                control("End", "xmark", .red) {
+                    if workout.timeline?.isFinished(at: workout.activeElapsed() + 1) == true { workout.end() }
+                    else { confirmEnd = true }
+                }
+                control(paused ? "Resume" : "Pause", paused ? "play.fill" : "pause.fill", .yellow) {
+                    paused ? workout.resume() : workout.pause()
                     page = 1
                 }
             }
-            control("End", "xmark", .red) { workout.end() }
         }
         .padding(.horizontal, 4)
+        .confirmationDialog("End this run early?", isPresented: $confirmEnd) {
+            Button("End run", role: .destructive) { workout.end() }
+        } message: { Text("It won't count as done.") }
+        .confirmationDialog("Skip to the next segment?", isPresented: $confirmSkip) {
+            Button("Skip") { workout.skipSegment(); page = 1 }
+        }
     }
 
     private func control(_ title: String, _ icon: String, _ tint: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack { Image(systemName: icon).font(.title3); Text(title).font(.caption) }
-                .frame(maxWidth: .infinity, minHeight: 56)
+            VStack(spacing: 4) {
+                Image(systemName: icon).font(.title2).foregroundStyle(tint)
+                Text(title).font(.footnote.weight(.semibold)).foregroundStyle(.white)
+            }
+            .frame(maxWidth: .infinity, minHeight: 64)
         }
         .tint(tint)
     }
@@ -281,24 +533,70 @@ struct SummaryView: View {
     var body: some View {
         ScrollView {
             if let r = workout.summary {
+                let metric = store.settings.useMetric
                 VStack(alignment: .leading, spacing: 8) {
-                    Image(systemName: r.completed ? "checkmark.seal.fill" : "flag.checkered")
-                        .font(.largeTitle).foregroundStyle(r.completed ? .green : .yellow)
-                    Text(r.completed ? "Run complete!" : "Run ended").font(.title3.bold())
-                    Text(r.planDay?.title ?? "").foregroundStyle(.secondary)
-                    Divider()
-                    row("Time", Format.clock(r.activeSeconds))
-                    if let d = r.distanceMeters { row("Distance", Format.distance(d, metric: store.settings.useMetric)) }
-                    if let hr = r.averageHeartRate { row("Avg HR", "\(Int(hr)) bpm") }
-                    if let next = store.nextDay { row("Next", next.shortTitle) }
+                    HStack(spacing: 6) {
+                        Image(systemName: r.completed ? "checkmark.seal.fill" : "flag.checkered")
+                            .foregroundStyle(r.completed ? .green : .yellow)
+                        Text(r.completed ? "Run complete!" : "Run ended")
+                    }
+                    .font(.headline)
+                    Text(r.planDay?.title ?? "").font(.caption2).foregroundStyle(.secondary)
+
+                    Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 6) {
+                        GridRow {
+                            stat("TIME", Format.clock(r.activeSeconds), .yellow)
+                            stat("DISTANCE", r.distanceMeters.map { Format.distance($0, metric: metric) } ?? "--", .blue)
+                        }
+                        GridRow {
+                            stat("AVG PACE", r.distanceMeters.map { Format.pace(Double(r.activeSeconds) / $0, metric: metric) + Format.paceUnit(metric: metric) } ?? "--", .pink)
+                            stat("AVG HR", r.averageHeartRate.map { "\(Int($0))" } ?? "--", .red)
+                        }
+                    }
+
+                    Text(programLine).font(.footnote).foregroundStyle(.secondary)
+
+                    let runs = (r.intervals ?? []).filter { $0.kind == .run }
+                    if !runs.isEmpty {
+                        Text("RUNS").font(.caption2.weight(.semibold)).foregroundStyle(.orange).padding(.top, 4)
+                        ForEach(Array(runs.enumerated()), id: \.offset) { i, s in
+                            HStack {
+                                Text("\(i + 1)").foregroundStyle(.orange).frame(width: 18, alignment: .leading)
+                                Text(Format.clock(s.seconds))
+                                Spacer()
+                                Text(s.meters.map { Format.pace(Double(s.seconds) / $0, metric: metric) + Format.paceUnit(metric: metric) } ?? "--")
+                                    .foregroundStyle(.secondary)
+                            }
+                            .font(.footnote.monospacedDigit())
+                        }
+                    }
+
                     Button("Done") { workout.dismissSummary() }
-                        .buttonStyle(.borderedProminent).padding(.top, 6)
+                        .buttonStyle(.borderedProminent).tint(.orange)
+                        .frame(maxWidth: .infinity).padding(.top, 6)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Done", systemImage: "checkmark") { workout.dismissSummary() }
             }
         }
     }
 
-    private func row(_ k: String, _ v: String) -> some View {
-        HStack { Text(k).foregroundStyle(.secondary); Spacer(); Text(v).monospacedDigit() }
+    private var programLine: String {
+        let done = "\(store.completedCount)/\(C25KPlan.days.count) done"
+        guard let next = store.nextDay else { return done + " · program complete" }
+        return done + " · next \(next.shortTitle)"
+    }
+
+    private func stat(_ label: String, _ value: String, _ color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(label).font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
+            Text(value).font(.system(.title3, design: .rounded).weight(.semibold).monospacedDigit())
+                .foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

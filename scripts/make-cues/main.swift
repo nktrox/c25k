@@ -10,9 +10,11 @@ let outDir = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
 let tmpDir = FileManager.default.temporaryDirectory.appendingPathComponent("c25k-cues", isDirectory: true)
 try? FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
 
-var phrases = Set(CueClips.extras + [CueClips.sample])
-for day in C25KPlan.days { for cue in Timeline(plan: day).cues { phrases.insert(cue.text) } }
-let todo = phrases.sorted()
+let all = CueClips.allPhrases
+let redoAll = CommandLine.arguments.contains("--all")
+let todo = all.sorted().filter { text in
+    redoAll || !FileManager.default.fileExists(atPath: outDir.appendingPathComponent(CueClips.key(text) + ".m4a").path)
+}
 
 let synth = AVSpeechSynthesizer()
 var index = 0
@@ -39,7 +41,7 @@ func finishCurrent() {
 func next() {
     guard index < todo.count else {
         // Remove clips for phrases the app no longer says.
-        let keep = Set(todo.map { CueClips.key($0) + ".m4a" })
+        let keep = Set(all.map { CueClips.key($0) + ".m4a" })
         for name in (try? FileManager.default.contentsOfDirectory(atPath: outDir.path)) ?? []
         where name.hasSuffix(".m4a") && !keep.contains(name) {
             try? FileManager.default.removeItem(at: outDir.appendingPathComponent(name))

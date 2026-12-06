@@ -118,6 +118,16 @@ enum Format {
         seconds % 60 == 0 && seconds >= 60 ? "\(seconds / 60)-minute" : spoken(seconds)
     }
 
+    /// Pace from seconds per metre: "9'45\"" per km or per mile; "--" when unknown.
+    static func pace(_ secondsPerMeter: Double?, metric: Bool) -> String {
+        guard let spm = secondsPerMeter, spm.isFinite, spm > 0 else { return "--" }
+        let s = Int((spm * (metric ? 1000 : 1609.344)).rounded())
+        guard s < 60 * 60 else { return "--" }
+        return String(format: "%d'%02d\"", s / 60, s % 60)
+    }
+
+    static func paceUnit(metric: Bool) -> String { metric ? "/km" : "/mi" }
+
     static func distance(_ meters: Double, metric: Bool) -> String {
         metric ? String(format: "%.2f km", meters / 1000) : String(format: "%.2f mi", meters / 1609.344)
     }

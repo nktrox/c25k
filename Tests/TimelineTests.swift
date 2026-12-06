@@ -49,3 +49,40 @@ final class TimelineTests: XCTestCase {
         XCTAssertEqual(t.nextSegmentStart(after: 1700), 1800)
     }
 }
+
+final class MotivationTests: XCTestCase {
+    /// Cues never land on the same second, and leave time for the previous phrase.
+    func testCuesAreSpacedOut() {
+        for day in C25KPlan.days {
+            let at = Timeline(plan: day).cues.map(\.at)
+            for (a, b) in zip(at, at.dropFirst()) {
+                XCTAssertGreaterThanOrEqual(b - a, 10, "\(day.id): cues at \(a) and \(b)")
+            }
+        }
+    }
+
+    func testMotivationOffKeepsInstructions() {
+        let t = Timeline(plan: C25KPlan.day(id: "w9d3")!)
+        let spoken = t.cues.compactMap { $0.spoken(motivation: false) }
+        XCTAssertTrue(spoken.contains("One minute left."))
+        XCTAssertEqual(spoken.last, "Workout complete. Nice job!")
+        XCTAssertFalse(spoken.contains { $0.contains("minutes done") })
+        XCTAssertEqual(t.cues.last?.text, "Workout complete. You've finished Couch to 5K. You're a runner!")
+    }
+
+    func testEncouragementPlacement() {
+        let t = Timeline(plan: C25KPlan.day(id: "w1d1")!)
+        XCTAssertEqual(t.cues(after: 19, through: 20).first?.motivational, true)
+        // 15 s into the first recovery walk (run ends at 360).
+        XCTAssertEqual(t.cues(after: 374, through: 375).first?.text, Motivation.recovery[0])
+        XCTAssertEqual(t.runNumber(at: 1)?.number, 1)
+        XCTAssertEqual(t.runNumber(at: 3)?.number, 2)
+        XCTAssertEqual(t.runNumber(at: 3)?.of, 8)
+        XCTAssertNil(t.runNumber(at: 0))
+    }
+
+    func testPaceFormat() {
+        XCTAssertEqual(Format.pace(0.36, metric: true), "6'00\"")
+        XCTAssertEqual(Format.pace(nil, metric: true), "--")
+    }
+}

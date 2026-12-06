@@ -242,6 +242,8 @@ struct SettingsView: View {
         Form {
             Section {
                 Toggle("Voice cues", isOn: $store.settings.voiceCues)
+                Toggle("Motivation", isOn: $store.settings.motivation)
+                    .disabled(!store.settings.voiceCues)
                 Toggle("Haptics", isOn: $store.settings.haptics)
                 Picker("Speak cues on", selection: $store.settings.cueOutput) {
                     ForEach(CueOutput.allCases, id: \.self) { Text($0.label).tag($0) }
@@ -251,7 +253,7 @@ struct SettingsView: View {
                     ForEach(AudioRoute.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
             } header: { Text("During runs") } footer: {
-                Text("Cues come from the device you start on, so whichever one your headphones are paired to. If the iPhone loses touch with the watch mid-run, the watch takes over. Haptics always play on the watch.\n\n“Duck music” lowers your music while a cue speaks. If cues come out of the watch speaker instead of your headphones, switch to “Headphones only” — it routes reliably to Bluetooth but pauses other audio during the run.")
+                Text("Cues come from the device you start on, so whichever one your headphones are paired to. If the iPhone loses touch with the watch mid-run, the watch takes over. Haptics always play on the watch. Motivation adds encouragement between the instructions.\n\n“Duck music” lowers your music while a cue speaks. If cues come out of the watch speaker instead of your headphones, switch to “Headphones only” — it routes reliably to Bluetooth but pauses other audio during the run.")
             }
             Section("Units") {
                 Toggle("Use kilometres", isOn: $store.settings.useMetric)
