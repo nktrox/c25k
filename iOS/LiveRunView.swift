@@ -5,6 +5,8 @@ struct LiveRunView: View {
     @Environment(PhoneWorkout.self) private var workout
     @Environment(ProgressStore.self) private var store
     @State private var confirmEnd = false
+    /// The run whose milestone moment has been shown and dismissed.
+    @State private var celebrated: UUID?
 
     var body: some View {
         NavigationStack {
@@ -21,7 +23,7 @@ struct LiveRunView: View {
                     }
                 }
             }
-            .padding()
+            .padding(milestone == nil ? 16 : 0)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .confirmationDialog("End this run?", isPresented: $confirmEnd, titleVisibility: .visible) {
                 Button("End run", role: .destructive) { workout.send(.end) }
@@ -87,12 +89,32 @@ struct LiveRunView: View {
         }
     }
 
+    /// The milestone moment to show before the summary, if this run reached one.
+    private var milestone: PipLine? {
+        guard let r = workout.summary, celebrated != r.id else { return nil }
+        return PipStory.milestone(for: r, records: store.records)
+    }
+
+    @ViewBuilder
     private func summary(_ r: RunRecord) -> some View {
-        VStack(spacing: 16) {
-            Image(systemName: r.completed ? "checkmark.seal.fill" : "flag.checkered")
-                .font(.system(size: 64)).foregroundStyle(r.completed ? .green : .yellow)
-            Text(r.completed ? "Run complete!" : "Run ended").font(.largeTitle.bold())
-            Text(r.planDay?.title ?? "").foregroundStyle(.secondary)
+        if let moment = milestone {
+            PipMilestoneView(line: moment, dayTitle: r.planDay?.title ?? "") { celebrated = r.id }
+        } else {
+            summaryDetails(r)
+        }
+    }
+
+    private func summaryDetails(_ r: RunRecord) -> some View {
+        let pip = PipStory.reaction(to: r)
+        return VStack(spacing: 12) {
+            PipView(mood: pip.mood, motion: pip.mood == .cheering ? .cheer : .still)
+                .frame(width: 96, height: 96)
+                .padding(14)
+                .background(PipPalette.yellow, in: Circle())
+            Text(pip.title).font(.largeTitle.bold())
+            Text(pip.message).multilineTextAlignment(.center)
+            Text((r.planDay?.title ?? "") + (r.completed ? " · complete" : " · ended early"))
+                .font(.subheadline).foregroundStyle(.secondary)
             Form {
                 LabeledContent("Time", value: Format.clock(r.activeSeconds))
                 if let d = r.distanceMeters {
@@ -154,5 +176,35 @@ struct StartRunButton: View {
             }
         }
         .disabled(workout.isPresenting)
+    }
+}
+
+/// Full-screen celebration for the program's turning points (see PipStory.milestone).
+struct PipMilestoneView: View {
+    let line: PipLine
+    let dayTitle: String
+    let onContinue: () -> Void
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Spacer()
+            PipView(mood: line.mood, motion: .cheer)
+                .frame(width: 220, height: 220)
+            Text(line.title).font(.system(size: 40, weight: .heavy, design: .rounded))
+                .multilineTextAlignment(.center)
+            Text(line.message).font(.title3).multilineTextAlignment(.center)
+            Text(dayTitle).font(.subheadline.weight(.semibold)).opacity(0.7)
+            Spacer()
+            Button(action: onContinue) {
+                Text("See my run").font(.headline).foregroundStyle(PipPalette.yellow)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(PipPalette.ink)
+        }
+        .foregroundStyle(PipPalette.ink)
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(PipPalette.yellow.ignoresSafeArea())
     }
 }

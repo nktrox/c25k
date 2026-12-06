@@ -54,6 +54,10 @@ struct PlanView: View {
     var body: some View {
         List {
             Section {
+                PipCard()
+            }
+            .listRowBackground(PipPalette.yellow)
+            Section {
                 ProgressHeader()
             }
             ForEach(1...9, id: \.self) { week in
@@ -106,6 +110,28 @@ struct ProgressHeader: View {
             Text("Or start it from the watch when you leave your phone at home.")
                 .font(.caption2).foregroundStyle(.secondary)
         }
+    }
+}
+
+/// Pip's greeting at the top of the plan: changes with where you are in the program.
+struct PipCard: View {
+    @Environment(ProgressStore.self) private var store
+
+    var body: some View {
+        let line = PipStory.greeting(next: store.nextDay, records: store.records)
+        HStack(spacing: 14) {
+            PipView(mood: line.mood, motion: line.mood == .cheering ? .cheer : .run)
+                .frame(width: 84, height: 84)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(line.title).font(.title3.bold())
+                Text(line.message).font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(PipPalette.ink)
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Pip says: \(line.title). \(line.message)")
     }
 }
 
@@ -260,7 +286,7 @@ struct SettingsView: View {
                     ForEach(AudioRoute.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
             } header: { Text("During runs") } footer: {
-                Text("“iPhone only” runs without a watch: GPS measures distance, and the run is saved to Apple Health. Heart rate needs AirPods or Beats that measure it.\n\nCues come from the device you start on, so whichever one your headphones are paired to. If the iPhone loses touch with the watch mid-run, the watch takes over. Haptics always play on the watch. Motivation adds encouragement between the instructions.\n\n“Duck music” lowers your music while a cue speaks. If cues come out of the watch speaker instead of your headphones, switch to “Headphones only” — it routes reliably to Bluetooth but pauses other audio during the run.")
+                Text("“iPhone only” runs without a watch: GPS measures distance, and the run is saved to Apple Health. Heart rate needs AirPods or Beats that measure it.\n\nCues come from the device you start on, so whichever one your headphones are paired to. If the iPhone loses touch with the watch mid-run, the watch takes over. Haptics always play on the watch. Motivation adds Pip's encouragement between the instructions.\n\n“Duck music” lowers your music while a cue speaks. If cues come out of the watch speaker instead of your headphones, switch to “Headphones only” — it routes reliably to Bluetooth but pauses other audio during the run.")
             }
             Section("Units") {
                 Toggle("Use kilometres", isOn: $store.settings.useMetric)

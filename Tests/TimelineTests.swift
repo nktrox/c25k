@@ -67,7 +67,7 @@ final class MotivationTests: XCTestCase {
         XCTAssertTrue(spoken.contains("One minute left."))
         XCTAssertEqual(spoken.last, "Workout complete. Nice job!")
         XCTAssertFalse(spoken.contains { $0.contains("minutes done") })
-        XCTAssertEqual(t.cues.last?.text, "Workout complete. You've finished Couch to 5K. You're a runner!")
+        XCTAssertEqual(t.cues.last?.text, Motivation.finish(t.plan))
     }
 
     func testEncouragementPlacement() {

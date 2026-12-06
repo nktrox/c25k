@@ -137,6 +137,12 @@ final class PhoneWorkout: NSObject {
     #if DEBUG
     /// Simulator testing: launch with `-demoLive w3d1` to show the live screen with sample data.
     func showDemoIfRequested() {
+        // `-demoSummary w1d1` shows a made-up finished run for that day.
+        if let id = UserDefaults.standard.string(forKey: "demoSummary"), let day = C25KPlan.day(id: id) {
+            summary = RunRecord(dayID: id, date: .now, activeSeconds: day.totalSeconds, distanceMeters: 2400,
+                                averageHeartRate: 148, completed: true, source: .phone)
+            return
+        }
         guard let id = UserDefaults.standard.string(forKey: "demoLive"), C25KPlan.day(id: id) != nil else { return }
         status = LiveStatus(dayID: id, paused: false, accumulated: 330, resumedAt: .now,
                             heartRate: 152, distance: 820)

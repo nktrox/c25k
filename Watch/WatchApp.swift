@@ -114,6 +114,17 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
+                if picked == nil {
+                    let pip = PipStory.greeting(next: store.nextDay, records: store.records)
+                    HStack(spacing: 8) {
+                        PipView(mood: pip.mood, motion: pip.mood == .cheering ? .cheer : .run, legColor: .white)
+                            .frame(width: 40, height: 40)
+                        Text(pip.title).font(.footnote.weight(.semibold))
+                            .lineLimit(2).minimumScaleFactor(0.8)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("Pip says: \(pip.title)")
+                }
                 if let day {
                     Text(picked == nil ? "UP NEXT" : "SELECTED")
                         .font(.caption2.weight(.semibold)).foregroundStyle(.orange)
@@ -252,7 +263,9 @@ struct StartCountdownView: View {
                     Text("\(first.kind.title) \(Format.clock(first.seconds))")
                         .font(.headline).foregroundStyle(.white)
                 }
-                Text("Tap to start now").font(.caption2).foregroundStyle(.secondary).padding(.top, 2)
+                PipView(mood: .determined, motion: .run, legColor: .white)
+                    .frame(width: 34, height: 34).padding(.top, 4)
+                Text("Tap to start now").font(.caption2).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
@@ -530,18 +543,33 @@ struct SummaryView: View {
     @Environment(WorkoutManager.self) private var workout
     @Environment(ProgressStore.self) private var store
 
+    /// The run whose milestone moment has been shown and dismissed.
+    @State private var celebrated: UUID?
+
     var body: some View {
+        if let r = workout.summary, let moment = PipStory.milestone(for: r, records: store.records), celebrated != r.id {
+            WatchMilestoneView(line: moment) { celebrated = r.id }
+        } else {
+            details
+        }
+    }
+
+    private var details: some View {
         ScrollView {
             if let r = workout.summary {
                 let metric = store.settings.useMetric
+                let pip = PipStory.reaction(to: r)
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 6) {
-                        Image(systemName: r.completed ? "checkmark.seal.fill" : "flag.checkered")
-                            .foregroundStyle(r.completed ? .green : .yellow)
-                        Text(r.completed ? "Run complete!" : "Run ended")
+                    HStack(spacing: 8) {
+                        PipView(mood: pip.mood, motion: pip.mood == .cheering ? .cheer : .still, legColor: .white)
+                            .frame(width: 44, height: 44)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(pip.title).font(.headline).lineLimit(2).minimumScaleFactor(0.7)
+                            Text((r.planDay?.shortTitle ?? "") + (r.completed ? "" : " · ended early"))
+                                .font(.caption2).foregroundStyle(.secondary)
+                        }
                     }
-                    .font(.headline)
-                    Text(r.planDay?.title ?? "").font(.caption2).foregroundStyle(.secondary)
+                    Text(pip.message).font(.footnote)
 
                     Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 6) {
                         GridRow {
@@ -598,5 +626,31 @@ struct SummaryView: View {
                 .foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Full-screen celebration for the program's turning points (see PipStory.milestone).
+struct WatchMilestoneView: View {
+    let line: PipLine
+    let onContinue: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 6) {
+                PipView(mood: line.mood, motion: .cheer)
+                    .frame(width: 84, height: 84)
+                Text(line.title).font(.system(.title3, design: .rounded).weight(.heavy))
+                    .multilineTextAlignment(.center)
+                Text(line.message).font(.footnote).multilineTextAlignment(.center)
+                Button(action: onContinue) {
+                    Text("See my run").foregroundStyle(PipPalette.yellow)
+                }
+                .buttonStyle(.borderedProminent).tint(PipPalette.ink)
+                    .padding(.top, 4)
+            }
+            .foregroundStyle(PipPalette.ink)
+            .frame(maxWidth: .infinity)
+        }
+        .background(PipPalette.yellow.ignoresSafeArea())
     }
 }
