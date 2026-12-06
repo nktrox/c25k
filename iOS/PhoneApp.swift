@@ -46,6 +46,25 @@ extension SegmentKind {
     }
 }
 
+/// Keeps lists to a comfortable column on wide screens (the unfolded iPhone Duo) by
+/// widening the side margins; on narrower screens it adds nothing.
+struct ReadableWidth: ViewModifier {
+    var maxWidth: CGFloat = 640
+    @State private var width: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            // nil keeps the system's own margins; only override when they'd be wider.
+            .contentMargins(.horizontal, width > maxWidth + 40 ? (width - maxWidth) / 2 : nil,
+                            for: .scrollContent)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+}
+
+extension View {
+    func readableWidth() -> some View { modifier(ReadableWidth()) }
+}
+
 // MARK: Plan
 
 struct PlanView: View {
@@ -76,11 +95,13 @@ struct PlanView: View {
             }
         }
         .navigationTitle("Couch to 5K")
+        .readableWidth()
     }
 }
 
 struct ProgressHeader: View {
     @Environment(ProgressStore.self) private var store
+    @Environment(PhoneWorkout.self) private var workout
 
     var body: some View {
         let total = C25KPlan.days.count
@@ -107,8 +128,10 @@ struct ProgressHeader: View {
         .padding(.vertical, 6)
         if let next = store.nextDay {
             StartRunButton(day: next)
-            Text("Or start it from the watch when you leave your phone at home.")
-                .font(.caption2).foregroundStyle(.secondary)
+            if workout.startsOnWatch {
+                Text("Or start it from the watch when you leave your phone at home.")
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
         }
     }
 }
@@ -211,6 +234,7 @@ struct DayDetailView: View {
             }
         }
         .navigationTitle(day.title)
+        .readableWidth()
     }
 }
 
@@ -227,10 +251,11 @@ struct HistoryView: View {
         .overlay {
             if store.records.isEmpty {
                 ContentUnavailableView("No runs yet", systemImage: "figure.run",
-                                       description: Text("Runs you finish on your Apple Watch show up here."))
+                                       description: Text("Runs you finish on your iPhone or Apple Watch show up here."))
             }
         }
         .navigationTitle("History")
+        .readableWidth()
     }
 }
 
@@ -257,7 +282,16 @@ struct RecordRow: View {
                 if let hr = record.averageHeartRate { Label("\(Int(hr))", systemImage: "heart.fill") }
             }
             .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+            .labelStyle(CompactLabel())
         }
+    }
+}
+
+/// Icon right next to its value. The default label style in a list lines titles up in a
+/// column after a fixed-width icon slot, which leaves a wide gap for small captions.
+struct CompactLabel: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 4) { configuration.icon; configuration.title }
     }
 }
 
@@ -293,11 +327,13 @@ struct SettingsView: View {
             }
             Section {
                 Button("Reset all progress", role: .destructive) { confirmReset = true }
+                    // On the button, so that where the dialog is a popover it points here.
+                    .confirmationDialog("Reset all progress?", isPresented: $confirmReset, titleVisibility: .visible) {
+                        Button("Reset", role: .destructive) { store.resetAll() }
+                    } message: { Text("This clears every completed run on both phone and watch.") }
             } footer: { Text("Settings and progress sync with your Apple Watch.") }
         }
         .navigationTitle("Settings")
-        .confirmationDialog("Reset all progress?", isPresented: $confirmReset, titleVisibility: .visible) {
-            Button("Reset", role: .destructive) { store.resetAll() }
-        } message: { Text("This clears every completed run on both phone and watch.") }
+        .readableWidth()
     }
 }

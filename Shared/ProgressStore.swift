@@ -145,9 +145,10 @@ final class ProgressStore {
         add(RunRecord(dayID: day.id, date: .now, activeSeconds: day.totalSeconds, completed: true, source: .manual))
     }
 
-    /// Removes completion for a day so it becomes the next run again.
+    /// Removes completion for a day so it becomes the next run again. Only completed runs
+    /// count as done, so only they go; runs ended early stay in History.
     func markNotDone(_ day: PlanDay) {
-        for r in records where r.dayID == day.id { state.deletedRecordIDs.insert(r.id) }
+        for r in records where r.dayID == day.id && r.completed { state.deletedRecordIDs.insert(r.id) }
         persistAndSync()
     }
 

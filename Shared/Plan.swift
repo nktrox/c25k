@@ -129,6 +129,12 @@ enum Format {
     static func paceUnit(metric: Bool) -> String { metric ? "/km" : "/mi" }
 
     static func distance(_ meters: Double, metric: Bool) -> String {
-        metric ? String(format: "%.2f km", meters / 1000) : String(format: "%.2f mi", meters / 1609.344)
+        "\(distanceValue(meters, metric: metric)) \(distanceUnit(metric: metric))"
     }
+
+    static func distanceValue(_ meters: Double, metric: Bool) -> String {
+        String(format: "%.2f", metric ? meters / 1000 : meters / 1609.344)
+    }
+
+    static func distanceUnit(metric: Bool) -> String { metric ? "km" : "mi" }
 }

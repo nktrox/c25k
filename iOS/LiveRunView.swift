@@ -7,6 +7,10 @@ struct LiveRunView: View {
     @State private var confirmEnd = false
     /// The run whose milestone moment has been shown and dismissed.
     @State private var celebrated: UUID?
+    /// The larger of the side safe-area insets. On the iPhone Duo's inner screen the
+    /// camera strip makes one side much deeper than the other; padding both sides by
+    /// the larger keeps the run screen centred on the glass and clear of the strip.
+    @State private var sideInset: CGFloat = 0
 
     var body: some View {
         NavigationStack {
@@ -23,11 +27,18 @@ struct LiveRunView: View {
                     }
                 }
             }
-            .padding(milestone == nil ? 16 : 0)
+            // A readable column on wide screens (the unfolded iPhone Duo).
+            .frame(maxWidth: 560)
+            .padding(.vertical, milestone == nil ? 16 : 0)
+            .padding(.horizontal, sideInset + (milestone == nil ? 16 : 0))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .confirmationDialog("End this run?", isPresented: $confirmEnd, titleVisibility: .visible) {
-                Button("End run", role: .destructive) { workout.send(.end) }
-            } message: { Text("If you end before the cool-down finishes, it won't count as done.") }
+            .ignoresSafeArea(.container, edges: .horizontal)
+            .background { if milestone != nil { PipPalette.yellow.ignoresSafeArea() } }
+            .background {
+                Color.clear.onGeometryChange(for: CGFloat.self) {
+                    max($0.safeAreaInsets.leading, $0.safeAreaInsets.trailing)
+                } action: { sideInset = $0 }
+            }
         }
     }
 
@@ -67,7 +78,8 @@ struct LiveRunView: View {
                     metric("speedometer", Format.pace(status.pace, metric: store.settings.useMetric),
                            Format.paceUnit(metric: store.settings.useMetric), .orange)
                     metric("point.topleft.down.to.point.bottomright.curvepath",
-                           Format.distance(status.distance, metric: store.settings.useMetric), "", .blue)
+                           Format.distanceValue(status.distance, metric: store.settings.useMetric),
+                           Format.distanceUnit(metric: store.settings.useMetric), .blue)
                     metric("clock", Format.clock(Int(pos.totalRemaining)), "left", .secondary)
                 }
 
@@ -84,6 +96,11 @@ struct LiveRunView: View {
                     }
                     control("Skip", "forward.end.fill", .blue) { workout.send(.skip) }
                     control("End", "xmark", .red) { confirmEnd = true }
+                        // Attached to the button so that on wide screens, where the dialog
+                        // becomes a popover, it points at End.
+                        .confirmationDialog("End this run?", isPresented: $confirmEnd, titleVisibility: .visible) {
+                            Button("End run", role: .destructive) { workout.send(.end) }
+                        } message: { Text("If you end before the cool-down finishes, it won't count as done.") }
                 }
             }
         }
@@ -115,18 +132,26 @@ struct LiveRunView: View {
             Text(pip.message).multilineTextAlignment(.center)
             Text((r.planDay?.title ?? "") + (r.completed ? " · complete" : " · ended early"))
                 .font(.subheadline).foregroundStyle(.secondary)
-            Form {
-                LabeledContent("Time", value: Format.clock(r.activeSeconds))
+            VStack(spacing: 0) {
+                row("Time", Format.clock(r.activeSeconds))
                 if let d = r.distanceMeters {
-                    LabeledContent("Distance", value: Format.distance(d, metric: store.settings.useMetric))
+                    row("Distance", Format.distance(d, metric: store.settings.useMetric))
                 }
-                if let hr = r.averageHeartRate { LabeledContent("Avg heart rate", value: "\(Int(hr)) bpm") }
-                if let next = store.nextDay { LabeledContent("Next run", value: next.title) }
+                if let hr = r.averageHeartRate { row("Avg heart rate", "\(Int(hr)) bpm") }
+                if let next = store.nextDay { row("Next run", next.title, divider: false) }
             }
-            .scrollDisabled(true)
-            .frame(maxHeight: 240)
+            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20))
+            .padding(.vertical, 8)
             Button("Done") { workout.dismiss() }
                 .buttonStyle(.borderedProminent).controlSize(.large)
+        }
+    }
+
+    private func row(_ label: String, _ value: String, divider: Bool = true) -> some View {
+        VStack(spacing: 0) {
+            LabeledContent(label, value: value)
+                .padding(.horizontal, 16).padding(.vertical, 12)
+            if divider { Divider().padding(.leading, 16) }
         }
     }
 
@@ -134,6 +159,7 @@ struct LiveRunView: View {
         VStack(spacing: 2) {
             Image(systemName: icon).foregroundStyle(color)
             Text(value).font(.title3.weight(.semibold).monospacedDigit())
+                .lineLimit(1).minimumScaleFactor(0.7)
             Text(unit).font(.caption2).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
@@ -163,19 +189,31 @@ struct StartRunButton: View {
                 Task { await workout.start(day, onWatch: onWatch) }
             } label: {
                 Label(onWatch ? "Start on Apple Watch" : "Start run", systemImage: onWatch ? "applewatch" : "figure.run")
-                    .frame(maxWidth: .infinity)
+                    .labelStyle(CenteredTitleLabel())
             }
             .buttonStyle(.borderedProminent)
             if onWatch {
                 Button {
                     Task { await workout.start(day, onWatch: false) }
                 } label: {
-                    Label("Run with iPhone only", systemImage: "iphone").frame(maxWidth: .infinity)
+                    Label("Run with iPhone only", systemImage: "iphone").labelStyle(CenteredTitleLabel())
                 }
                 .buttonStyle(.bordered)
             }
         }
         .disabled(workout.isPresenting)
+    }
+}
+
+/// For full-width buttons: the title sits in the exact centre and the icon hangs just to
+/// its left. Centring icon and title together pushes the title off to the right.
+struct CenteredTitleLabel: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.title
+            .overlay(alignment: .leading) {
+                configuration.icon.alignmentGuide(.leading) { $0[.trailing] + 8 }
+            }
+            .frame(maxWidth: .infinity)
     }
 }
 
