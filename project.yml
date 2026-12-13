@@ -40,7 +40,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [audio, location]
         NSSupportsLiveActivities: true
-        NSHealthShareUsageDescription: Reads heart rate and distance during runs, and shows your Hello 5K runs from Apple Health.
+        NSHealthShareUsageDescription: Reads heart rate, distance and active energy during your runs.
         NSHealthUpdateUsageDescription: Saves your Hello 5K runs as workouts in Apple Health.
         NSLocationWhenInUseUsageDescription: Uses GPS to measure distance and map runs you do with your iPhone.
     settings:
@@ -68,7 +68,7 @@ targets:
         WKRunsIndependentlyOfCompanionApp: true
         WKCompanionAppBundleIdentifier: $(C25K_BUNDLE_ID)
         WKBackgroundModes: [workout-processing]
-        NSHealthShareUsageDescription: Reads heart rate and distance during your runs.
+        NSHealthShareUsageDescription: Reads heart rate, distance and active energy during your runs.
         NSHealthUpdateUsageDescription: Saves your Hello 5K runs as workouts in Apple Health.
         NSLocationWhenInUseUsageDescription: Uses GPS to measure distance and map your run.
     settings:

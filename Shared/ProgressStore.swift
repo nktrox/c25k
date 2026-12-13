@@ -73,10 +73,42 @@ struct Settings: Codable, Equatable, Sendable {
 }
 
 /// Everything that syncs between phone and watch.
-struct SyncState: Codable, Sendable {
+struct SyncState: Codable, Equatable, Sendable {
     var records: [RunRecord] = []
+    /// IDs of erased runs. Only the random ID is kept, so the other device erases its
+    /// copy too and an old copy can't bring the run back.
     var deletedRecordIDs: Set<UUID> = []
     var settings = Settings()
+
+    /// Adds a run unless it's already here or has been erased.
+    mutating func add(_ record: RunRecord) {
+        guard !deletedRecordIDs.contains(record.id), !records.contains(where: { $0.id == record.id }) else { return }
+        records.append(record)
+    }
+
+    /// Erases runs, keeping only their IDs.
+    mutating func erase(_ ids: some Sequence<UUID>) {
+        deletedRecordIDs.formUnion(ids)
+        eraseDeleted()
+    }
+
+    /// Drops the details of deleted runs. Versions up to 1.1 only hid them.
+    mutating func eraseDeleted() {
+        records.removeAll { deletedRecordIDs.contains($0.id) }
+    }
+
+    /// Union of both sides' runs, minus those erased on either; the newer settings win.
+    mutating func merge(_ remote: SyncState) {
+        erase(remote.deletedRecordIDs)
+        remote.records.forEach { add($0) }
+        if remote.settings.modifiedAt > settings.modifiedAt { settings = remote.settings }
+    }
+
+    /// Whether `remote` is missing a run or a deletion that this side has.
+    func hasNews(for remote: SyncState) -> Bool {
+        !deletedRecordIDs.isSubset(of: remote.deletedRecordIDs)
+            || !Set(records.map(\.id)).isSubset(of: remote.records.map(\.id))
+    }
 }
 
 @MainActor
@@ -89,7 +121,7 @@ final class ProgressStore {
     private let defaultsKey = "c25k.state.v1"
 
     var records: [RunRecord] {
-        state.records.filter { !state.deletedRecordIDs.contains($0.id) }.sorted { $0.date > $1.date }
+        state.records.sorted { $0.date > $1.date }
     }
 
     var settings: Settings {
@@ -112,7 +144,12 @@ final class ProgressStore {
     private init() {
         if let data = UserDefaults.standard.data(forKey: defaultsKey),
            let decoded = try? JSONDecoder().decode(SyncState.self, from: data) {
-            state = decoded
+            var cleaned = decoded
+            cleaned.eraseDeleted()
+            state = cleaned
+            if cleaned != decoded, let out = try? JSONEncoder().encode(cleaned) {
+                UserDefaults.standard.set(out, forKey: defaultsKey)
+            }
         } else {
             state = SyncState()
         }
@@ -138,9 +175,9 @@ final class ProgressStore {
     var onStartRequest: ((PlanDay) -> Void)?
 
     func add(_ record: RunRecord) {
-        guard !state.records.contains(where: { $0.id == record.id }) else { return }
-        state.records.append(record)
-        persistAndSync()
+        let before = state
+        state.add(record)
+        if state != before { persistAndSync() }
     }
 
     func markDone(_ day: PlanDay) {
@@ -150,17 +187,17 @@ final class ProgressStore {
     /// Removes completion for a day so it becomes the next run again. Only completed runs
     /// count as done, so only they go; runs ended early stay in History.
     func markNotDone(_ day: PlanDay) {
-        for r in records where r.dayID == day.id && r.completed { state.deletedRecordIDs.insert(r.id) }
+        state.erase(records.filter { $0.dayID == day.id && $0.completed }.map(\.id))
         persistAndSync()
     }
 
     func delete(_ record: RunRecord) {
-        state.deletedRecordIDs.insert(record.id)
+        state.erase([record.id])
         persistAndSync()
     }
 
     func resetAll() {
-        for r in state.records { state.deletedRecordIDs.insert(r.id) }
+        state.erase(state.records.map(\.id))
         persistAndSync()
     }
 
@@ -172,27 +209,17 @@ final class ProgressStore {
         bridge.send(data)
     }
 
-    /// Union of records and tombstones; settings are last-writer-wins.
     private func merge(_ data: Data) {
         guard let remote = try? JSONDecoder().decode(SyncState.self, from: data) else { return }
         var merged = state
-        let known = Set(merged.records.map(\.id))
-        merged.records += remote.records.filter { !known.contains($0.id) }
-        merged.deletedRecordIDs.formUnion(remote.deletedRecordIDs)
-        if remote.settings.modifiedAt > merged.settings.modifiedAt { merged.settings = remote.settings }
-
-        let changed = merged.records.count != state.records.count
-            || merged.deletedRecordIDs != state.deletedRecordIDs
-            || merged.settings != state.settings
-        guard changed else { return }
+        merged.merge(remote)
+        guard merged != state else { return }
         state = merged
         if let out = try? JSONEncoder().encode(state) {
             UserDefaults.standard.set(out, forKey: defaultsKey)
             bridge.latest = out
             // Echo back only if we hold something the other side lacked.
-            if merged.records.count > remote.records.count || merged.deletedRecordIDs.count > remote.deletedRecordIDs.count {
-                bridge.send(out)
-            }
+            if merged.hasNews(for: remote) { bridge.send(out) }
         }
     }
 }

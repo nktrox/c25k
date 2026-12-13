@@ -23,7 +23,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Reads heart rate and distance during runs, and shows your Hello 5K runs from Apple Health.</string>
+	<string>Reads heart rate, distance and active energy during your runs.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Saves your Hello 5K runs as workouts in Apple Health.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
