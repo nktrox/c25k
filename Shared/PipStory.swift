@@ -44,7 +44,7 @@ enum PipStory {
                            message: "Today is 20 minutes of running, no walks. Go slower than you think. I believe in you.")
         case "w9d3":
             return PipLine(mood: .determined, title: "Graduation day",
-                           message: "One last run and you've done Couch to 5K. Let's make it a good one.")
+                           message: "One last run and you've done Hello 5K. Let's make it a good one.")
         default: break
         }
         if next.day == 1 { return weekIntro[min(max(next.week, 1), weekIntro.count) - 1] }
@@ -79,7 +79,7 @@ enum PipStory {
                            message: "You still got out there. We'll try this day again next time.")
         }
         if plan.week == 9 && plan.day == 3 {
-            return PipLine(mood: .cheering, title: "You did it!", message: "You finished Couch to 5K. You're a runner!")
+            return PipLine(mood: .cheering, title: "You did it!", message: "You finished Hello 5K. You're a runner!")
         }
         if plan.day == 3 {
             return PipLine(mood: .cheering, title: "Week \(plan.week) done!", message: "Three runs this week. I'm so proud of you.")
@@ -107,7 +107,7 @@ enum PipStory {
         case "w5d3": return PipLine(mood: .cheering, title: "20 minutes!",
                                     message: "You just ran 20 minutes without stopping. Seriously impressive.")
         case "w9d3": return PipLine(mood: .cheering, title: "You're a runner!",
-                                    message: "9 weeks. 27 runs. You did Couch to 5K. Go tell everyone.")
+                                    message: "9 weeks. 27 runs. You did Hello 5K. Go tell everyone.")
         default: return nil
         }
     }

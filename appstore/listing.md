@@ -1,0 +1,44 @@
+# App Store listing draft (English, US)
+
+Don't use "C25K" or "Couch to 5K" in any field: both are registered trademarks
+(US Reg. 4186413 and 3769221), and App Review Guideline 2.3.7 bars trademarked
+terms and popular app names in metadata.
+
+## Name (30 max)
+Hello 5K: Walk to Run Plan
+
+## Subtitle (30 max)
+Beginner 9-week running coach
+
+## Keywords (100 max, comma-separated, no spaces)
+interval,timer,jog,jogging,start,first,zero,race,training,program,tracker,gps,watch,audio,cue,cardio
+
+## Categories
+Primary: Health & Fitness. Secondary: Sports.
+
+## Promotional text (170 max, not used for search)
+New to running? Start with 60 seconds. Pip talks you through every run and walk, right from your Apple Watch or iPhone.
+
+## Description
+Never run before? Say hello to your first 5K.
+
+Hello 5K is a friendly 9-week plan that takes you from short jogs with walking breaks to 30 minutes of running without stopping. Three runs a week, 27 runs in all. Pip, your cheerful running buddy, tells you when to run, when to walk and when you're nearly there.
+
+JUST PRESS START
+• Spoken cues and taps on your wrist for every run and walk
+• A 5-minute warm-up and cool-down built into each session
+• Encouragement from Pip, which you can turn off
+
+WATCH, IPHONE OR BOTH
+• Leave your phone at home and run with just your Apple Watch
+• Or run with only your iPhone
+• Start on the phone and follow your run live on both
+
+SEE HOW FAR YOU'VE COME
+• Distance, and heart rate from Apple Watch or supported headphones
+• Runs saved to Apple Health as workouts, if you allow it
+• Your history and progress, in kilometres or miles
+
+Pip's voice is AI-generated.
+
+Hello 5K isn't medical advice. Check with your doctor before starting a new exercise program.

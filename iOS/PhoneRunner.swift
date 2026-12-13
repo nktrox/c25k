@@ -165,7 +165,7 @@ final class PhoneRunner: NSObject {
             try? await b.addMetadata(meta)
             try? await b.endCollection(at: end)
             // Saving can fail while the phone is locked (Health data is protected);
-            // the run is already in C25K's own history, so retry once it's unlocked.
+            // the run is already in the app's own history, so retry once it's unlocked.
             var workout = try? await b.finishWorkout()
             if workout == nil {
                 for await _ in NotificationCenter.default.notifications(named: UIApplication.protectedDataDidBecomeAvailableNotification) {

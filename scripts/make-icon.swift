@@ -1,4 +1,4 @@
-// Draws the app icon: Pip, the C25K mascot, running over a "C25K" label band.
+// Draws the app icon: Pip, the Hello 5K mascot, running over a "HELLO 5K" label band.
 // Usage: swift scripts/make-icon.swift ios icon.png
 //        swift scripts/make-icon.swift watch icon.png
 // then copy each into iOS/ or Watch/ Assets.xcassets/AppIcon.appiconset.
@@ -83,7 +83,7 @@ let lines: [(y: CGFloat, x0: CGFloat, x1: CGFloat)] = watch
     : [(40, 22, 46), (56, 14, 42), (72, 22, 46)]
 let (tx, ty, sc): (CGFloat, CGFloat, CGFloat) = watch ? (27, -10, 0.72) : (24, -14, 0.8)
 let bandTop: CGFloat = watch ? 122 : 134
-let (textSize, baseline): (CGFloat, CGFloat) = watch ? (26, 149) : (32, 168)
+let (textSize, baseline): (CGFloat, CGFloat) = watch ? (19, 146) : (28, 167)
 
 // Speed lines
 stroke(rgb(0x16130f, 0.3), 6) { p in
@@ -93,7 +93,7 @@ stroke(rgb(0x16130f, 0.3), 6) { p in
 ctx.saveGState(); ctx.translateBy(x: tx, y: ty); ctx.scaleBy(x: sc, y: sc); pip(); ctx.restoreGState()
 // Label band
 ctx.setFillColor(ink); ctx.fill(CGRect(x: 0, y: bandTop, width: 180, height: 180 - bandTop))
-label("C25K", size: textSize, centreX: 90, baseline: baseline)
+label("HELLO 5K", size: textSize, centreX: 90, baseline: baseline)
 
 let img = ctx.makeImage()!
 let rep = NSBitmapImageRep(cgImage: img)

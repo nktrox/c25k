@@ -1,4 +1,4 @@
-# C25K — Couch to 5K for Apple Watch + iPhone
+# Hello 5K — a 9-week walk-to-run plan for Apple Watch + iPhone
 
 Built for running with **just the watch and headphones**: the watch app is standalone
 (no phone needed on the run). It keeps itself alive with a HealthKit workout session, so
@@ -46,7 +46,7 @@ and "Workout complete". Each cue also gives a distinct haptic (run = up, walk = 
    `<app id>.watchkitapp` and update `WKCompanionAppBundleIdentifier`), then regenerate.
 3. Run the **C25K** scheme on your iPhone. The watch app installs with it. Or run the
    **C25KWatch** scheme straight onto the Ultra.
-4. On the watch, open C25K once and allow Health and Location.
+4. On the watch, open Hello 5K once and allow Health and Location.
 
 A free Apple ID works, but apps installed with one expire after 7 days. A paid developer
 account ($99 a year) lasts a year and lets you use TestFlight.

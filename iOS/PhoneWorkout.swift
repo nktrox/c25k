@@ -24,7 +24,7 @@ final class PhoneWorkout: NSObject {
 
     var isPresenting: Bool { starting != nil || status != nil || summary != nil }
 
-    /// C25K is installed on a paired watch.
+    /// the app is installed on a paired watch.
     var watchAvailable: Bool {
         WCSession.isSupported() && WCSession.default.activationState == .activated
             && WCSession.default.isPaired && WCSession.default.isWatchAppInstalled
@@ -105,7 +105,7 @@ final class PhoneWorkout: NSObject {
         starting = day
 
         guard WCSession.isSupported(), WCSession.default.isPaired, WCSession.default.isWatchAppInstalled else {
-            fail("Install C25K on your Apple Watch, or choose “iPhone only” in Settings › Run with.")
+            fail("Install Hello 5K on your Apple Watch, or choose “iPhone only” in Settings › Run with.")
             return
         }
 
@@ -115,7 +115,7 @@ final class PhoneWorkout: NSObject {
         do {
             try await health.startWatchApp(toHandle: config)
         } catch {
-            fail("Couldn't open C25K on your watch. Make sure it's unlocked and on your wrist.")
+            fail("Couldn't open Hello 5K on your watch. Make sure it's unlocked and on your wrist.")
             return
         }
 

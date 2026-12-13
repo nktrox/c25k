@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>C25K</string>
+	<string>Hello 5K</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -23,9 +23,9 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Reads heart rate and distance during runs, and shows your C25K runs from Apple Health.</string>
+	<string>Reads heart rate and distance during runs, and shows your Hello 5K runs from Apple Health.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Saves your C25K runs as workouts in Apple Health.</string>
+	<string>Saves your Hello 5K runs as workouts in Apple Health.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Uses GPS to measure distance and map runs you do with your iPhone.</string>
 	<key>NSSupportsLiveActivities</key>

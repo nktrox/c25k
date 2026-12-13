@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Pip, the C25K mascot: a round orange runner in a cyan sweatband and white shoes,
+/// Pip, the Hello 5K mascot: a round orange runner in a cyan sweatband and white shoes,
 /// the same character as the app icon. Drawn in code in a 180-point box (y down, as
 /// on the design canvas) so it scales to any size and can move.
 enum PipMood: Sendable {

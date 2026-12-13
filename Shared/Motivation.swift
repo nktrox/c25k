@@ -57,7 +57,7 @@ enum Motivation {
 
     /// Replaces the plain finish cue at the end of a week and of the program.
     static func finish(_ plan: PlanDay) -> String? {
-        if plan.week == 9 && plan.day == 3 { return "Workout complete. You did it! You finished Couch to 5K. You're a runner!" }
+        if plan.week == 9 && plan.day == 3 { return "Workout complete. You did it! You finished Hello 5K. You're a runner!" }
         if plan.day == 3 { return "Workout complete. That's week \(plan.week) done. I'm so proud of you!" }
         return nil
     }

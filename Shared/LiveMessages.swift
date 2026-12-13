@@ -51,7 +51,7 @@ enum CueOutput: String, Codable, CaseIterable, Sendable {
 
 /// Which device runs the workout when you start from the iPhone.
 enum RunDevice: String, Codable, CaseIterable, Sendable {
-    /// The watch if C25K is installed on one, otherwise the iPhone.
+    /// The watch if the app is installed on one, otherwise the iPhone.
     case auto, watch, phone
 
     var label: String {

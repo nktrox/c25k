@@ -34,14 +34,14 @@ targets:
       properties:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDisplayName: C25K
+        CFBundleDisplayName: Hello 5K
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [audio, location]
         NSSupportsLiveActivities: true
-        NSHealthShareUsageDescription: Reads heart rate and distance during runs, and shows your C25K runs from Apple Health.
-        NSHealthUpdateUsageDescription: Saves your C25K runs as workouts in Apple Health.
+        NSHealthShareUsageDescription: Reads heart rate and distance during runs, and shows your Hello 5K runs from Apple Health.
+        NSHealthUpdateUsageDescription: Saves your Hello 5K runs as workouts in Apple Health.
         NSLocationWhenInUseUsageDescription: Uses GPS to measure distance and map runs you do with your iPhone.
     settings:
       base:
@@ -62,14 +62,14 @@ targets:
       properties:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDisplayName: C25K
+        CFBundleDisplayName: Hello 5K
         ITSAppUsesNonExemptEncryption: false
         WKApplication: true
         WKRunsIndependentlyOfCompanionApp: true
         WKCompanionAppBundleIdentifier: $(C25K_BUNDLE_ID)
         WKBackgroundModes: [workout-processing]
         NSHealthShareUsageDescription: Reads heart rate and distance during your runs.
-        NSHealthUpdateUsageDescription: Saves your C25K runs as workouts in Apple Health.
+        NSHealthUpdateUsageDescription: Saves your Hello 5K runs as workouts in Apple Health.
         NSLocationWhenInUseUsageDescription: Uses GPS to measure distance and map your run.
     settings:
       base:
@@ -87,7 +87,7 @@ targets:
       properties:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDisplayName: C25K
+        CFBundleDisplayName: Hello 5K
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

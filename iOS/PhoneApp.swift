@@ -152,7 +152,7 @@ struct PlanView: View {
                 }
             }
         }
-        .navigationTitle("Couch to 5K")
+        .navigationTitle("Hello 5K")
         .readableWidth()
     }
 }
