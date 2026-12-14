@@ -7,6 +7,10 @@
 # Build number: the number of commits on HEAD, so every TestFlight build has a
 # higher number and can be traced to its commit. That's why the working tree
 # must be clean.
+# Tags: each successful upload is tagged v<version>-<build> (say v1.1-31) and
+# the tag is pushed, so every TestFlight build points at its exact commit. Before
+# archiving, the script stops unless the build number is higher than every
+# v*-* tag, which catches a rewritten main or a release from a shorter branch.
 #
 # Uploads with an App Store Connect API key when there is one:
 #   ~/.appstoreconnect/private_keys/AuthKey_<KEYID>.p8
@@ -21,8 +25,31 @@ if [ -n "$(git status --porcelain)" ]; then
     exit 1
 fi
 
+if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+    echo "This is a shallow clone, so the commit count is wrong. Run: git fetch --unshallow" >&2
+    exit 1
+fi
+
 build=$(git rev-list --count HEAD)
 version=$(sed -n 's/^ *MARKETING_VERSION: "\(.*\)"/\1/p' project.yml)
+tag="v$version-$build"
+
+# Compare with the builds already uploaded, as recorded by their tags.
+git fetch --quiet --tags origin 2>/dev/null || echo "Couldn't fetch tags from origin; checking local tags only." >&2
+if git rev-parse --quiet --verify "refs/tags/$tag" >/dev/null; then
+    if [ "$(git rev-parse "$tag^{commit}")" = "$(git rev-parse HEAD)" ]; then
+        echo "$tag is already uploaded from this commit. Commit something new to release again." >&2
+    else
+        echo "$tag already exists on another commit ($(git rev-parse --short "$tag^{commit}")). Was main rewritten?" >&2
+    fi
+    exit 1
+fi
+last=$(git tag -l 'v*-*' | sed 's/.*-//' | grep -E '^[0-9]+$' | sort -n | tail -1)
+if [ -n "$last" ] && [ "$build" -le "$last" ]; then
+    echo "Build $build isn't higher than the last uploaded build, $last ($(git tag -l "v*-$last" | head -1))." >&2
+    echo "App Store Connect would refuse it. Release from main, and don't rewrite its history." >&2
+    exit 1
+fi
 team=$(sed -n 's/^DEVELOPMENT_TEAM *= *//p' Local.xcconfig 2>/dev/null)
 [ -n "$team" ] || { echo "Set DEVELOPMENT_TEAM in Local.xcconfig." >&2; exit 1; }
 
@@ -53,6 +80,8 @@ if [ -z "$key" ] || [ -z "$issuer" ]; then
     echo "No App Store Connect API key, so upload it from the Organizer:"
     echo "  select \"C25K $version ($build)\" › Distribute App › App Store Connect › Upload."
     echo "  Untick \"Manage version and build number\" so it keeps build $build."
+    echo "Once it has uploaded, tag it:"
+    echo "  git tag -a $tag -m \"C25K $version ($build)\" && git push origin $tag"
     open -a "$(dirname "$(dirname "$DEVELOPER_DIR")")" "$archive"
     exit 0
 fi
@@ -74,3 +103,12 @@ xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$opts/Exp
     -exportPath "$opts/export" -allowProvisioningUpdates "$@"
 rm -rf "$opts"
 echo "Uploaded C25K $version ($build). TestFlight shows it once processing finishes."
+
+# The upload has worked, so don't stop here if tagging fails: say how to finish.
+if ! git tag -a "$tag" -m "C25K $version ($build)"; then
+    echo "Couldn't create the tag. Run: git tag -a $tag -m \"C25K $version ($build)\" && git push origin $tag" >&2
+elif git push --quiet origin "$tag"; then
+    echo "Tagged $tag and pushed the tag."
+else
+    echo "Tagged $tag, but couldn't push it. Run: git push origin $tag" >&2
+fi
