@@ -144,8 +144,8 @@ final class PhoneWorkout: NSObject {
             return
         }
         guard let id = UserDefaults.standard.string(forKey: "demoLive"), C25KPlan.day(id: id) != nil else { return }
-        status = LiveStatus(dayID: id, paused: false, accumulated: 330, resumedAt: .now,
-                            heartRate: 152, distance: 820)
+        status = LiveStatus(dayID: id, paused: false, accumulated: 560, resumedAt: .now,
+                            heartRate: 152, distance: 910, pace: 0.42)
     }
     #endif
 

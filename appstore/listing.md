@@ -48,3 +48,7 @@ SEE HOW FAR YOU'VE COME
 Pip's voice is AI-generated.
 
 Hello 5K isn't medical advice. Check with your doctor before starting a new exercise program.
+
+## Screenshots
+In `screenshots/`, in upload order: iPhone 6.9-inch (1320 × 2868) and Apple Watch Ultra
+(422 × 514). Taken in the simulator with sample runs.

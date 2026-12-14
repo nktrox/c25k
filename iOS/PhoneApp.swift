@@ -29,6 +29,8 @@ struct C25KPhoneApp: App {
                     workout.startPhoneRunIfRequested()
                     return
                 }
+                // `-noAuth 1` skips the Health prompt.
+                if UserDefaults.standard.bool(forKey: "noAuth") { return }
                 #endif
                 await workout.requestAuthorization()
             }

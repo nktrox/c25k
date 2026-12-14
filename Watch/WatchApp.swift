@@ -34,6 +34,8 @@ struct C25KWatchApp: App {
                         // `-startAt 290` jumps that many seconds into the run.
                         let at = UserDefaults.standard.double(forKey: "startAt")
                         if at > 0 { workout.debugJump(to: at) }
+                        // `-demoMetrics 1` shows made-up heart rate, pace and distance.
+                        if UserDefaults.standard.bool(forKey: "demoMetrics") { workout.showDemoMetrics() }
                         return
                     }
                     // Simulator testing: `-demoSummary w1d1` shows a made-up summary;
@@ -384,6 +386,42 @@ struct RunDashboard: View {
     let next: Segment?
     let left: Int
 
+    /// Heart rate, pace and distance on one line.
+    private func readings(size: CGFloat, settled: Bool, metric: Bool) -> some View {
+        let icon = Font.system(size: size * 0.7)
+        let unit = Font.system(size: size * 0.6, design: .rounded)
+        return HStack(alignment: .firstTextBaseline, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Image(systemName: "heart.fill").foregroundStyle(.red).font(icon)
+                if workout.heartRate > 0 {
+                    Text("\(Int(workout.heartRate))")
+                } else if settled {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow).font(icon)
+                        .accessibilityLabel("No heart rate")
+                } else {
+                    Text("--")
+                }
+            }
+            Spacer(minLength: 6)
+            HStack(alignment: .firstTextBaseline, spacing: 1) {
+                if workout.pace == nil, workout.distance == 0, settled {
+                    Image(systemName: "location.slash.fill").foregroundStyle(.yellow).font(icon)
+                        .accessibilityLabel("No GPS")
+                } else {
+                    Text(Format.pace(workout.pace, metric: metric))
+                }
+                Text(Format.paceUnit(metric: metric)).font(unit).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 6)
+            HStack(alignment: .firstTextBaseline, spacing: 1) {
+                Text(String(format: "%.2f", workout.distance / (metric ? 1000 : 1609.344)))
+                Text(metric ? "km" : "mi").font(unit).foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+        }
+        .font(.system(size: size, weight: .semibold, design: .rounded).monospacedDigit())
+    }
+
     var body: some View {
         let kind = pos.segment.kind
         let metric = store.settings.useMetric
@@ -394,7 +432,6 @@ struct RunDashboard: View {
         }()
         // No sensor data well into the run: show a warning instead of "--".
         let settled = elapsed > 30 && !paused
-        let metricFont = Font.system(size: 24, weight: .semibold, design: .rounded).monospacedDigit()
 
         VStack(spacing: 5) {
             // Phase band: the one thing to read at a glance. The pause glyph is also
@@ -430,36 +467,13 @@ struct RunDashboard: View {
                 .foregroundStyle(paused ? Color.secondary : Color.white)
                 .frame(maxWidth: .infinity)
 
-            HStack(alignment: .firstTextBaseline) {
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Image(systemName: "heart.fill").foregroundStyle(.red).font(.body)
-                    if workout.heartRate > 0 {
-                        Text("\(Int(workout.heartRate))")
-                    } else if settled {
-                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow).font(.body)
-                            .accessibilityLabel("No heart rate")
-                    } else {
-                        Text("--")
-                    }
+            // The largest size that shows all three readings in full: paces of 10 minutes
+            // or more are a digit longer.
+            ViewThatFits(in: .horizontal) {
+                ForEach([24, 22, 20, 18, 17, 16, 15, 14], id: \.self) { size in
+                    readings(size: size, settled: settled, metric: metric)
                 }
-                Spacer(minLength: 4)
-                HStack(alignment: .firstTextBaseline, spacing: 1) {
-                    if workout.pace == nil, workout.distance == 0, settled {
-                        Image(systemName: "location.slash.fill").foregroundStyle(.yellow).font(.body)
-                            .accessibilityLabel("No GPS")
-                    } else {
-                        Text(Format.pace(workout.pace, metric: metric))
-                    }
-                    Text(Format.paceUnit(metric: metric)).font(.caption2).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 4)
-                HStack(alignment: .firstTextBaseline, spacing: 1) {
-                    Text(String(format: "%.2f", workout.distance / (metric ? 1000 : 1609.344)))
-                    Text(metric ? "km" : "mi").font(.caption2).foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
             }
-            .font(metricFont)
             .foregroundStyle(.white)
             .lineLimit(1).minimumScaleFactor(0.7)
 

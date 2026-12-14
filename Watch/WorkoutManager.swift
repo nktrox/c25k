@@ -228,6 +228,16 @@ final class WorkoutManager: NSObject {
         tick()
     }
 
+    /// Made-up readings, which the simulator has no sensors for.
+    func showDemoMetrics() {
+        heartRate = 152
+        distance = 910
+        // `-demoPace 0.6` sets the pace, in seconds per metre.
+        let pace = UserDefaults.standard.double(forKey: "demoPace")
+        clock?.record(distance: distance - 20 / (pace > 0 ? pace : 0.42), at: .now.addingTimeInterval(-20))
+        clock?.record(distance: distance, at: .now)
+    }
+
     func showDemoSummary(_ day: PlanDay) {
         plan = day
         let intervals = day.segments.enumerated().map { i, seg in
