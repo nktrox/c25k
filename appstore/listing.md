@@ -5,13 +5,13 @@ Don't use "C25K" or "Couch to 5K" in any field: both are registered trademarks
 terms and popular app names in metadata.
 
 ## Name (30 max)
-Hello 5K: Walk to Run Plan
+Hello 5K: Slippers to Sneakers
 
 ## Subtitle (30 max)
-Beginner 9-week running coach
+Walk to Run Plan for Beginners
 
 ## Keywords (100 max, comma-separated, no spaces)
-interval,timer,jog,jogging,start,first,zero,race,training,program,tracker,gps,watch,audio,cue,cardio
+interval,timer,jog,jogging,start,first,race,training,program,tracker,gps,watch,running,coach,cardio
 
 ## Categories
 Primary: Health & Fitness. Secondary: Sports.
