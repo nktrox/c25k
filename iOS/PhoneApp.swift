@@ -406,6 +406,12 @@ struct SettingsView: View {
                 Toggle("Use kilometres", isOn: $store.settings.useMetric)
             }
             Section {
+                Link("Help and support", destination: URL(string: "https://nktrox.github.io/hello5k/")!)
+                Link("Privacy policy", destination: URL(string: "https://nktrox.github.io/hello5k/privacy.html")!)
+            } header: { Text("About") } footer: {
+                Text("Pip's voice is AI-generated.")
+            }
+            Section {
                 Button("Reset all progress", role: .destructive) { confirmReset = true }
                     // On the button, so that where the dialog is a popover it points here.
                     .confirmationDialog("Reset all progress?", isPresented: $confirmReset, titleVisibility: .visible) {
