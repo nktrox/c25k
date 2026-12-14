@@ -2,7 +2,7 @@
 
 Effective [DATE]
 
-Hello 5K is a running app for iPhone and Apple Watch, made by [DEVELOPER NAME].
+Hello 5K is a running app for iPhone and Apple Watch, made by Ankit Shrivastava.
 
 **In short: your running data stays with you. We don't receive it, we don't sell it, and the app has no accounts, ads, analytics or tracking.**
 
