@@ -46,4 +46,4 @@ If this policy changes, we'll post the new version here and update the date abov
 
 ## Contact
 
-Questions? Contact [SUPPORT EMAIL].
+Questions? Contact hello5k@icloud.com.
