@@ -59,7 +59,7 @@ final class WorkoutManager: NSObject {
         let share: Set<HKSampleType> = [HKQuantityType.workoutType(), HKSeriesType.workoutRoute()]
         let read: Set<HKObjectType> = [
             HKQuantityType(.heartRate), HKQuantityType(.distanceWalkingRunning),
-            HKQuantityType(.activeEnergyBurned), HKQuantityType.workoutType(),
+            HKQuantityType(.activeEnergyBurned),
         ]
         try? await health.requestAuthorization(toShare: share, read: read)
         location.requestWhenInUseAuthorization()
