@@ -26,6 +26,15 @@ version=$(sed -n 's/^ *MARKETING_VERSION: "\(.*\)"/\1/p' project.yml)
 team=$(sed -n 's/^DEVELOPMENT_TEAM *= *//p' Local.xcconfig 2>/dev/null)
 [ -n "$team" ] || { echo "Set DEVELOPMENT_TEAM in Local.xcconfig." >&2; exit 1; }
 
+key=$(ls "$HOME"/.appstoreconnect/private_keys/AuthKey_*.p8 2>/dev/null | head -1)
+issuer=$(cat "$HOME/.config/c25k/asc-issuer" 2>/dev/null | tr -d '[:space:]')
+# With the key, signing works even if this Xcode has no Apple account signed in.
+set --
+if [ -n "$key" ] && [ -n "$issuer" ]; then
+    keyid=$(basename "$key" .p8 | sed 's/^AuthKey_//')
+    set -- -authenticationKeyPath "$key" -authenticationKeyID "$keyid" -authenticationKeyIssuerID "$issuer"
+fi
+
 archive="$HOME/Library/Developer/Xcode/Archives/$(date +%F)/C25K $version ($build).xcarchive"
 existing=$(ls -d "$HOME"/Library/Developer/Xcode/Archives/*/"C25K $version ($build).xcarchive" 2>/dev/null | head -1)
 if [ -n "$existing" ]; then
@@ -37,11 +46,9 @@ else
     echo "Archiving C25K $version ($build) from $(git rev-parse --short HEAD)…"
     xcodebuild -project C25K.xcodeproj -scheme C25K -configuration Release \
         -destination 'generic/platform=iOS' -archivePath "$archive" \
-        CURRENT_PROJECT_VERSION="$build" -allowProvisioningUpdates archive -quiet
+        CURRENT_PROJECT_VERSION="$build" -allowProvisioningUpdates "$@" archive -quiet
 fi
 
-key=$(ls "$HOME"/.appstoreconnect/private_keys/AuthKey_*.p8 2>/dev/null | head -1)
-issuer=$(cat "$HOME/.config/c25k/asc-issuer" 2>/dev/null | tr -d '[:space:]')
 if [ -z "$key" ] || [ -z "$issuer" ]; then
     echo "No App Store Connect API key, so upload it from the Organizer:"
     echo "  select \"C25K $version ($build)\" › Distribute App › App Store Connect › Upload."
@@ -62,10 +69,8 @@ cat > "$opts/ExportOptions.plist" <<EOF
 <key>manageAppVersionAndBuildNumber</key><false/>
 </dict></plist>
 EOF
-keyid=$(basename "$key" .p8 | sed 's/^AuthKey_//')
 echo "Uploading to TestFlight…"
 xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$opts/ExportOptions.plist" \
-    -exportPath "$opts/export" -allowProvisioningUpdates \
-    -authenticationKeyPath "$key" -authenticationKeyID "$keyid" -authenticationKeyIssuerID "$issuer"
+    -exportPath "$opts/export" -allowProvisioningUpdates "$@"
 rm -rf "$opts"
 echo "Uploaded C25K $version ($build). TestFlight shows it once processing finishes."
