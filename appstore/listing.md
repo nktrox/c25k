@@ -16,6 +16,12 @@ interval,timer,jog,jogging,start,first,zero,race,training,program,tracker,gps,wa
 ## Categories
 Primary: Health & Fitness. Secondary: Sports.
 
+## Links
+Support URL: https://nktrox.github.io/hello5k/
+Privacy policy URL: https://nktrox.github.io/hello5k/privacy.html
+
+The pages are edited in `site/` and published from the public repo nktrox/hello5k.
+
 ## Promotional text (170 max, not used for search)
 New to running? Start with 60 seconds. Pip talks you through every run and walk, right from your Apple Watch or iPhone.
 
