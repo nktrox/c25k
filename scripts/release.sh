@@ -50,7 +50,7 @@ if [ -n "$last" ] && [ "$build" -le "$last" ]; then
     echo "App Store Connect would refuse it. Release from main, and don't rewrite its history." >&2
     exit 1
 fi
-team=$(sed -n 's/^DEVELOPMENT_TEAM *= *//p' Local.xcconfig 2>/dev/null)
+team=$(sed -n 's/^DEVELOPMENT_TEAM *= *//p' Local.xcconfig 2>/dev/null || true)
 [ -n "$team" ] || { echo "Set DEVELOPMENT_TEAM in Local.xcconfig." >&2; exit 1; }
 
 key=$(ls "$HOME"/.appstoreconnect/private_keys/AuthKey_*.p8 2>/dev/null | head -1)
