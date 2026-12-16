@@ -3,7 +3,18 @@ import SwiftUI
 import WatchKit
 
 /// Receives "start a workout" launches from the iPhone (HKHealthStore.startWatchApp).
+/// Also picks up a run that the app dropped.
 final class WatchAppDelegate: NSObject, WKApplicationDelegate {
+    func applicationDidFinishLaunching() {
+        MainActor.assumeIsolated { WorkoutManager.shared.recoverIfNeeded() }
+    }
+
+    /// watchOS relaunches the app after a crash during a workout and calls this. The run
+    /// has normally been picked up by then, in which case this does nothing.
+    func handleActiveWorkoutRecovery() {
+        Task { @MainActor in WorkoutManager.shared.recoverIfNeeded() }
+    }
+
     func handle(_ workoutConfiguration: HKWorkoutConfiguration) {
         Task { @MainActor in WorkoutManager.shared.handlePhoneLaunch() }
     }

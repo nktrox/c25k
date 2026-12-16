@@ -37,6 +37,8 @@ final class RunActivityController {
             workoutEnd: now.addingTimeInterval(pos.totalRemaining))
         let content = ActivityContent(state: state, staleDate: nil)
 
+        // After a relaunch mid-run the old Live Activity is still up; keep using it.
+        if activity == nil { activity = Activity<RunActivityAttributes>.activities.first }
         if let activity {
             Task { await activity.update(content) }
         } else if ActivityAuthorizationInfo().areActivitiesEnabled {
@@ -50,5 +52,12 @@ final class RunActivityController {
         guard let a = activity else { return }
         activity = nil
         Task { await a.end(nil, dismissalPolicy: .immediate) }
+    }
+
+    /// Takes down Live Activities left by a run the app didn't get to end.
+    func endLeftovers() {
+        for a in Activity<RunActivityAttributes>.activities {
+            Task { await a.end(nil, dismissalPolicy: .immediate) }
+        }
     }
 }

@@ -5,7 +5,7 @@ import Foundation
 /// and each segment's time and distance. No clocks or I/O of its own (dates are passed
 /// in), so it is testable.
 struct RunClock: Sendable {
-    struct Mark: Sendable, Equatable {
+    struct Mark: Codable, Sendable, Equatable {
         let index: Int
         let elapsed: Double
         let distance: Double
@@ -35,6 +35,48 @@ struct RunClock: Sendable {
     private var paceSamples: [(t: Double, d: Double)] = []
 
     init(plan: PlanDay) { timeline = Timeline(plan: plan) }
+
+    /// What it takes to carry on after the app is relaunched mid-run (see RunRecovery).
+    struct Saved: Codable, Sendable, Equatable {
+        var dayID: String
+        var accumulated: Double
+        var resumedAt: Date?
+        var marks: [Mark]
+        var lastCueCheck: Double
+    }
+
+    var saved: Saved {
+        Saved(dayID: plan.id, accumulated: accumulated, resumedAt: resumedAt, marks: marks,
+              lastCueCheck: lastCueCheck)
+    }
+
+    init?(_ saved: Saved) {
+        guard let plan = C25KPlan.day(id: saved.dayID) else { return nil }
+        self.init(plan: plan)
+        accumulated = saved.accumulated
+        resumedAt = saved.resumedAt
+        marks = saved.marks
+        lastCueCheck = saved.lastCueCheck
+    }
+
+    /// Call once after restoring a clock that was still running. Time kept passing while
+    /// the app was gone, so this notes the segments that began meanwhile and returns the
+    /// current one's opening cue if it was missed. Other missed cues ("Ten seconds") are
+    /// stale by now and are dropped.
+    mutating func catchUp(at date: Date, distance: Double) -> Timeline.Cue? {
+        let e = elapsed(at: date)
+        let index = timeline.position(at: e).index
+        let missed = (marks.last?.index ?? -1) + 1
+        if missed <= index {
+            for i in missed...index {
+                marks.append(Mark(index: i, elapsed: Double(timeline.starts[i]), distance: distance))
+            }
+        }
+        let start = timeline.starts[index]
+        let cue = Double(start) > lastCueCheck ? timeline.cues.first { $0.at == start } : nil
+        lastCueCheck = max(lastCueCheck, e)
+        return cue
+    }
 
     var plan: PlanDay { timeline.plan }
     var isRunning: Bool { resumedAt != nil }

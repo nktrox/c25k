@@ -42,6 +42,10 @@ final class WorkoutManager: NSObject {
     @ObservationIgnored private var lastStatusSent = Date.distantPast
     @ObservationIgnored private var startDate = Date()
     @ObservationIgnored private var speechOnPhone = false
+    /// Distance from before a recovery whose workout session couldn't be recovered too.
+    @ObservationIgnored private var earlierDistance: Double = 0
+    @ObservationIgnored private var lastSaved = Date.distantPast
+    @ObservationIgnored private var recoveries = 0
 
     var isActive: Bool { phase == .running || phase == .paused }
 
@@ -104,33 +108,14 @@ final class WorkoutManager: NSObject {
         summary = nil
         heartRate = 0
         distance = 0
+        earlierDistance = 0
+        recoveries = 0
         startDate = .now
         phoneConnected = false
         speechOnPhone = settings.cueOutput == .phone || (settings.cueOutput == .auto && startedFromPhone)
 
-        let config = HKWorkoutConfiguration()
-        config.activityType = .running
-        config.locationType = .outdoor
-        do {
-            let s = try HKWorkoutSession(healthStore: health, configuration: config)
-            let b = s.associatedWorkoutBuilder()
-            b.dataSource = HKLiveWorkoutDataSource(healthStore: health, workoutConfiguration: config)
-            s.delegate = self
-            b.delegate = self
-            session = s
-            builder = b
-            routeBuilder = HKWorkoutRouteBuilder(healthStore: health, device: nil)
-            s.prepare()
-        } catch {
-            // No Health permission: still run the timer and cues.
-            session = nil
-            builder = nil
-        }
-
-        location.delegate = self
-        location.desiredAccuracy = kCLLocationAccuracyBest
-        location.activityType = .fitness
-        location.startUpdatingLocation()
+        makeSession()
+        startLocation()
         speaker.prepare(settings: settings, speechOnPhone: speechOnPhone)
 
         let seconds = 3
@@ -142,6 +127,38 @@ final class WorkoutManager: NSObject {
             guard phase == .countdown else { return }   // cancelled
         }
         begin()
+    }
+
+    private func makeSession() {
+        let config = HKWorkoutConfiguration()
+        config.activityType = .running
+        config.locationType = .outdoor
+        do {
+            let s = try HKWorkoutSession(healthStore: health, configuration: config)
+            adopt(s, configuration: config)
+            s.prepare()
+        } catch {
+            // No Health permission: still run the timer and cues.
+            session = nil
+            builder = nil
+        }
+    }
+
+    private func adopt(_ s: HKWorkoutSession, configuration: HKWorkoutConfiguration) {
+        let b = s.associatedWorkoutBuilder()
+        b.dataSource = HKLiveWorkoutDataSource(healthStore: health, workoutConfiguration: configuration)
+        s.delegate = self
+        b.delegate = self
+        session = s
+        builder = b
+        routeBuilder = HKWorkoutRouteBuilder(healthStore: health, device: nil)
+    }
+
+    private func startLocation() {
+        location.delegate = self
+        location.desiredAccuracy = kCLLocationAccuracyBest
+        location.activityType = .fitness
+        location.startUpdatingLocation()
     }
 
     private func begin() {
@@ -159,16 +176,100 @@ final class WorkoutManager: NSObject {
             let start = startDate
             Task {
                 try? await b.beginCollection(at: start)
-                do {
-                    try await s.startMirroringToCompanionDevice()
-                    phoneConnected = true
-                    sendStatus()
-                } catch {
-                    phoneConnected = false
-                }
+                await mirror(s)
             }
         }
+        save()
         tick()
+    }
+
+    private func mirror(_ s: HKWorkoutSession) async {
+        do {
+            try await s.startMirroringToCompanionDevice()
+            phoneConnected = true
+            sendStatus()
+        } catch {
+            phoneConnected = false
+        }
+    }
+
+    // MARK: Recovery
+
+    /// Writes the run to disk, so it can carry on if the app goes away.
+    private func save() {
+        guard isActive, let clock else { return }
+        lastSaved = .now
+        RunRecovery.save(SavedRun(clock: clock.saved, startDate: startDate, savedAt: lastSaved,
+                                  distance: distance, speechOnPhone: speechOnPhone, recoveries: recoveries))
+    }
+
+    /// Called at launch. If the app went away during a run, carries it on; if that was
+    /// too long ago, saves the run as it stood.
+    func recoverIfNeeded() {
+        guard phase == .idle || phase == .waitingForPhone, let saved = RunRecovery.load() else { return }
+        guard RunRecovery.shouldResume(saved), var restored = RunClock(saved.clock) else {
+            RunRecovery.clear()
+            Task { await saveEarlier(saved) }
+            return
+        }
+        let missedCue = restored.isRunning ? restored.catchUp(at: .now, distance: saved.distance) : nil
+        plan = restored.plan
+        clock = restored
+        summary = nil
+        heartRate = 0
+        distance = saved.distance
+        earlierDistance = 0
+        startDate = saved.startDate
+        speechOnPhone = saved.speechOnPhone
+        phoneConnected = false
+        recoveries = saved.recoveries + 1
+        phase = restored.isRunning ? .running : .paused
+        save()
+        speaker.prepare(settings: ProgressStore.shared.settings, speechOnPhone: speechOnPhone)
+        startLocation()
+        startTicker()
+        if let missedCue { fire(missedCue) }
+        Task { await recoverSession() }
+    }
+
+    /// Reattaches the workout session, which outlives a crash. Without one the app would
+    /// stop with the wrist down, so if there's none to recover this starts another.
+    private func recoverSession() async {
+        let recovered = try? await health.recoverActiveWorkoutSession()
+        guard isActive else { recovered?.end(); return }   // ended meanwhile
+        if let s = recovered {
+            adopt(s, configuration: s.workoutConfiguration)
+            // The crash may have hit between our pause and the session's, or the reverse.
+            if phase == .paused, s.state == .running { s.pause() }
+            if phase == .running, s.state == .paused { s.resume() }
+        } else {
+            earlierDistance = distance
+            makeSession()
+            let now = Date.now
+            session?.startActivity(with: now)
+            if phase == .paused { session?.pause() }
+            try? await builder?.beginCollection(at: now)
+        }
+        if let s = session { await mirror(s) }
+    }
+
+    /// Saves a run that was dropped too long ago to carry on.
+    private func saveEarlier(_ saved: SavedRun) async {
+        let s = try? await health.recoverActiveWorkoutSession()
+        let b = s?.associatedWorkoutBuilder()
+        if let record = RunRecovery.record(of: saved, source: .watch, averageHeartRate: b.flatMap(Self.averageHeartRate)) {
+            ProgressStore.shared.add(record)
+        }
+        guard let s, let b else { return }
+        s.end()
+        try? await b.addMetadata(["C25KDay": saved.clock.dayID, HKMetadataKeyIndoorWorkout: false])
+        try? await b.endCollection(at: saved.savedAt)
+        _ = try? await b.finishWorkout()
+    }
+
+    private static func averageHeartRate(_ b: HKLiveWorkoutBuilder) -> Double? {
+        b.statistics(for: HKQuantityType(.heartRate))?
+            .averageQuantity()?.doubleValue(for: .count().unitDivided(by: .minute()))
     }
 
     func pause() {
@@ -177,6 +278,7 @@ final class WorkoutManager: NSObject {
         phase = .paused
         session?.pause()
         announce("Paused.")
+        save()
         sendStatus()
     }
 
@@ -186,6 +288,7 @@ final class WorkoutManager: NSObject {
         phase = .running
         session?.resume()
         announce("Resuming.")
+        save()
         sendStatus()
     }
 
@@ -193,6 +296,7 @@ final class WorkoutManager: NSObject {
     func skipSegment() {
         guard isActive else { return }
         clock?.skip(at: .now)
+        save()
         sendStatus()
         tick()
     }
@@ -288,6 +392,7 @@ final class WorkoutManager: NSObject {
     }
 
     private func tick() {
+        if Date.now.timeIntervalSince(lastSaved) > 5 { save() }
         guard phase == .running, let r = clock?.tick(at: .now, distance: distance,
                                                       motivation: ProgressStore.shared.settings.motivation) else { return }
         if let cue = r.cue { fire(cue) }
@@ -312,13 +417,13 @@ final class WorkoutManager: NSObject {
         ticker = nil
         let active = clock?.stop(at: .now) ?? 0
         phase = .finished
+        RunRecovery.clear()
         location.stopUpdatingLocation()
         if !completed { announce("Workout ended.") }
         // Let the final phrase finish before releasing audio.
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [speaker] in speaker.stop() }
 
-        let avgHR = builder?.statistics(for: HKQuantityType(.heartRate))?
-            .averageQuantity()?.doubleValue(for: .count().unitDivided(by: .minute()))
+        let avgHR = builder.flatMap(Self.averageHeartRate)
         let intervals = clock?.intervals(activeSeconds: active, distance: distance) ?? []
         let record = RunRecord(dayID: plan.id, date: startDate, activeSeconds: active,
                                distanceMeters: distance > 0 ? distance : nil,
@@ -349,7 +454,7 @@ final class WorkoutManager: NSObject {
         case HKQuantityType(.heartRate):
             heartRate = stats.mostRecentQuantity()?.doubleValue(for: .count().unitDivided(by: .minute())) ?? heartRate
         case HKQuantityType(.distanceWalkingRunning):
-            distance = stats.sumQuantity()?.doubleValue(for: .meter()) ?? distance
+            if let m = stats.sumQuantity()?.doubleValue(for: .meter()) { distance = earlierDistance + m }
             clock?.record(distance: distance, at: .now)
         default: break
         }

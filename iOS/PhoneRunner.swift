@@ -30,10 +30,16 @@ final class PhoneRunner: NSObject {
     private var gpsDistance: Double = 0
     private var lastFix: CLLocation?
     private var finished = false
+    /// Distance from before a recovery, when the workout session didn't come back too.
+    private var earlierDistance: Double = 0
+    /// The session came back after a recovery, so its total covers the whole run.
+    private var sessionRecovered = false
+    private var lastSaved = Date.distantPast
+    private var recoveries = 0
 
     private var paused: Bool { !clock.isRunning }
     /// HealthKit's figure when it has one, otherwise GPS.
-    private var distance: Double { healthDistance > 0 ? healthDistance : gpsDistance }
+    private var distance: Double { earlierDistance + (healthDistance > 0 ? healthDistance : gpsDistance) }
 
     init(plan: PlanDay, health: HKHealthStore, speaker: PhoneSpeaker) {
         self.health = health
@@ -43,33 +49,8 @@ final class PhoneRunner: NSObject {
     }
 
     func start() {
-        let config = HKWorkoutConfiguration()
-        config.activityType = .running
-        config.locationType = .outdoor
-        do {
-            let s = try HKWorkoutSession(healthStore: health, configuration: config)
-            let b = s.associatedWorkoutBuilder()
-            b.dataSource = HKLiveWorkoutDataSource(healthStore: health, workoutConfiguration: config)
-            s.delegate = self
-            b.delegate = self
-            session = s
-            builder = b
-            routeBuilder = HKWorkoutRouteBuilder(healthStore: health, device: nil)
-        } catch {
-            // No Health permission: still run the timer, cues and GPS.
-            session = nil
-            builder = nil
-        }
-
-        location.delegate = self
-        location.desiredAccuracy = kCLLocationAccuracyBest
-        location.activityType = .fitness
-        location.distanceFilter = 5
-        location.allowsBackgroundLocationUpdates = true
-        location.showsBackgroundLocationIndicator = true
-        location.requestWhenInUseAuthorization()
-        location.startUpdatingLocation()
-
+        makeSession()
+        startLocation()
         speaker.activate()
         startDate = .now
         session?.startActivity(with: startDate)
@@ -78,10 +59,113 @@ final class PhoneRunner: NSObject {
             let start = startDate
             Task { try? await b.beginCollection(at: start) }
         }
+        save()
+        startTicker()
+        tick()
+    }
+
+    private func makeSession() {
+        let config = HKWorkoutConfiguration()
+        config.activityType = .running
+        config.locationType = .outdoor
+        do {
+            adopt(try HKWorkoutSession(healthStore: health, configuration: config), configuration: config)
+        } catch {
+            // No Health permission: still run the timer, cues and GPS.
+            session = nil
+            builder = nil
+        }
+    }
+
+    private func adopt(_ s: HKWorkoutSession, configuration: HKWorkoutConfiguration) {
+        let b = s.associatedWorkoutBuilder()
+        b.dataSource = HKLiveWorkoutDataSource(healthStore: health, workoutConfiguration: configuration)
+        s.delegate = self
+        b.delegate = self
+        session = s
+        builder = b
+        routeBuilder = HKWorkoutRouteBuilder(healthStore: health, device: nil)
+    }
+
+    private func startLocation() {
+        location.delegate = self
+        location.desiredAccuracy = kCLLocationAccuracyBest
+        location.activityType = .fitness
+        location.distanceFilter = 5
+        location.allowsBackgroundLocationUpdates = true
+        location.showsBackgroundLocationIndicator = true
+        location.requestWhenInUseAuthorization()
+        location.startUpdatingLocation()
+    }
+
+    private func startTicker() {
         ticker = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
         }
-        tick()
+    }
+
+    // MARK: Recovery
+
+    /// Writes the run to disk, so it can carry on if the app goes away.
+    private func save() {
+        guard !finished else { return }
+        lastSaved = .now
+        RunRecovery.save(SavedRun(clock: clock.saved, startDate: startDate, savedAt: lastSaved,
+                                  distance: distance, recoveries: recoveries))
+    }
+
+    /// Instead of `start()`: carries on a run the app dropped.
+    func resume(_ saved: SavedRun) {
+        guard let restored = RunClock(saved.clock) else { return }
+        clock = restored
+        startDate = saved.startDate
+        earlierDistance = saved.distance
+        recoveries = saved.recoveries + 1
+        let missedCue = clock.isRunning ? clock.catchUp(at: .now, distance: distance) : nil
+        save()
+        speaker.activate()
+        startLocation()
+        startTicker()
+        if let text = missedCue?.spoken(motivation: ProgressStore.shared.settings.motivation) { say(text) }
+        publish()
+        Task { await recoverSession() }
+    }
+
+    /// Reattaches the workout session if it outlived the app, or starts another.
+    private func recoverSession() async {
+        let recovered = try? await health.recoverActiveWorkoutSession()
+        guard !finished else { recovered?.end(); return }
+        if let s = recovered {
+            adopt(s, configuration: s.workoutConfiguration)
+            sessionRecovered = true
+            if paused, s.state == .running { s.pause() }
+            if !paused, s.state == .paused { s.resume() }
+        } else {
+            makeSession()
+            let now = Date.now
+            session?.startActivity(with: now)
+            if paused { session?.pause() }
+            try? await builder?.beginCollection(at: now)
+        }
+    }
+
+    /// Saves a run that was dropped too long ago to carry on.
+    static func saveEarlier(_ saved: SavedRun, health: HKHealthStore) async {
+        let s = try? await health.recoverActiveWorkoutSession()
+        let b = s?.associatedWorkoutBuilder()
+        if let record = RunRecovery.record(of: saved, source: .phone, averageHeartRate: b.flatMap(averageHeartRate)) {
+            ProgressStore.shared.add(record)
+        }
+        guard let s, let b else { return }
+        s.end()
+        try? await b.addMetadata(["C25KDay": saved.clock.dayID, HKMetadataKeyIndoorWorkout: false])
+        try? await b.endCollection(at: saved.savedAt)
+        _ = try? await b.finishWorkout()
+    }
+
+    private static func averageHeartRate(_ b: HKLiveWorkoutBuilder) -> Double? {
+        b.statistics(for: HKQuantityType(.heartRate))?
+            .averageQuantity()?.doubleValue(for: .count().unitDivided(by: .minute()))
     }
 
     func handle(_ command: RemoteCommand) {
@@ -104,6 +188,7 @@ final class PhoneRunner: NSObject {
             finish(completed: clock.timeline.isFinished(at: clock.elapsed() + 1))
             return
         }
+        save()
         publish()
     }
 
@@ -118,6 +203,7 @@ final class PhoneRunner: NSObject {
 
     private func tick() {
         guard !finished else { return }
+        if Date.now.timeIntervalSince(lastSaved) > 5 { save() }
         let settings = ProgressStore.shared.settings
         let r = clock.tick(at: .now, distance: distance, motivation: settings.motivation)
         if let cue = r.cue, settings.voiceCues, let text = cue.spoken(motivation: settings.motivation) {
@@ -141,14 +227,14 @@ final class PhoneRunner: NSObject {
     private func finish(completed: Bool) {
         guard !finished else { return }
         finished = true
+        RunRecovery.clear()
         ticker?.invalidate()
         ticker = nil
         location.stopUpdatingLocation()
         if !completed { say("Workout ended.") }
         let active = clock.stop(at: .now)
         let plan = clock.plan
-        let avgHR = builder?.statistics(for: HKQuantityType(.heartRate))?
-            .averageQuantity()?.doubleValue(for: .count().unitDivided(by: .minute()))
+        let avgHR = builder.flatMap(Self.averageHeartRate)
         let record = RunRecord(dayID: plan.id, date: startDate, activeSeconds: active,
                                distanceMeters: distance > 0 ? distance : nil,
                                averageHeartRate: avgHR, completed: completed, source: .phone,
@@ -186,7 +272,10 @@ final class PhoneRunner: NSObject {
         case HKQuantityType(.heartRate):
             heartRate = stats.mostRecentQuantity()?.doubleValue(for: .count().unitDivided(by: .minute())) ?? heartRate
         case HKQuantityType(.distanceWalkingRunning):
-            healthDistance = stats.sumQuantity()?.doubleValue(for: .meter()) ?? healthDistance
+            if let m = stats.sumQuantity()?.doubleValue(for: .meter()), m > 0 {
+                healthDistance = m
+                if sessionRecovered { earlierDistance = 0 }
+            }
             clock.record(distance: distance, at: .now)
         default: break
         }

@@ -1,7 +1,17 @@
 import SwiftUI
 
+final class PhoneAppDelegate: NSObject, UIApplicationDelegate {
+    /// Here rather than in a view, so a run also carries on after a background relaunch.
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        PhoneWorkout.shared.recoverIfNeeded()
+        return true
+    }
+}
+
 @main
 struct C25KPhoneApp: App {
+    @UIApplicationDelegateAdaptor private var delegate: PhoneAppDelegate
     @State private var store = ProgressStore.shared
     @State private var workout = PhoneWorkout.shared
 

@@ -75,6 +75,29 @@ final class PhoneWorkout: NSObject {
     /// Run `day` on this iPhone, no watch.
     func startOnPhone(_ day: PlanDay) {
         guard !isPresenting else { return }
+        makeRunner(day).start()
+        startActivityUpdates()
+    }
+
+    /// Called at launch. If the app went away during an iPhone run, carries it on; if
+    /// that was too long ago, saves the run as it stood.
+    func recoverIfNeeded() {
+        guard !isPresenting else { return }
+        guard let saved = RunRecovery.load() else {
+            activity.endLeftovers()
+            return
+        }
+        if RunRecovery.shouldResume(saved), let day = C25KPlan.day(id: saved.clock.dayID) {
+            makeRunner(day).resume(saved)
+            startActivityUpdates()
+        } else {
+            RunRecovery.clear()
+            activity.endLeftovers()
+            Task { await PhoneRunner.saveEarlier(saved, health: health) }
+        }
+    }
+
+    private func makeRunner(_ day: PlanDay) -> PhoneRunner {
         errorMessage = nil
         summary = nil
         let runner = PhoneRunner(plan: day, health: health, speaker: speaker)
@@ -82,8 +105,7 @@ final class PhoneWorkout: NSObject {
         runner.onFinish = { [weak self] record in self?.localFinished(record) }
         local = runner
         runningOnPhone = true
-        runner.start()
-        startActivityUpdates()
+        return runner
     }
 
     private func localFinished(_ record: RunRecord) {
