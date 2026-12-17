@@ -208,8 +208,10 @@ final class WorkoutManager: NSObject {
     func recoverIfNeeded() {
         guard phase == .idle || phase == .waitingForPhone, let saved = RunRecovery.load() else { return }
         guard RunRecovery.shouldResume(saved), var restored = RunClock(saved.clock) else {
+            // History first: Health may be slow to answer, or never do.
+            if let record = RunRecovery.record(of: saved, source: .watch) { ProgressStore.shared.add(record) }
             RunRecovery.clear()
-            Task { await saveEarlier(saved) }
+            Task { await saveEarlierWorkout(saved) }
             return
         }
         let missedCue = restored.isRunning ? restored.catchUp(at: .now, distance: saved.distance) : nil
@@ -253,14 +255,10 @@ final class WorkoutManager: NSObject {
         if let s = session { await mirror(s) }
     }
 
-    /// Saves a run that was dropped too long ago to carry on.
-    private func saveEarlier(_ saved: SavedRun) async {
-        let s = try? await health.recoverActiveWorkoutSession()
-        let b = s?.associatedWorkoutBuilder()
-        if let record = RunRecovery.record(of: saved, source: .watch, averageHeartRate: b.flatMap(Self.averageHeartRate)) {
-            ProgressStore.shared.add(record)
-        }
-        guard let s, let b else { return }
+    /// Saves the Health workout of a run that was dropped too long ago to carry on.
+    private func saveEarlierWorkout(_ saved: SavedRun) async {
+        guard let s = try? await health.recoverActiveWorkoutSession() else { return }
+        let b = s.associatedWorkoutBuilder()
         s.end()
         try? await b.addMetadata(["C25KDay": saved.clock.dayID, HKMetadataKeyIndoorWorkout: false])
         try? await b.endCollection(at: saved.savedAt)

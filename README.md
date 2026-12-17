@@ -64,12 +64,30 @@ offers two modes:
 
 Do a quick test walk with each mode. Haptics always fire either way.
 
+## If the app goes away mid-run
+
+The watch and the iPhone each write their run to disk every few seconds (`RunRecovery`).
+Opened again within 10 minutes, the app carries the run on, with the time that passed
+counted and the same Apple Health workout. After longer, the run is saved to History as it
+stood, as ended early. The GPS route in Health only covers the part after the app came back.
+
+## Next Run widget
+
+`NextRunWidget/` is shared by the iPhone (Home and Lock Screens) and the watch (faces and
+Smart Stack). The app writes the next day to the app group `group.<bundle ID>` when progress
+changes, and the widget reads it.
+
+## Rating prompt and coffee link
+
+Apple's rating prompt appears after a run that finishes a week, at most once every 60 days
+(`RatingPrompt`). "Buy me a coffee" in Settings › About stays hidden until `CoffeeLink.page`
+is set, and shows only to people on the US App Store (Guideline 3.1.1(a)).
+
 ## Ideas for later
 
-- Map the Ultra's Action button to start and skip (App Intents)
-- A phone-only mode (no watch)
-- Recover a workout if the app crashes mid-run (`handleActiveWorkoutRecovery`)
-- Complications and Smart Stack widget showing the next run
+- Run reminders
+- Route maps in History (the GPS route is already saved to Apple Health)
+- A plan for after week 9
 
 ## Things only a real phone and watch can verify
 

@@ -116,7 +116,7 @@ struct SyncState: Codable, Equatable, Sendable {
 final class ProgressStore {
     static let shared = ProgressStore()
 
-    private(set) var state: SyncState
+    private(set) var state: SyncState { didSet { publishNextRun() } }
     private let bridge = SyncBridge()
     private let defaultsKey = "c25k.state.v1"
 
@@ -163,6 +163,12 @@ final class ProgressStore {
             }
         }
         bridge.activate()
+        publishNextRun()
+    }
+
+    /// Keeps the widgets in step.
+    private func publishNextRun() {
+        NextRun(dayID: nextDay?.id, completed: completedCount).publish()
     }
 
     // MARK: Mutations

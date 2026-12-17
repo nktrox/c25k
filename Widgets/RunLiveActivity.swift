@@ -4,7 +4,10 @@ import WidgetKit
 
 @main
 struct C25KWidgets: WidgetBundle {
-    var body: some Widget { RunLiveActivity() }
+    var body: some Widget {
+        NextRunWidget()
+        RunLiveActivity()
+    }
 }
 
 private extension RunActivityAttributes.ContentState {

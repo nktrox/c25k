@@ -30,13 +30,13 @@ enum RunRecovery {
 
     /// The run as it stood when last saved. Nothing after that is assumed, so it only
     /// counts as completed if it had already got to the end.
-    static func record(of run: SavedRun, source: RunRecord.Source, averageHeartRate: Double? = nil) -> RunRecord? {
+    static func record(of run: SavedRun, source: RunRecord.Source) -> RunRecord? {
         guard var clock = RunClock(run.clock) else { return nil }
         let completed = clock.timeline.isFinished(at: clock.elapsed(at: run.savedAt) + 1)
         let active = clock.stop(at: run.savedAt)
         return RunRecord(dayID: clock.plan.id, date: run.startDate, activeSeconds: active,
                          distanceMeters: run.distance > 0 ? run.distance : nil,
-                         averageHeartRate: averageHeartRate, completed: completed, source: source,
+                         averageHeartRate: nil, completed: completed, source: source,
                          intervals: clock.intervals(activeSeconds: active, distance: run.distance))
     }
 

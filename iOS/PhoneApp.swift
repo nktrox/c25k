@@ -23,6 +23,7 @@ struct C25KPhoneApp: App {
                 Tab("Settings", systemImage: "gearshape") { NavigationStack { SettingsView() } }
             }
             .tint(Color.appTint)
+            .modifier(AsksForRating())
             .environment(store)
             .environment(workout)
             .fullScreenCover(isPresented: .constant(workout.isPresenting)) {
@@ -392,6 +393,7 @@ struct SampleCueButton: View {
 struct SettingsView: View {
     @Environment(ProgressStore.self) private var store
     @State private var confirmReset = false
+    @State private var coffeePage: URL?
 
     var body: some View {
         @Bindable var store = store
@@ -420,6 +422,10 @@ struct SettingsView: View {
             Section {
                 Link("Help and support", destination: URL(string: "https://nktrox.github.io/hello5k/")!)
                 Link("Privacy policy", destination: URL(string: "https://nktrox.github.io/hello5k/privacy.html")!)
+                if let coffeePage {
+                    Link("Buy me a coffee", destination: coffeePage)
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
             } header: { Text("About") } footer: {
                 Text("Pip's voice is AI-generated.")
             }
@@ -438,5 +444,6 @@ struct SettingsView: View {
         }
         .navigationTitle("Settings")
         .readableWidth()
+        .task { coffeePage = await CoffeeLink.pageToShow() }
     }
 }

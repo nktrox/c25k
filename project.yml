@@ -12,7 +12,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     # The version people see. Bump it for each release (scripts/release.sh).
-    MARKETING_VERSION: "1.1"
+    MARKETING_VERSION: "1.2"
     # Build number. Local builds say 1; scripts/release.sh sets it to the git
     # commit count so every TestFlight build has a higher, traceable number.
     CURRENT_PROJECT_VERSION: "1"
@@ -29,12 +29,14 @@ targets:
       path: iOS/C25K.entitlements
       properties:
         com.apple.developer.healthkit: true
+        com.apple.security.application-groups: [group.$(C25K_BUNDLE_ID)]
     info:
       path: iOS/Info.plist
       properties:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDisplayName: Hello 5K
+        AppGroupID: group.$(C25K_BUNDLE_ID)
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
@@ -53,16 +55,20 @@ targets:
     type: application
     platform: watchOS
     sources: [Watch, Shared]
+    dependencies:
+      - target: C25KWatchWidgets
     entitlements:
       path: Watch/C25KWatch.entitlements
       properties:
         com.apple.developer.healthkit: true
+        com.apple.security.application-groups: [group.$(C25K_BUNDLE_ID)]
     info:
       path: Watch/Info.plist
       properties:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDisplayName: Hello 5K
+        AppGroupID: group.$(C25K_BUNDLE_ID)
         ITSAppUsesNonExemptEncryption: false
         WKApplication: true
         WKRunsIndependentlyOfCompanionApp: true
@@ -82,12 +88,21 @@ targets:
     sources:
       - Widgets
       - iOS/Activity/RunActivityAttributes.swift
+      - NextRunWidget
+      - Shared/NextRun.swift
+      - Shared/Plan.swift
+      - Shared/Pip.swift
+    entitlements:
+      path: Widgets/C25KWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.$(C25K_BUNDLE_ID)]
     info:
       path: Widgets/Info.plist
       properties:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDisplayName: Hello 5K
+        AppGroupID: group.$(C25K_BUNDLE_ID)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
@@ -95,6 +110,32 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: $(C25K_BUNDLE_ID).widgets
         GENERATE_INFOPLIST_FILE: YES
         TARGETED_DEVICE_FAMILY: "1"
+  C25KWatchWidgets:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - WatchWidgets
+      - NextRunWidget
+      - Shared/NextRun.swift
+      - Shared/Plan.swift
+      - Shared/Pip.swift
+    entitlements:
+      path: WatchWidgets/C25KWatchWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.$(C25K_BUNDLE_ID)]
+    info:
+      path: WatchWidgets/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDisplayName: Hello 5K
+        AppGroupID: group.$(C25K_BUNDLE_ID)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(C25K_BUNDLE_ID).watchkitapp.widgets
+        GENERATE_INFOPLIST_FILE: YES
   C25KTests:
     type: bundle.unit-test
     platform: iOS

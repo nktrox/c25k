@@ -91,9 +91,11 @@ final class PhoneWorkout: NSObject {
             makeRunner(day).resume(saved)
             startActivityUpdates()
         } else {
+            // History first: Health may be slow to answer, or never do.
+            if let record = RunRecovery.record(of: saved, source: .phone) { ProgressStore.shared.add(record) }
             RunRecovery.clear()
             activity.endLeftovers()
-            Task { await PhoneRunner.saveEarlier(saved, health: health) }
+            Task { await PhoneRunner.saveEarlierWorkout(saved, health: health) }
         }
     }
 

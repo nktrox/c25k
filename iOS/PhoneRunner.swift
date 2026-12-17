@@ -149,14 +149,10 @@ final class PhoneRunner: NSObject {
         }
     }
 
-    /// Saves a run that was dropped too long ago to carry on.
-    static func saveEarlier(_ saved: SavedRun, health: HKHealthStore) async {
-        let s = try? await health.recoverActiveWorkoutSession()
-        let b = s?.associatedWorkoutBuilder()
-        if let record = RunRecovery.record(of: saved, source: .phone, averageHeartRate: b.flatMap(averageHeartRate)) {
-            ProgressStore.shared.add(record)
-        }
-        guard let s, let b else { return }
+    /// Saves the Health workout of a run that was dropped too long ago to carry on.
+    static func saveEarlierWorkout(_ saved: SavedRun, health: HKHealthStore) async {
+        guard let s = try? await health.recoverActiveWorkoutSession() else { return }
+        let b = s.associatedWorkoutBuilder()
         s.end()
         try? await b.addMetadata(["C25KDay": saved.clock.dayID, HKMetadataKeyIndoorWorkout: false])
         try? await b.endCollection(at: saved.savedAt)

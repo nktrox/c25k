@@ -49,23 +49,34 @@ struct PipView: View {
     var motion: PipMotion = .still
     /// Leg colour: ink on light grounds, white on black (the watch).
     var legColor: Color = PipPalette.ink
+    /// False for a single drawing, as widgets need.
+    var animated = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30)) { ctx in
-            let t = reduceMotion ? 0 : ctx.date.timeIntervalSinceReferenceDate
-            Canvas { gc, size in
-                gc.scaleBy(x: size.width / 180, y: size.height / 180)
-                draw(in: &gc, t: t)
+        Group {
+            if animated {
+                TimelineView(.animation(minimumInterval: 1 / 30)) { ctx in
+                    drawing(t: reduceMotion ? 0 : ctx.date.timeIntervalSinceReferenceDate)
+                }
+            } else {
+                drawing(t: 0)
             }
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityHidden(true)
     }
 
+    private func drawing(t: Double) -> some View {
+        Canvas { gc, size in
+            gc.scaleBy(x: size.width / 180, y: size.height / 180)
+            draw(in: &gc, t: t)
+        }
+    }
+
     private func draw(in gc: inout GraphicsContext, t: Double) {
-        let animate = !reduceMotion
+        let animate = animated && !reduceMotion
         // Legs: angle from vertical in degrees, positive = foot forward (to the right).
         var front = 35.0, back = -35.0, lift = 0.0
         if animate {
