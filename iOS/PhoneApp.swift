@@ -14,13 +14,15 @@ struct C25KPhoneApp: App {
     @UIApplicationDelegateAdaptor private var delegate: PhoneAppDelegate
     @State private var store = ProgressStore.shared
     @State private var workout = PhoneWorkout.shared
+    /// Simulator testing: `-tab 2` opens Settings.
+    @State private var tab = UserDefaults.standard.integer(forKey: "tab")
 
     var body: some Scene {
         WindowGroup {
-            TabView {
-                Tab("Plan", systemImage: "calendar") { NavigationStack { PlanView() } }
-                Tab("History", systemImage: "clock.arrow.circlepath") { NavigationStack { HistoryView() } }
-                Tab("Settings", systemImage: "gearshape") { NavigationStack { SettingsView() } }
+            TabView(selection: $tab) {
+                Tab("Plan", systemImage: "calendar", value: 0) { NavigationStack { PlanView() } }
+                Tab("History", systemImage: "clock.arrow.circlepath", value: 1) { NavigationStack { HistoryView() } }
+                Tab("Settings", systemImage: "gearshape", value: 2) { NavigationStack { SettingsView() } }
             }
             .tint(Color.appTint)
             .modifier(AsksForRating())
@@ -390,6 +392,37 @@ struct SampleCueButton: View {
     }
 }
 
+/// One-line notes under Settings, describing only the current choice. The fuller story is
+/// on the help page.
+extension RunDevice {
+    var note: String? {
+        switch self {
+        case .auto: nil
+        case .watch: nil
+        case .phone: "Uses GPS for distance. Heart rate needs AirPods or Beats that measure it."
+        }
+    }
+}
+
+extension AudioRoute {
+    var note: String {
+        switch self {
+        case .prompts: "Lowers your music while a cue plays. If cues come from the watch speaker, choose Headphones only."
+        case .headphones: "Sends cues to your Bluetooth headphones, and pauses other audio during the run."
+        }
+    }
+}
+
+extension Settings {
+    var voiceNote: String {
+        switch voiceCueLevel {
+        case .off: "Nothing is spoken."
+        case .reduced: "Only says when to run, walk, warm up and cool down."
+        case .on: motivation ? "Every cue, with Pip's encouragement in between." : "Every cue, without Pip's encouragement."
+        }
+    }
+}
+
 struct SettingsView: View {
     @Environment(ProgressStore.self) private var store
     @State private var confirmReset = false
@@ -397,56 +430,68 @@ struct SettingsView: View {
 
     var body: some View {
         @Bindable var store = store
+        ScrollViewReader { proxy in
         Form {
             Section {
                 Picker("Run with", selection: $store.settings.runOn) {
                     ForEach(RunDevice.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
+                Toggle("Use kilometres", isOn: $store.settings.useMetric)
+            } header: { Text("Running") } footer: {
+                if let note = store.settings.runOn.note { Text(note) }
+            }
+            Section {
                 Picker("Voice cues", selection: $store.settings.voiceCueLevel) {
                     ForEach(VoiceCues.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
                 Toggle("Motivation", isOn: $store.settings.motivation)
                     .disabled(store.settings.voiceCueLevel != .on)
-                Toggle("Haptics", isOn: $store.settings.haptics)
                 Picker("Speak cues on", selection: $store.settings.cueOutput) {
                     ForEach(CueOutput.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
                 SampleCueButton()
+            } header: { Text("Voice") } footer: {
+                Text(store.settings.voiceNote)
+            }
+            Section {
+                Toggle("Haptics", isOn: $store.settings.haptics)
                 Picker("Audio on watch", selection: $store.settings.audioRoute) {
                     ForEach(AudioRoute.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
-            } header: { Text("During runs") } footer: {
-                Text("“iPhone only” runs without a watch: GPS measures distance, and the run is saved to Apple Health. Heart rate needs AirPods or Beats that measure it.\n\nCues come from the device you start on, so whichever one your headphones are paired to. If the iPhone loses touch with the watch mid-run, the watch takes over. Haptics always play on the watch. “Reduced” only says when to run, walk, warm up and cool down. Motivation adds Pip's encouragement between the instructions.\n\n“Duck music” lowers your music while a cue speaks. If cues come out of the watch speaker instead of your headphones, switch to “Headphones only” — it routes reliably to Bluetooth but pauses other audio during the run.")
-            }
-            Section("Units") {
-                Toggle("Use kilometres", isOn: $store.settings.useMetric)
+            } header: { Text("Apple Watch") } footer: {
+                Text(store.settings.audioRoute.note)
             }
             Section {
                 Toggle("Sync with iCloud", isOn: $store.iCloudSyncEnabled)
             } header: { Text("iCloud") } footer: {
-                Text("Keeps your runs and settings in your iCloud account, so a new iPhone picks up where you left off. Only you can see them.")
+                Text("Restores your runs on a new iPhone.")
             }
-            Section {
+            Section("About") {
                 Link("Help and support", destination: URL(string: "https://nktrox.github.io/hello5k/")!)
                 Link("Privacy policy", destination: URL(string: "https://nktrox.github.io/hello5k/privacy.html")!)
                 if let coffeePage {
                     Link("Buy me a coffee ☕", destination: coffeePage)
                 }
-            } header: { Text("About") } footer: {
-                Text("Pip's voice is AI-generated.")
             }
             Section {
                 Button("Reset all progress", role: .destructive) { confirmReset = true }
+                    .id("reset")
                     // On the button, so that where the dialog is a popover it points here.
                     .confirmationDialog("Reset all progress?", isPresented: $confirmReset, titleVisibility: .visible) {
                         Button("Reset", role: .destructive) { store.resetAll() }
                     } message: { Text("This clears every completed run on your iPhone, watch and iCloud.") }
             } footer: {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Settings and progress sync with your Apple Watch.")
-                    Text(Format.appVersion)
-                }
+                Text("\(Format.appVersion) · Pip's voice is AI-generated.")
             }
+        }
+        #if DEBUG
+        // Simulator testing: `-settingsBottom 1` scrolls to the end.
+        .task {
+            guard UserDefaults.standard.bool(forKey: "settingsBottom") else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            withAnimation { proxy.scrollTo("reset", anchor: .bottom) }
+        }
+        #endif
         }
         .navigationTitle("Settings")
         .readableWidth()
