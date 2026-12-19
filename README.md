@@ -81,7 +81,10 @@ changes, and the widget reads it.
 
 The iPhone keeps a copy of the synced state (runs, erased-run IDs, settings) in the user's
 iCloud key-value storage (`CloudSync`), merged the same way as with the watch, so a new
-iPhone gets its progress back and two iPhones combine rather than overwrite. The watch
+iPhone gets its progress back and two iPhones combine rather than overwrite. Each run, and
+each erased run, is its own key, and each iPhone's settings are another: iCloud keeps the
+newest write per key, so a fresh install that uploads before its download arrives can't
+wipe runs it hasn't seen. The watch
 syncs through the iPhone. Settings › Sync with iCloud turns it off on that iPhone.
 
 ## Rating prompt and coffee link
