@@ -5,8 +5,8 @@ import StoreKit
 /// Shown only to people on the United States App Store: elsewhere App Review Guideline
 /// 3.1.1(a) doesn't allow links to ways of paying outside In-App Purchase.
 enum CoffeeLink {
-    /// The developer's tip page. Nothing shows until this is set.
-    static let page: URL? = nil
+    /// The developer's tip page. Set it to nil to hide the link.
+    static let page: URL? = URL(string: "https://buymeacoffee.com/drinkcoffeedostuff")
 
     static func isAllowed(storefront: String?) -> Bool { storefront == "USA" }
 

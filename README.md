@@ -80,8 +80,8 @@ changes, and the widget reads it.
 ## Rating prompt and coffee link
 
 Apple's rating prompt appears after a run that finishes a week, at most once every 60 days
-(`RatingPrompt`). "Buy me a coffee" in Settings › About stays hidden until `CoffeeLink.page`
-is set, and shows only to people on the US App Store (Guideline 3.1.1(a)).
+(`RatingPrompt`). "Buy me a coffee" in Settings › About opens the page in
+`CoffeeLink.page`, and shows only to people on the US App Store (Guideline 3.1.1(a)).
 
 ## Ideas for later
 
