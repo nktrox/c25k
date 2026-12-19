@@ -50,5 +50,13 @@ Pip's voice is AI-generated.
 Hello 5K isn't medical advice. Check with your doctor before starting a new exercise program.
 
 ## Screenshots
-In `screenshots/`, in upload order: iPhone 6.9-inch (1320 × 2868) and Apple Watch Ultra
-(422 × 514). Taken in the simulator with sample runs.
+In `screenshots/`, in upload order (no transparency, as App Store Connect requires):
+- `iphone-*`: iPhone 6.9-inch, 1320 × 2868.
+- `duo-outer-*`: iPhone Duo folded (outer display), 1398 × 2034.
+- `duo-inner-*`: iPhone Duo open (inner display), 2853 × 2007, landscape.
+- `watch-*`: Apple Watch Ultra, 422 × 514.
+
+Taken in the simulator with sample runs (debug launch options `-noSync 1`, `-demoLive`,
+`-demoSummary`, `-tab`) and the status bar set to 9:41. Duo screenshots are optional now;
+App Store Connect shows a "made for iPhone Duo" badge when they're there, and says they'll
+be required from April 2027 for apps built with the iOS 27.1 SDK or later.
