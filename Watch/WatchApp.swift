@@ -156,7 +156,7 @@ struct HomeView: View {
                     WeekProgress(week: day.week, current: day)
                 } else {
                     Text("Program complete! 🎉").font(.title3.bold())
-                    Text("You finished all 27 runs.").font(.footnote)
+                    Text("\(store.completedCount) of \(C25KPlan.days.count) runs done.").font(.footnote)
                 }
             }
         }

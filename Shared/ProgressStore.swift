@@ -184,8 +184,22 @@ final class ProgressStore {
 
     func isDone(_ day: PlanDay) -> Bool { records.contains { $0.dayID == day.id && $0.completed } }
 
-    /// The first plan day without a completed run.
-    var nextDay: PlanDay? { C25KPlan.days.first { !isDone($0) } }
+    /// The day after the furthest completed one (see C25KPlan.next).
+    var nextDay: PlanDay? { C25KPlan.next(isDone: isDone) }
+
+    var currentWeek: Int { C25KPlan.currentWeek(next: nextDay) }
+
+    func doneCount(inWeek week: Int) -> Int {
+        C25KPlan.days.filter { $0.week == week && isDone($0) }.count
+    }
+
+    /// The latest completed run of a day, how many times it was completed, and whether
+    /// every one of them was only marked done by hand.
+    func lastCompleted(for day: PlanDay) -> (date: Date, count: Int, manualOnly: Bool)? {
+        let done = records.filter { $0.dayID == day.id && $0.completed }
+        guard let latest = done.max(by: { $0.date < $1.date }) else { return nil }
+        return (latest.date, done.count, done.allSatisfy { $0.source == .manual })
+    }
 
     var completedCount: Int { C25KPlan.days.filter(isDone).count }
 
@@ -210,13 +224,19 @@ final class ProgressStore {
                 if let day = C25KPlan.day(id: dayID) { self?.onStartRequest?(day) }
             }
         }
-        bridge.activate()
+        #if DEBUG
+        // Simulator testing: `-noSync 1` shows exactly the progress saved on this device.
+        let noSync = UserDefaults.standard.bool(forKey: "noSync")
+        #else
+        let noSync = false
+        #endif
+        if !noSync { bridge.activate() }
         publishNextRun()
         #if os(iOS)
         cloud.onReceive = { [weak self] data in
             Task { @MainActor in self?.mergeFromCloud(data) }
         }
-        startCloud()
+        if !noSync { startCloud() }
         #endif
     }
 

@@ -17,7 +17,7 @@ enum PipStory {
                          calendar: Calendar = .current) -> PipLine {
         guard let next else {
             return PipLine(mood: .cheering, title: "You're a runner!",
-                           message: "All 27 runs done. Keep running three times a week and that 5K stays yours.")
+                           message: "You finished Hello 5K. Keep running three times a week and that 5K stays yours.")
         }
         let completed = records.filter(\.completed)
         if completed.isEmpty {

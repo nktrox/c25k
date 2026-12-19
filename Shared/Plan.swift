@@ -28,6 +28,8 @@ struct PlanDay: Identifiable, Codable, Hashable, Sendable {
     var id: String { "w\(week)d\(day)" }
     var title: String { "Week \(week) · Day \(day)" }
     var shortTitle: String { "W\(week) D\(day)" }
+    /// "Week 3, Day 2", for VoiceOver.
+    var spokenTitle: String { "Week \(week), Day \(day)" }
     var totalSeconds: Int { segments.reduce(0) { $0 + $1.seconds } }
     var runSeconds: Int { segments.filter(\.kind.isRun).reduce(0) { $0 + $1.seconds } }
 
@@ -69,6 +71,17 @@ enum C25KPlan {
     }()
 
     static func day(id: String) -> PlanDay? { days.first { $0.id == id } }
+
+    /// The day after the furthest one done, so skipping ahead moves "next" along with it.
+    /// Days skipped on the way stay not done and can still be run from the plan. Nil once
+    /// the last day is done.
+    static func next(isDone: (PlanDay) -> Bool) -> PlanDay? {
+        guard let furthest = days.lastIndex(where: isDone) else { return days.first }
+        return furthest + 1 < days.count ? days[furthest + 1] : nil
+    }
+
+    /// The week the plan is in: the next day's, or the last week once it's finished.
+    static func currentWeek(next: PlanDay?) -> Int { next?.week ?? 9 }
 
     private static func r(_ minutes: Double) -> Segment { Segment(kind: .run, seconds: Int(minutes * 60)) }
     private static func w(_ minutes: Double) -> Segment { Segment(kind: .walk, seconds: Int(minutes * 60)) }

@@ -135,9 +135,11 @@ extension View {
 
 // MARK: Plan
 
+/// Home: Pip, the next run, this week's three days, and a way into the full plan.
 struct PlanView: View {
     @Environment(ProgressStore.self) private var store
-    @State private var pendingNotDone: PlanDay?
+    @Environment(PhoneWorkout.self) private var workout
+    @State private var showFullPlan = false
 
     var body: some View {
         List {
@@ -146,69 +148,257 @@ struct PlanView: View {
             }
             .listRowBackground(PipPalette.yellow)
             Section {
-                ProgressHeader()
-            }
-            ForEach(1...9, id: \.self) { week in
-                Section("Week \(week)") {
-                    ForEach(C25KPlan.days.filter { $0.week == week }) { day in
-                        NavigationLink { DayDetailView(day: day) } label: { DayRow(day: day) }
-                            .swipeActions {
-                                if store.isDone(day) {
-                                    Button("Not done", systemImage: "arrow.uturn.backward") {
-                                        store.requestNotDone(day, pending: &pendingNotDone)
-                                    }
-                                    .tint(.red)
-                                } else {
-                                    Button("Done", systemImage: "checkmark") { store.markDone(day) }.tint(.green)
-                                }
-                            }
-                            .notDoneConfirmation(for: day, pending: $pendingNotDone)
-                    }
+                UpNextCard()
+            } footer: {
+                if store.nextDay != nil, workout.startsOnWatch {
+                    Text("Or start it from the watch when you leave your phone at home.")
                 }
             }
+            if store.nextDay != nil {
+                let week = store.currentWeek
+                Section {
+                    ForEach(C25KPlan.days.filter { $0.week == week }) { day in
+                        PlanDayLink(day: day) { WeekDayRow(day: day) }
+                    }
+                } header: {
+                    WeekHeader(week: week, title: "Week \(week) of 9")
+                }
+            }
+            Section {
+                Button { showFullPlan = true } label: {
+                    HStack {
+                        FullPlanRow()
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(.isButton)
+            }
         }
+        .navigationDestination(isPresented: $showFullPlan) { FullPlanView() }
         .navigationTitle("Hello 5K")
         .readableWidth()
     }
 }
 
-struct ProgressHeader: View {
+/// The next run: what it is, its shape, and the Start buttons. Once the plan is finished,
+/// the same "Program complete" message as before, with no Start button.
+struct UpNextCard: View {
     @Environment(ProgressStore.self) private var store
-    @Environment(PhoneWorkout.self) private var workout
+
+    var body: some View {
+        if let next = store.nextDay {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text("Up next")
+                    Spacer()
+                    Text(Format.clock(next.totalSeconds)).monospacedDigit()
+                }
+                .font(.caption).foregroundStyle(.secondary)
+                Text(next.title).font(.title3.bold())
+                Text(next.summary).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                SegmentBar(segments: next.segments).frame(height: 8)
+                    .padding(.top, 6)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, 4)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Up next: \(next.spokenTitle). \(next.summary). \(Format.spoken(next.totalSeconds)).")
+            .listRowSeparator(.hidden)
+            StartRunButton(day: next)
+                .listRowSeparator(.hidden)
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Program complete 🎉").font(.title3.bold())
+                Text("You can run 5K. Keep it going!").font(.footnote)
+            }
+            .padding(.vertical, 4)
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+/// "Week 3 of 9" with "2 of 3 done" beside it (below it at the largest text sizes).
+struct WeekHeader: View {
+    @Environment(ProgressStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let week: Int
+    let title: String
+
+    var body: some View {
+        let done = store.doneCount(inWeek: week)
+        let count = done == 3 ? "Done" : "\(done) of 3 done"
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        layout {
+            Text(title)
+            if !typeSize.isAccessibilitySize { Spacer() }
+            Text(count).textCase(nil).fontWeight(.regular)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title), \(done) of 3 runs done")
+    }
+}
+
+/// A day of this week on home: the interval text, plus when it was done.
+struct WeekDayRow: View {
+    @Environment(ProgressStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let day: PlanDay
+
+    var body: some View {
+        let done = store.isDone(day)
+        let isNext = store.nextDay == day
+        HStack(spacing: 12) {
+            Image(systemName: done ? "checkmark.circle.fill" : (isNext ? "play.circle.fill" : "circle"))
+                .foregroundStyle(done ? Color.green : (isNext ? Color.appTint : Color.secondary))
+                .font(.title3)
+            VStack(alignment: .leading, spacing: 3) {
+                let time = Text(Format.clock(day.totalSeconds)).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                if typeSize.isAccessibilitySize {
+                    Text("Day \(day.day)").font(.body.weight(.medium))
+                    time
+                } else {
+                    HStack {
+                        Text("Day \(day.day)").font(.body.weight(.medium))
+                        Spacer()
+                        time
+                    }
+                }
+                Text(day.summary).font(.caption).foregroundStyle(.secondary)
+                if let doneLine { Text(doneLine).font(.caption).foregroundStyle(.secondary) }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(["Day \(day.day)", doneLine ?? (isNext ? "up next" : nil), day.summary,
+                             Format.spoken(day.totalSeconds)].compactMap { $0 }.joined(separator: ", "))
+    }
+
+    /// "Done Mon, Dec 14", "Marked done", or "Done 2 times · last Fri, Dec 11".
+    private var doneLine: String? {
+        guard let last = store.lastCompleted(for: day) else { return nil }
+        if last.manualOnly { return "Marked done" }
+        let date = last.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+        return last.count > 1 ? "Done \(last.count) times · last \(date)" : "Done \(date)"
+    }
+}
+
+/// A plan day's row: opens the day, and swipes to mark it done or not done. Shared by
+/// home and the full plan.
+struct PlanDayLink<Label: View>: View {
+    @Environment(ProgressStore.self) private var store
+    let day: PlanDay
+    @ViewBuilder var label: Label
+    @State private var pendingNotDone: PlanDay?
+
+    var body: some View {
+        NavigationLink { DayDetailView(day: day) } label: { label }
+            .swipeActions {
+                if store.isDone(day) {
+                    Button("Not done", systemImage: "arrow.uturn.backward") {
+                        store.requestNotDone(day, pending: &pendingNotDone)
+                    }
+                    .tint(.red)
+                } else {
+                    Button("Done", systemImage: "checkmark") { store.markDone(day) }.tint(.green)
+                }
+            }
+            .notDoneConfirmation(for: day, pending: $pendingNotDone)
+    }
+}
+
+/// How much of the plan is done, as a ring.
+struct ProgressRing: View {
+    let done: Int
+    var lineWidth: CGFloat = 10
+    var showsCount = true
 
     var body: some View {
         let total = C25KPlan.days.count
-        HStack(spacing: 16) {
-            ZStack {
-                Circle().stroke(.orange.opacity(0.2), lineWidth: 10)
-                Circle().trim(from: 0, to: Double(store.completedCount) / Double(total))
-                    .stroke(.orange, style: StrokeStyle(lineWidth: 10, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                Text("\(store.completedCount)/\(total)").font(.headline.monospacedDigit())
+        ZStack {
+            Circle().stroke(PipPalette.orange.opacity(0.2), lineWidth: lineWidth)
+            Circle().trim(from: 0, to: Double(done) / Double(total))
+                .stroke(PipPalette.orange, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            if showsCount { Text("\(done)/\(total)").font(.headline.monospacedDigit()) }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Home's way into the full plan, with a small ring of progress.
+struct FullPlanRow: View {
+    @Environment(ProgressStore.self) private var store
+
+    var body: some View {
+        let done = store.completedCount, total = C25KPlan.days.count
+        let detail = done == 0 ? "\(total) runs over 9 weeks"
+            : done == total ? "All \(total) runs done · run any day again"
+            : "\(done) of \(total) runs done"
+        HStack(spacing: 14) {
+            ProgressRing(done: done, lineWidth: 5, showsCount: false)
+                .frame(width: 44, height: 44)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Full plan").font(.body.weight(.medium))
+                Text(detail).font(.footnote).foregroundStyle(.secondary)
             }
-            .frame(width: 72, height: 72)
-            VStack(alignment: .leading, spacing: 4) {
-                if let next = store.nextDay {
-                    Text("Up next").font(.caption).foregroundStyle(.secondary)
-                    Text(next.title).font(.title3.bold())
-                    Text(next.summary).font(.footnote).foregroundStyle(.secondary)
-                } else {
-                    Text("Program complete 🎉").font(.title3.bold())
-                    Text("You can run 5K. Keep it going!").font(.footnote)
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Full plan. \(detail).")
+    }
+}
+
+/// All 27 days, opened at the current week.
+struct FullPlanView: View {
+    @Environment(ProgressStore.self) private var store
+
+    var body: some View {
+        let done = store.completedCount, total = C25KPlan.days.count
+        ScrollViewReader { proxy in
+            List {
+                Section {
+                    HStack(spacing: 16) {
+                        ProgressRing(done: done).frame(width: 72, height: 72)
+                        VStack(alignment: .leading, spacing: 4) {
+                            if store.nextDay == nil {
+                                Text("Program complete 🎉").font(.title3.bold())
+                                Text("\(done) of \(total) runs done").font(.footnote).foregroundStyle(.secondary)
+                            } else {
+                                Text("\(done) of \(total) runs done").font(.title3.bold())
+                                Text("Week \(store.currentWeek) of 9 · \(total - done) runs to go")
+                                    .font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .padding(.vertical, 6)
+                    .accessibilityElement(children: .combine)
+                }
+                ForEach(1...9, id: \.self) { week in
+                    Section {
+                        ForEach(C25KPlan.days.filter { $0.week == week }) { day in
+                            PlanDayLink(day: day) { DayRow(day: day) }
+                                .id(day.id)
+                        }
+                    } header: {
+                        WeekHeader(week: week, title: "Week \(week)")
+                    } footer: {
+                        if week == 9 {
+                            Text("Tap a day to see it, start it or run it again. Swipe a day to mark it done or not done.")
+                        }
+                    }
                 }
             }
-        }
-        .padding(.vertical, 6)
-        .listRowSeparator(.hidden)
-        if let next = store.nextDay {
-            StartRunButton(day: next)
-                .listRowSeparator(.hidden)
-            if workout.startsOnWatch {
-                Text("Or start it from the watch when you leave your phone at home.")
-                    .font(.caption2).foregroundStyle(.secondary)
-                    .listRowSeparator(.hidden)
+            .onAppear {
+                // Opens at the current week, with the end of the week before showing so its
+                // heading isn't under the title. Earlier weeks are a scroll up.
+                if store.currentWeek > 1 { proxy.scrollTo("w\(store.currentWeek - 1)d3", anchor: .top) }
             }
         }
+        .navigationTitle("Full plan")
+        .readableWidth()
     }
 }
 
@@ -241,7 +431,7 @@ struct DayRow: View {
     var body: some View {
         HStack {
             Image(systemName: store.isDone(day) ? "checkmark.circle.fill" : (store.nextDay == day ? "play.circle.fill" : "circle"))
-                .foregroundStyle(store.isDone(day) ? .green : (store.nextDay == day ? .orange : .secondary))
+                .foregroundStyle(store.isDone(day) ? Color.green : (store.nextDay == day ? Color.appTint : Color.secondary))
                 .font(.title3)
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
