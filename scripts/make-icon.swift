@@ -1,100 +1,77 @@
-// Draws the app icon: Pip, the Hello 5K mascot, running over a "HELLO 5K" label band.
-// Usage: swift scripts/make-icon.swift ios icon.png
-//        swift scripts/make-icon.swift watch icon.png
-// then copy each into iOS/ or Watch/ Assets.xcassets/AppIcon.appiconset.
-// Drawn in a 180-unit box (y down) to match the design canvas. The watch version
-// raises the band and shrinks Pip so the circular mask doesn't clip the lettering.
+// Draws the app icon: a white running sneaker on Pip orange, with "5K" cut into the
+// shoe by the heel, and a seam line above the sole.
+// Usage: swift scripts/make-icon.swift light  icon.png         (iPhone and Watch)
+//        swift scripts/make-icon.swift dark   icon-dark.png    (orange shoe on near-black)
+//        swift scripts/make-icon.swift tinted icon-tinted.png  (white shoe, transparent; iOS tints it)
+// then copy them into iOS/ and Watch/ Assets.xcassets/AppIcon.appiconset.
+// Drawn in a 180-unit box (y down). The shoe sits low and narrow enough for the watch's
+// round mask.
 import AppKit
 
-let watch = CommandLine.arguments[1] == "watch"
-let out = CommandLine.arguments[2]
-let size = 1024
-let cs = CGColorSpace(name: CGColorSpace.sRGB)!
-let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
-                    space: cs, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+let mode = CommandLine.arguments[1], out = CommandLine.arguments[2]
+let size = 1024, cs = CGColorSpace(name: CGColorSpace.sRGB)!
+let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0, space: cs,
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
 let k = CGFloat(size) / 180
-ctx.translateBy(x: 0, y: CGFloat(size))
-ctx.scaleBy(x: k, y: -k)
+ctx.translateBy(x: 0, y: CGFloat(size)); ctx.scaleBy(x: k, y: -k)
 
-func rgb(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
-    CGColor(srgbRed: CGFloat(hex >> 16 & 0xff) / 255, green: CGFloat(hex >> 8 & 0xff) / 255,
-            blue: CGFloat(hex & 0xff) / 255, alpha: a)
+func c(_ h: UInt32) -> CGColor {
+    CGColor(srgbRed: CGFloat(h >> 16 & 0xff) / 255, green: CGFloat(h >> 8 & 0xff) / 255, blue: CGFloat(h & 0xff) / 255, alpha: 1)
 }
-let ink = rgb(0x16130f), orange = rgb(0xff7a1a), cyan = rgb(0x3fd0e0), yellow = rgb(0xffd21f)
+let orange: UInt32 = 0xff7a1a, nearBlack: UInt32 = 0x121110
+// Background (none for tinted) and shoe colour.
+let (background, shoe): (UInt32?, UInt32) = switch mode {
+case "dark": (nearBlack, orange)
+case "tinted": (nil, 0xffffff)
+default: (orange, 0xffffff)
+}
+if let background { ctx.setFillColor(c(background)); ctx.fill(CGRect(x: 0, y: 0, width: 180, height: 180)) }
 
-func stroke(_ color: CGColor, _ width: CGFloat, _ build: (CGMutablePath) -> Void) {
-    let p = CGMutablePath(); build(p)
-    ctx.addPath(p); ctx.setStrokeColor(color); ctx.setLineWidth(width)
-    ctx.setLineCap(.round); ctx.setLineJoin(.round); ctx.strokePath()
-}
-func dot(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat, _ color: CGColor) {
-    ctx.setFillColor(color); ctx.fillEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
-}
-func shoe(_ x: CGFloat, _ y: CGFloat, _ degrees: CGFloat) {
-    ctx.saveGState()
-    ctx.translateBy(x: x, y: y); ctx.rotate(by: degrees * .pi / 180); ctx.translateBy(x: -2, y: 10)
-    let upper = CGMutablePath()
-    upper.move(to: CGPoint(x: -6, y: 2)); upper.addLine(to: CGPoint(x: -6, y: -8))
-    upper.addQuadCurve(to: CGPoint(x: 2, y: -14), control: CGPoint(x: -6, y: -14))
-    upper.addLine(to: CGPoint(x: 10, y: -14))
-    upper.addQuadCurve(to: CGPoint(x: 24, y: -5), control: CGPoint(x: 14, y: -6))
-    upper.addQuadCurve(to: CGPoint(x: 32, y: 2), control: CGPoint(x: 32, y: -4))
-    upper.closeSubpath()
-    ctx.addPath(upper); ctx.setFillColor(rgb(0xffffff)); ctx.fillPath()
-    ctx.addPath(CGPath(roundedRect: CGRect(x: -7, y: 1, width: 40, height: 6), cornerWidth: 3, cornerHeight: 3, transform: nil))
-    ctx.setFillColor(cyan); ctx.fillPath()
-    ctx.restoreGState()
-}
-func pip() {
-    stroke(ink, 10) { p in
-        p.move(to: CGPoint(x: 82, y: 128)); p.addLine(to: CGPoint(x: 64, y: 154))
-        p.move(to: CGPoint(x: 106, y: 128)); p.addLine(to: CGPoint(x: 124, y: 154))
-    }
-    shoe(64, 154, 15); shoe(124, 154, -15)
-    dot(94, 86, 50, orange)
-    stroke(cyan, 12) { p in
-        p.move(to: CGPoint(x: 48, y: 70)); p.addQuadCurve(to: CGPoint(x: 140, y: 70), control: CGPoint(x: 94, y: 52))
-    }
-    dot(104, 92, 11, rgb(0xffffff)); dot(128, 92, 11, rgb(0xffffff))
-    dot(108, 93, 5, ink); dot(132, 93, 5, ink)
-    stroke(ink, 5) { p in
-        p.move(to: CGPoint(x: 108, y: 114)); p.addQuadCurve(to: CGPoint(x: 128, y: 114), control: CGPoint(x: 118, y: 122))
-    }
-}
-func label(_ text: String, size: CGFloat, centreX: CGFloat, baseline: CGFloat) {
-    let base = NSFont.systemFont(ofSize: size, weight: .heavy)
-    let font = base.fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: size) } ?? base
-    let str = NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: NSColor(cgColor: yellow)!, .kern: 1])
-    let line = CTLineCreateWithAttributedString(str)
-    let width = CTLineGetTypographicBounds(line, nil, nil, nil)
-    ctx.saveGState()
-    ctx.translateBy(x: centreX, y: baseline); ctx.scaleBy(x: 1, y: -1)
-    ctx.textPosition = CGPoint(x: -width / 2, y: 0)
-    CTLineDraw(line, ctx)
-    ctx.restoreGState()
+func P(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
+/// Cuts a line out of the shoe, showing the background through it.
+func cut(_ p: CGPath, _ width: CGFloat) {
+    ctx.setBlendMode(.clear); ctx.addPath(p); ctx.setStrokeColor(c(0)); ctx.setLineWidth(width)
+    ctx.setLineCap(.round); ctx.setLineJoin(.round); ctx.strokePath(); ctx.setBlendMode(.normal)
 }
 
-// Ground
-ctx.setFillColor(yellow); ctx.fill(CGRect(x: 0, y: 0, width: 180, height: 180))
+// The shoe, toe to the right, sole on y = 0.
+let shape = CGMutablePath()
+shape.move(to: P(-58, 0)); shape.addLine(to: P(46, 0))
+shape.addCurve(to: P(72, -14), control1: P(60, 0), control2: P(70, -5))
+shape.addCurve(to: P(58, -32), control1: P(76, -24), control2: P(68, -32))
+shape.addCurve(to: P(30, -38), control1: P(52, -33), control2: P(40, -34))
+shape.addCurve(to: P(-6, -62), control1: P(16, -44), control2: P(4, -60))
+shape.addCurve(to: P(-16, -60), control1: P(-10, -64), control2: P(-14, -63))
+shape.addCurve(to: P(-36, -54), control1: P(-22, -55), control2: P(-30, -54))
+shape.addCurve(to: P(-56, -64), control1: P(-44, -56), control2: P(-50, -64))
+shape.addLine(to: P(-62, -66)); shape.addLine(to: P(-66, -58))
+shape.addCurve(to: P(-66, -12), control1: P(-68, -40), control2: P(-68, -22))
+shape.addCurve(to: P(-58, 0), control1: P(-65, -4), control2: P(-62, 0))
+shape.closeSubpath()
 
-// Layout: (speed-line y's and x-range, Pip offset and scale, band top, text size and baseline)
-let lines: [(y: CGFloat, x0: CGFloat, x1: CGFloat)] = watch
-    ? [(34, 34, 52), (48, 28, 50), (62, 34, 52)]
-    : [(40, 22, 46), (56, 14, 42), (72, 22, 46)]
-let (tx, ty, sc): (CGFloat, CGFloat, CGFloat) = watch ? (27, -10, 0.72) : (24, -14, 0.8)
-let bandTop: CGFloat = watch ? 122 : 134
-let (textSize, baseline): (CGFloat, CGFloat) = watch ? (19, 146) : (28, 167)
+// The cut-outs clear only the shoe's layer, so the background shows through them.
+ctx.beginTransparencyLayer(auxiliaryInfo: nil)
+ctx.saveGState(); ctx.translateBy(x: 90, y: 126); ctx.scaleBy(x: 0.92, y: 1.14)
+ctx.addPath(shape); ctx.setFillColor(c(shoe)); ctx.fillPath()
 
-// Speed lines
-stroke(rgb(0x16130f, 0.3), 6) { p in
-    for l in lines { p.move(to: CGPoint(x: l.x0, y: l.y)); p.addLine(to: CGPoint(x: l.x1, y: l.y)) }
+// Seam above the sole.
+let soleTop: CGFloat = -18
+let seam = CGMutablePath(); seam.move(to: P(-68, soleTop - 1))
+seam.addCurve(to: P(74, soleTop + 1), control1: P(-20, soleTop + 2), control2: P(40, soleTop + 7))
+cut(seam, 3.4)
+// Laces.
+for p in [P(-3, -54), P(8, -47), P(19, -40)] {
+    let l = CGMutablePath(); l.addLines(between: [P(p.x + 3, p.y - 5), P(p.x - 5, p.y + 6)]); cut(l, 4)
 }
-// Pip
-ctx.saveGState(); ctx.translateBy(x: tx, y: ty); ctx.scaleBy(x: sc, y: sc); pip(); ctx.restoreGState()
-// Label band
-ctx.setFillColor(ink); ctx.fill(CGRect(x: 0, y: bandTop, width: 180, height: 180 - bandTop))
-label("HELLO 5K", size: textSize, centreX: 90, baseline: baseline)
+// "5K" by the heel.
+let base = NSFont.systemFont(ofSize: 24, weight: .black)
+let font = base.fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: 24) } ?? base
+let line = CTLineCreateWithAttributedString(NSAttributedString(string: "5K", attributes: [.font: font, .foregroundColor: NSColor.black, .kern: -0.5]))
+let b = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+ctx.saveGState(); ctx.translateBy(x: -34, y: -36); ctx.scaleBy(x: 1, y: -1)
+ctx.textPosition = P(-b.midX, -b.midY); ctx.setBlendMode(.clear); CTLineDraw(line, ctx); ctx.restoreGState()
+ctx.restoreGState()
+ctx.endTransparencyLayer()
 
 let img = ctx.makeImage()!
-let rep = NSBitmapImageRep(cgImage: img)
-try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: out))
+try! NSBitmapImageRep(cgImage: img).representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: out))
