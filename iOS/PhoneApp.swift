@@ -423,8 +423,7 @@ struct SettingsView: View {
                 Link("Help and support", destination: URL(string: "https://nktrox.github.io/hello5k/")!)
                 Link("Privacy policy", destination: URL(string: "https://nktrox.github.io/hello5k/privacy.html")!)
                 if let coffeePage {
-                    Link("Buy me a coffee", destination: coffeePage)
-                        .font(.footnote).foregroundStyle(.secondary)
+                    Link("Buy me a coffee ☕", destination: coffeePage)
                 }
             } header: { Text("About") } footer: {
                 Text("Pip's voice is AI-generated.")
