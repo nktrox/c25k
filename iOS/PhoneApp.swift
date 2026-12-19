@@ -178,6 +178,10 @@ struct PlanView: View {
             }
         }
         .navigationDestination(isPresented: $showFullPlan) { FullPlanView() }
+        #if DEBUG
+        // Simulator testing: `-fullPlan 1` opens the full plan.
+        .task { if UserDefaults.standard.bool(forKey: "fullPlan") { showFullPlan = true } }
+        #endif
         .navigationTitle("Hello 5K")
         .readableWidth()
     }
@@ -391,10 +395,13 @@ struct FullPlanView: View {
                     }
                 }
             }
-            .onAppear {
+            .task {
                 // Opens at the current week, with the end of the week before showing so its
-                // heading isn't under the title. Earlier weeks are a scroll up.
-                if store.currentWeek > 1 { proxy.scrollTo("w\(store.currentWeek - 1)d3", anchor: .top) }
+                // heading isn't under the title. Earlier weeks are a scroll up. Waits a moment
+                // first: scrolling a list before its rows are measured can overshoot to the end.
+                guard store.currentWeek > 1 else { return }
+                try? await Task.sleep(for: .milliseconds(100))
+                proxy.scrollTo("w\(store.currentWeek - 1)d3", anchor: .top)
             }
         }
         .navigationTitle("Full plan")
