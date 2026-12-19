@@ -36,18 +36,20 @@ struct PlanDay: Identifiable, Codable, Hashable, Sendable {
     /// Main set without warm-up / cool-down.
     var mainSet: [Segment] { segments.filter { $0.kind == .run || $0.kind == .walk } }
 
-    /// e.g. "8 × (Run 1:00 · Walk 1:30)" or "Run 5:00 · Walk 3:00 · Run 5:00"
+    /// One short line about the day's runs; the segment bar and the day screen give the rest.
+    /// A single run-and-walk pair repeated: "8 × (Run 1:00 · Walk 1:30)". One run:
+    /// "Run 20:00". Otherwise the run lengths: "Runs of 3, 5, 3 and 5 min".
     var summary: String {
         let main = mainSet
-        func label(_ s: Segment) -> String { "\(s.kind == .run ? "Run" : "Walk") \(Format.clock(s.seconds))" }
-        for period in 1...max(1, main.count / 2) where main.count % period == 0 {
-            let unit = Array(main.prefix(period))
-            let reps = main.count / period
-            if reps > 1, (0..<reps).allSatisfy({ Array(main[$0 * period ..< ($0 + 1) * period]) == unit }) {
-                return "\(reps) × (" + unit.map(label).joined(separator: " · ") + ")"
-            }
+        let runs = main.filter(\.kind.isRun)
+        if runs.count == 1 { return "Run \(Format.clock(runs[0].seconds))" }
+        if main.count >= 4, main.count % 2 == 0,
+           (0..<main.count / 2).allSatisfy({ main[$0 * 2] == main[0] && main[$0 * 2 + 1] == main[1] }) {
+            return "\(main.count / 2) × (Run \(Format.clock(main[0].seconds)) · Walk \(Format.clock(main[1].seconds)))"
         }
-        return main.map(label).joined(separator: " · ")
+        let lengths = runs.map { Format.minutes($0.seconds) }
+        let joined = lengths.count > 1 ? lengths.dropLast().joined(separator: ", ") + " and " + lengths.last! : lengths.joined()
+        return "Runs of \(joined) min"
     }
 }
 
@@ -140,6 +142,16 @@ enum Format {
     }
 
     static func paceUnit(metric: Bool) -> String { metric ? "/km" : "/mi" }
+
+    /// Whole or half minutes, compact: 180 -> "3", 90 -> "1½".
+    static func minutes(_ seconds: Int) -> String {
+        let whole = seconds / 60
+        switch seconds % 60 {
+        case 0: return "\(whole)"
+        case 30: return whole == 0 ? "½" : "\(whole)½"
+        default: return clock(seconds)
+        }
+    }
 
     static func distance(_ meters: Double, metric: Bool) -> String {
         "\(distanceValue(meters, metric: metric)) \(distanceUnit(metric: metric))"
