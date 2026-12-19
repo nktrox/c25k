@@ -126,7 +126,8 @@ final class PhoneRunner: NSObject {
         speaker.activate()
         startLocation()
         startTicker()
-        if let text = missedCue?.spoken(motivation: ProgressStore.shared.settings.motivation) { say(text) }
+        let settings = ProgressStore.shared.settings
+        if let text = missedCue?.spoken(settings.voiceCueLevel, motivation: settings.motivation) { say(text) }
         publish()
         Task { await recoverSession() }
     }
@@ -201,8 +202,8 @@ final class PhoneRunner: NSObject {
         guard !finished else { return }
         if Date.now.timeIntervalSince(lastSaved) > 5 { save() }
         let settings = ProgressStore.shared.settings
-        let r = clock.tick(at: .now, distance: distance, motivation: settings.motivation)
-        if let cue = r.cue, settings.voiceCues, let text = cue.spoken(motivation: settings.motivation) {
+        let r = clock.tick(at: .now, distance: distance, voice: settings.voiceCueLevel, motivation: settings.motivation)
+        if let cue = r.cue, let text = cue.spoken(settings.voiceCueLevel, motivation: settings.motivation) {
             say(text)
         }
         if r.finished { finish(completed: true); return }

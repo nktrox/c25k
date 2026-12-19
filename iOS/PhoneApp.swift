@@ -402,9 +402,11 @@ struct SettingsView: View {
                 Picker("Run with", selection: $store.settings.runOn) {
                     ForEach(RunDevice.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
-                Toggle("Voice cues", isOn: $store.settings.voiceCues)
+                Picker("Voice cues", selection: $store.settings.voiceCueLevel) {
+                    ForEach(VoiceCues.allCases, id: \.self) { Text($0.label).tag($0) }
+                }
                 Toggle("Motivation", isOn: $store.settings.motivation)
-                    .disabled(!store.settings.voiceCues)
+                    .disabled(store.settings.voiceCueLevel != .on)
                 Toggle("Haptics", isOn: $store.settings.haptics)
                 Picker("Speak cues on", selection: $store.settings.cueOutput) {
                     ForEach(CueOutput.allCases, id: \.self) { Text($0.label).tag($0) }
@@ -414,7 +416,7 @@ struct SettingsView: View {
                     ForEach(AudioRoute.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
             } header: { Text("During runs") } footer: {
-                Text("“iPhone only” runs without a watch: GPS measures distance, and the run is saved to Apple Health. Heart rate needs AirPods or Beats that measure it.\n\nCues come from the device you start on, so whichever one your headphones are paired to. If the iPhone loses touch with the watch mid-run, the watch takes over. Haptics always play on the watch. Motivation adds Pip's encouragement between the instructions.\n\n“Duck music” lowers your music while a cue speaks. If cues come out of the watch speaker instead of your headphones, switch to “Headphones only” — it routes reliably to Bluetooth but pauses other audio during the run.")
+                Text("“iPhone only” runs without a watch: GPS measures distance, and the run is saved to Apple Health. Heart rate needs AirPods or Beats that measure it.\n\nCues come from the device you start on, so whichever one your headphones are paired to. If the iPhone loses touch with the watch mid-run, the watch takes over. Haptics always play on the watch. “Reduced” only says when to run, walk, warm up and cool down. Motivation adds Pip's encouragement between the instructions.\n\n“Duck music” lowers your music while a cue speaks. If cues come out of the watch speaker instead of your headphones, switch to “Headphones only” — it routes reliably to Bluetooth but pauses other audio during the run.")
             }
             Section("Units") {
                 Toggle("Use kilometres", isOn: $store.settings.useMetric)

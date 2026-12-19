@@ -125,12 +125,12 @@ struct RunClock: Sendable {
         return active
     }
 
-    mutating func tick(at date: Date, distance: Double, motivation: Bool) -> Tick {
+    mutating func tick(at date: Date, distance: Double, voice: VoiceCues = .on, motivation: Bool) -> Tick {
         var out = Tick()
         guard isRunning else { return out }
         let e = elapsed(at: date)
         let due = timeline.cues(after: lastCueCheck, through: e)
-            .filter { $0.spoken(motivation: motivation) != nil || $0.haptic != .none }
+            .filter { $0.spoken(voice, motivation: motivation) != nil || $0.haptic != .none }
         lastCueCheck = e
         // If several are due at once (e.g. after a skip), only the latest is relevant.
         out.cue = due.last

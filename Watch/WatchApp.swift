@@ -250,9 +250,11 @@ struct WatchSettingsView: View {
     var body: some View {
         @Bindable var store = store
         Form {
-            Toggle("Voice cues", isOn: $store.settings.voiceCues)
+            Picker("Voice cues", selection: $store.settings.voiceCueLevel) {
+                ForEach(VoiceCues.allCases, id: \.self) { Text($0.label).tag($0) }
+            }
             Toggle("Motivation", isOn: $store.settings.motivation)
-                .disabled(!store.settings.voiceCues)
+                .disabled(store.settings.voiceCueLevel != .on)
             Toggle("Haptics", isOn: $store.settings.haptics)
             Picker("Audio", selection: $store.settings.audioRoute) {
                 ForEach(AudioRoute.allCases, id: \.self) { Text($0.label).tag($0) }

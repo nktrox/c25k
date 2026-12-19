@@ -27,9 +27,19 @@ struct Timeline: Sendable {
         /// For a motivational cue that replaces an instruction: what to say instead when
         /// motivation is off.
         var plain: String?
+        /// When to warm up, run, walk or cool down, or that the workout is complete: the
+        /// only cues spoken with Voice cues › Reduced.
+        var basic = false
 
-        /// The phrase to speak with the given setting, or nil for none.
-        func spoken(motivation: Bool) -> String? { motivational && !motivation ? plain : text }
+        /// The phrase to speak with the given settings, or nil for none. Reduced speaks only
+        /// basic cues, in their plain form.
+        func spoken(_ voice: VoiceCues = .on, motivation: Bool) -> String? {
+            switch voice {
+            case .off: nil
+            case .reduced: basic ? (motivational ? plain : text) : nil
+            case .on: motivational && !motivation ? plain : text
+            }
+        }
     }
 
     init(plan: PlanDay) {
@@ -85,21 +95,21 @@ struct Timeline: Sendable {
             let dur = Format.spoken(seg.seconds)
             switch seg.kind {
             case .warmup:
-                cues.append(Cue(at: at, text: "Starting week \(plan.week), day \(plan.day). Warm up with a brisk \(Format.spokenAdjective(seg.seconds)) walk.", haptic: .walk))
+                cues.append(Cue(at: at, text: "Starting week \(plan.week), day \(plan.day). Warm up with a brisk \(Format.spokenAdjective(seg.seconds)) walk.", haptic: .walk, basic: true))
                 if seg.seconds >= 60 { cheer(at + 20, Motivation.warmup(plan)) }
             case .run:
                 runNumber += 1
                 let which = runCount > 1 ? (runNumber == runCount ? " Last run!" : " Run \(runNumber) of \(runCount).") : ""
-                cues.append(Cue(at: at, text: "Start running for \(dur).\(which)", haptic: .run))
+                cues.append(Cue(at: at, text: "Start running for \(dur).\(which)", haptic: .run, basic: true))
             case .walk:
-                cues.append(Cue(at: at, text: "Walk for \(dur).", haptic: .walk))
+                cues.append(Cue(at: at, text: "Walk for \(dur).", haptic: .walk, basic: true))
                 if seg.seconds >= 60, runNumber > 0 {
                     let halfway = runCount >= 4 && runNumber == runCount / 2
                     cheer(at + 15, halfway ? Motivation.halfwayThroughRuns
                                            : Motivation.recovery[(runNumber - 1) % Motivation.recovery.count])
                 }
             case .cooldown:
-                cues.append(Cue(at: at, text: "Great work, that's the last run. Cool down with a \(Format.spokenAdjective(seg.seconds)) walk.", haptic: .walk))
+                cues.append(Cue(at: at, text: "Great work, that's the last run. Cool down with a \(Format.spokenAdjective(seg.seconds)) walk.", haptic: .walk, basic: true))
             }
 
             // In-segment cues for longer runs.
@@ -135,9 +145,9 @@ struct Timeline: Sendable {
         }
         let done = "Workout complete. Nice job!"
         if let special = Motivation.finish(plan) {
-            cues.append(Cue(at: plan.totalSeconds, text: special, haptic: .finish, motivational: true, plain: done))
+            cues.append(Cue(at: plan.totalSeconds, text: special, haptic: .finish, motivational: true, plain: done, basic: true))
         } else {
-            cues.append(Cue(at: plan.totalSeconds, text: done, haptic: .finish))
+            cues.append(Cue(at: plan.totalSeconds, text: done, haptic: .finish, basic: true))
         }
         return cues.sorted { $0.at < $1.at }
     }

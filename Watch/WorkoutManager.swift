@@ -377,7 +377,7 @@ final class WorkoutManager: NSObject {
     private func fire(_ cue: Timeline.Cue) {
         let settings = ProgressStore.shared.settings
         speaker.haptic(cue.haptic)
-        if settings.voiceCues, let text = cue.spoken(motivation: settings.motivation) { announce(text) }
+        if let text = cue.spoken(settings.voiceCueLevel, motivation: settings.motivation) { announce(text) }
     }
 
     // MARK: Ticking
@@ -391,8 +391,9 @@ final class WorkoutManager: NSObject {
 
     private func tick() {
         if Date.now.timeIntervalSince(lastSaved) > 5 { save() }
-        guard phase == .running, let r = clock?.tick(at: .now, distance: distance,
-                                                      motivation: ProgressStore.shared.settings.motivation) else { return }
+        let settings = ProgressStore.shared.settings
+        guard phase == .running, let r = clock?.tick(at: .now, distance: distance, voice: settings.voiceCueLevel,
+                                                      motivation: settings.motivation) else { return }
         if let cue = r.cue { fire(cue) }
         if r.countdownTick { speaker.countdownTick() }
         if Date.now.timeIntervalSince(lastStatusSent) > 5 { sendStatus() }

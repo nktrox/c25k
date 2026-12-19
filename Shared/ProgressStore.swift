@@ -44,8 +44,27 @@ enum AudioRoute: String, Codable, CaseIterable, Sendable {
     var label: String { self == .prompts ? "Duck music" : "Headphones only" }
 }
 
+/// How much the voice says during a run.
+enum VoiceCues: String, Codable, CaseIterable, Sendable {
+    case off
+    /// Only when to warm up, run, walk and cool down, and when the workout is complete.
+    case reduced
+    case on
+
+    var label: String {
+        switch self {
+        case .off: "Off"
+        case .reduced: "Reduced"
+        case .on: "On"
+        }
+    }
+}
+
 struct Settings: Codable, Equatable, Sendable {
-    var voiceCues = true
+    var voiceCueLevel: VoiceCues = .on
+    /// Whether anything is spoken. Also stored on its own, for versions up to 1.1, which
+    /// only know on and off (and treat Reduced as on).
+    var voiceCues: Bool { voiceCueLevel != .off }
     /// Encouragement between the instructions (see Motivation).
     var motivation = true
     var haptics = true
@@ -57,11 +76,35 @@ struct Settings: Codable, Equatable, Sendable {
 
     init() {}
 
+    private enum CodingKeys: String, CodingKey {
+        case voiceCues, voiceCueLevel, motivation, haptics, audioRoute, useMetric, cueOutput, runOn, modifiedAt
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(voiceCues, forKey: .voiceCues)
+        try c.encode(voiceCueLevel, forKey: .voiceCueLevel)
+        try c.encode(motivation, forKey: .motivation)
+        try c.encode(haptics, forKey: .haptics)
+        try c.encode(audioRoute, forKey: .audioRoute)
+        try c.encode(useMetric, forKey: .useMetric)
+        try c.encode(cueOutput, forKey: .cueOutput)
+        try c.encode(runOn, forKey: .runOn)
+        try c.encode(modifiedAt, forKey: .modifiedAt)
+    }
+
     // Tolerant decoding so adding a setting never wipes saved progress.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let d = Settings()
-        voiceCues = try c.decodeIfPresent(Bool.self, forKey: .voiceCues) ?? d.voiceCues
+        // An unknown level (from a newer version) falls back to the plain on/off.
+        if let level = try? c.decodeIfPresent(VoiceCues.self, forKey: .voiceCueLevel) {
+            voiceCueLevel = level
+        } else if let on = try c.decodeIfPresent(Bool.self, forKey: .voiceCues) {
+            voiceCueLevel = on ? .on : .off
+        } else {
+            voiceCueLevel = d.voiceCueLevel
+        }
         motivation = try c.decodeIfPresent(Bool.self, forKey: .motivation) ?? d.motivation
         haptics = try c.decodeIfPresent(Bool.self, forKey: .haptics) ?? d.haptics
         audioRoute = try c.decodeIfPresent(AudioRoute.self, forKey: .audioRoute) ?? d.audioRoute

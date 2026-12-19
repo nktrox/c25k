@@ -34,6 +34,9 @@ segment, a countdown ring, heart rate, distance, what's next and how long is lef
 "Halfway" (runs of 8 min or longer), "One minute left" (runs of 3 min or longer), "Ten seconds",
 and "Workout complete". Each cue also gives a distinct haptic (run = up, walk = down).
 
+**Voice cues** (Settings): *On* says all of the above, *Reduced* only the start of each
+segment and "Workout complete", *Off* nothing (haptics still play).
+
 ## Install on your devices
 
 1. Open the project in Xcode:
