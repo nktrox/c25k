@@ -256,9 +256,6 @@ struct WatchSettingsView: View {
             Toggle("Motivation", isOn: $store.settings.motivation)
                 .disabled(store.settings.voiceCueLevel != .on)
             Toggle("Haptics", isOn: $store.settings.haptics)
-            Picker("Audio", selection: $store.settings.audioRoute) {
-                ForEach(AudioRoute.allCases, id: \.self) { Text($0.label).tag($0) }
-            }
             SampleCueButton()
             Picker("Speak cues on", selection: $store.settings.cueOutput) {
                 ForEach(CueOutput.allCases, id: \.self) { Text($0.label).tag($0) }

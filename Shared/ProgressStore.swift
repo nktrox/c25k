@@ -35,6 +35,8 @@ struct IntervalSplit: Codable, Hashable, Sendable {
     let meters: Double?
 }
 
+/// How the watch plays cues. Chosen automatically since 1.2 (see CueRouting); still
+/// stored in Settings so versions up to 1.1 can read it.
 enum AudioRoute: String, Codable, CaseIterable, Sendable {
     /// Short voice prompts that duck your music (works with the Music app).
     case prompts

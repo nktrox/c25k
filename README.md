@@ -54,18 +54,20 @@ segment and "Workout complete", *Off* nothing (haptics still play).
 A free Apple ID works, but apps installed with one expire after 7 days. A paid developer
 account ($99 a year) lasts a year and lets you use TestFlight.
 
-## ⚠️ Test the audio on your Ultra first
+## How the watch plays cues
 
-watchOS is inconsistent about sending short speech to Bluetooth headphones. Settings › Audio
-offers two modes:
+watchOS is inconsistent about sending short speech to Bluetooth headphones, so the watch
+chooses between two modes itself (`CueSpeaker`, `CueRouting`):
 
-- **Duck music** (default): your music keeps playing and is lowered while a cue speaks.
-  On some watchOS versions the speech may come out of the watch speaker instead of your
-  headphones.
-- **Headphones only**: uses a long-form audio session, which reliably goes to Bluetooth
-  headphones, but it pauses other audio (such as the Music app) for the whole run.
+- **Prompts** (default): your music keeps playing and is lowered while a cue speaks.
+- **Long-form audio**: reliably reaches Bluetooth headphones, but pauses other audio for the
+  rest of the run.
 
-Do a quick test walk with each mode. Haptics always fire either way.
+If a cue comes out of the watch speaker while music is playing (so headphones must be
+connected), the watch switches to long-form audio and replays the cue, and remembers to
+start in that mode next time music is playing. Without music it can't tell whether
+headphones are connected, so it stays with prompts. Verify this on a real watch with
+headphones: the simulator has no Bluetooth. Haptics fire either way.
 
 ## If the app goes away mid-run
 

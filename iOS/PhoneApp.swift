@@ -404,15 +404,6 @@ extension RunDevice {
     }
 }
 
-extension AudioRoute {
-    var note: String {
-        switch self {
-        case .prompts: "Lowers your music while a cue plays. If cues come from the watch speaker, choose Headphones only."
-        case .headphones: "Sends cues to your Bluetooth headphones, and pauses other audio during the run."
-        }
-    }
-}
-
 extension Settings {
     var voiceNote: String {
         switch voiceCueLevel {
@@ -455,12 +446,7 @@ struct SettingsView: View {
             }
             Section {
                 Toggle("Haptics", isOn: $store.settings.haptics)
-                Picker("Audio on watch", selection: $store.settings.audioRoute) {
-                    ForEach(AudioRoute.allCases, id: \.self) { Text($0.label).tag($0) }
-                }
-            } header: { Text("Apple Watch") } footer: {
-                Text(store.settings.audioRoute.note)
-            }
+            } header: { Text("Apple Watch") }
             Section {
                 Toggle("Sync with iCloud", isOn: $store.iCloudSyncEnabled)
             } header: { Text("iCloud") } footer: {
