@@ -92,8 +92,11 @@ syncs through the iPhone. Settings › Sync with iCloud turns it off on that iPh
 
 ## Rating prompt and coffee link
 
-Apple's rating prompt appears after a run that finishes a week, at most once every 60 days
-(`RatingPrompt`). "Buy me a coffee" in Settings › About opens the page in
+Apple's rating prompt appears once a week of the plan is done, at most once every 60 days
+(`RatingPrompt`). Watch runs reach the iPhone only when its app opens, so any week finished
+in the last 14 days counts, unless the latest run was ended early. It asks 2 s after a run's
+summary is closed, or after the app has sat open for 10 s, so it doesn't land on someone who
+opened the app to start a run. "Buy me a coffee" in Settings › About opens the page in
 `CoffeeLink.page`, and shows only to people on the US App Store (Guideline 3.1.1(a)).
 
 ## Ideas for later
