@@ -118,6 +118,9 @@ final class ProgressStore {
 
     private(set) var state: SyncState { didSet { publishNextRun() } }
     private let bridge = SyncBridge()
+    #if os(iOS)
+    private let cloud = CloudSync()
+    #endif
     private let defaultsKey = "c25k.state.v1"
 
     var records: [RunRecord] {
@@ -164,7 +167,45 @@ final class ProgressStore {
         }
         bridge.activate()
         publishNextRun()
+        #if os(iOS)
+        cloud.onReceive = { [weak self] data in
+            Task { @MainActor in self?.mergeFromCloud(data) }
+        }
+        startCloud()
+        #endif
     }
+
+    #if os(iOS)
+    /// Settings › iCloud. Device-only, so turning it off on one iPhone leaves others alone.
+    var iCloudSyncEnabled: Bool {
+        get { cloudEnabled }
+        set {
+            cloudEnabled = newValue
+            CloudSync.isEnabled = newValue
+            if newValue { startCloud() } else { cloud.stop() }
+        }
+    }
+    private var cloudEnabled = CloudSync.isEnabled
+
+    /// Merges in what iCloud has, then makes sure iCloud has everything here too.
+    private func startCloud() {
+        cloud.start()
+        if let data = try? JSONEncoder().encode(state) { cloud.push(data) }
+    }
+
+    private func mergeFromCloud(_ data: Data) {
+        guard let remote = try? JSONDecoder().decode(SyncState.self, from: data) else { return }
+        var merged = state
+        merged.merge(remote)
+        if merged != state {
+            state = merged
+            guard let out = try? JSONEncoder().encode(state) else { return }
+            UserDefaults.standard.set(out, forKey: defaultsKey)
+            bridge.send(out)   // the watch gets runs restored from iCloud too
+        }
+        if merged.hasNews(for: remote), let out = try? JSONEncoder().encode(state) { cloud.push(out) }
+    }
+    #endif
 
     /// Keeps the widgets in step.
     private func publishNextRun() {
@@ -213,6 +254,9 @@ final class ProgressStore {
         guard let data = try? JSONEncoder().encode(state) else { return }
         UserDefaults.standard.set(data, forKey: defaultsKey)
         bridge.send(data)
+        #if os(iOS)
+        cloud.push(data)
+        #endif
     }
 
     private func merge(_ data: Data) {
@@ -224,6 +268,9 @@ final class ProgressStore {
         if let out = try? JSONEncoder().encode(state) {
             UserDefaults.standard.set(out, forKey: defaultsKey)
             bridge.latest = out
+            #if os(iOS)
+            cloud.push(out)   // runs from the watch go to iCloud too
+            #endif
             // Echo back only if we hold something the other side lacked.
             if merged.hasNews(for: remote) { bridge.send(out) }
         }

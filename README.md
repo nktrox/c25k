@@ -77,6 +77,13 @@ stood, as ended early. The GPS route in Health only covers the part after the ap
 Smart Stack). The app writes the next day to the app group `group.<bundle ID>` when progress
 changes, and the widget reads it.
 
+## iCloud
+
+The iPhone keeps a copy of the synced state (runs, erased-run IDs, settings) in the user's
+iCloud key-value storage (`CloudSync`), merged the same way as with the watch, so a new
+iPhone gets its progress back and two iPhones combine rather than overwrite. The watch
+syncs through the iPhone. Settings › Sync with iCloud turns it off on that iPhone.
+
 ## Rating prompt and coffee link
 
 Apple's rating prompt appears after a run that finishes a week, at most once every 60 days

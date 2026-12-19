@@ -83,8 +83,8 @@ struct NotDoneConfirmation: ViewModifier {
             Button(runs == 1 ? "Delete run" : "Delete \(runs) runs", role: .destructive) { store.markNotDone(day) }
         } message: {
             Text(runs == 1
-                 ? "This deletes the run you recorded from History, on your iPhone and watch."
-                 : "This deletes the \(runs) runs you recorded from History, on your iPhone and watch.")
+                 ? "This deletes the run you recorded from History, on your iPhone, watch and iCloud."
+                 : "This deletes the \(runs) runs you recorded from History, on your iPhone, watch and iCloud.")
         }
     }
 }
@@ -420,6 +420,11 @@ struct SettingsView: View {
                 Toggle("Use kilometres", isOn: $store.settings.useMetric)
             }
             Section {
+                Toggle("Sync with iCloud", isOn: $store.iCloudSyncEnabled)
+            } header: { Text("iCloud") } footer: {
+                Text("Keeps your runs and settings in your iCloud account, so a new iPhone picks up where you left off. Only you can see them.")
+            }
+            Section {
                 Link("Help and support", destination: URL(string: "https://nktrox.github.io/hello5k/")!)
                 Link("Privacy policy", destination: URL(string: "https://nktrox.github.io/hello5k/privacy.html")!)
                 if let coffeePage {
@@ -433,7 +438,7 @@ struct SettingsView: View {
                     // On the button, so that where the dialog is a popover it points here.
                     .confirmationDialog("Reset all progress?", isPresented: $confirmReset, titleVisibility: .visible) {
                         Button("Reset", role: .destructive) { store.resetAll() }
-                    } message: { Text("This clears every completed run on both phone and watch.") }
+                    } message: { Text("This clears every completed run on your iPhone, watch and iCloud.") }
             } footer: {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Settings and progress sync with your Apple Watch.")

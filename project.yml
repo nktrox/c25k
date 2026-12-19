@@ -29,6 +29,7 @@ targets:
       path: iOS/C25K.entitlements
       properties:
         com.apple.developer.healthkit: true
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
         com.apple.security.application-groups: [group.$(C25K_BUNDLE_ID)]
     info:
       path: iOS/Info.plist
