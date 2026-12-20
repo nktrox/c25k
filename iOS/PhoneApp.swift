@@ -202,11 +202,8 @@ struct UpNextCard: View {
                 }
                 .font(.caption).foregroundStyle(.secondary)
                 Text(next.title).font(.title3.bold())
-                Text(next.summary).font(.footnote).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                SegmentBar(segments: next.segments).frame(height: 8)
+                DayStrip(segments: next.segments, height: 22)
                     .padding(.top, 6)
-                    .accessibilityHidden(true)
             }
             .padding(.vertical, 4)
             .accessibilityElement(children: .ignore)
@@ -271,7 +268,7 @@ struct WeekDayRow: View {
                         time
                     }
                 }
-                Text(day.summary).font(.caption).foregroundStyle(.secondary)
+                DayStrip(segments: day.segments).padding(.vertical, 2)
                 if let doneLine { Text(doneLine).font(.caption).foregroundStyle(.secondary) }
             }
         }
@@ -446,10 +443,75 @@ struct DayRow: View {
                     Spacer()
                     Text(Format.clock(day.totalSeconds)).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                 }
-                SegmentBar(segments: day.segments).frame(height: 6)
-                Text(day.summary).font(.caption).foregroundStyle(.secondary)
+                DayStrip(segments: day.segments).padding(.vertical, 2)
             }
         }
+    }
+}
+
+/// A day as one picture: its segments to scale, each run labelled with its minutes
+/// ("3 min", or "3" where that's all that fits). Warm-up, walks and cool-down are the
+/// unlabelled cyan and green between. VoiceOver reads the day's summary instead.
+struct DayStrip: View {
+    let segments: [Segment]
+    var baseHeight: CGFloat = 18
+    /// Grows with the text size, so the labels still fit.
+    @ScaledMetric(relativeTo: .caption2) private var scale: CGFloat = 1
+
+    init(segments: [Segment], height: CGFloat = 18) {
+        self.segments = segments
+        baseHeight = height
+    }
+
+    private var height: CGFloat { baseHeight * scale }
+
+    var body: some View {
+        GeometryReader { geo in
+            let total = Double(segments.reduce(0) { $0 + $1.seconds })
+            let gap: CGFloat = 1.5
+            let width = { (s: Segment) in max(1, (geo.size.width + gap) * Double(s.seconds) / total - gap) }
+            // "min" on every run or on none, so one strip doesn't mix "3" and "5 min".
+            let withUnit = segments.filter(\.kind.isRun).allSatisfy { RunMinutes.fits("\(Format.minutes($0.seconds)) min", in: width($0)) }
+            HStack(spacing: gap) {
+                ForEach(Array(segments.enumerated()), id: \.offset) { _, s in
+                    s.kind.color
+                        .frame(width: width(s))
+                        .overlay { if s.kind.isRun { RunMinutes(seconds: s.seconds, withUnit: withUnit) } }
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: height / 3, style: .continuous))
+        }
+        .frame(height: height)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A run's length inside its segment, as long as fits.
+private struct RunMinutes: View {
+    let seconds: Int
+    let withUnit: Bool
+
+    static let font = Font.system(.caption2, design: .rounded, weight: .bold).monospacedDigit()
+
+    /// Whether the label fits a segment this wide, with a little room either side.
+    static func fits(_ text: String, in width: CGFloat) -> Bool {
+        let base = UIFont.preferredFont(forTextStyle: .caption2)
+        let bold = UIFont.systemFont(ofSize: base.pointSize, weight: .bold)
+        let font = bold.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: 0) } ?? bold
+        return (text as NSString).size(withAttributes: [.font: font]).width + 4 <= width
+    }
+
+    var body: some View {
+        let m = Format.minutes(seconds)
+        ViewThatFits(in: .horizontal) {
+            if withUnit { Text("\(m) min") }
+            Text(m)
+            Color.clear
+        }
+        .font(Self.font)
+        .foregroundStyle(PipPalette.ink)
+        .lineLimit(1)
+        .padding(.horizontal, 1)
     }
 }
 
@@ -478,7 +540,7 @@ struct DayDetailView: View {
     var body: some View {
         List {
             Section {
-                SegmentBar(segments: day.segments).frame(height: 14)
+                DayStrip(segments: day.segments, height: 24)
                 LabeledContent("Total", value: Format.clock(day.totalSeconds))
                 LabeledContent("Running", value: Format.clock(day.runSeconds))
             }
