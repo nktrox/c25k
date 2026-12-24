@@ -47,7 +47,19 @@ struct PlanDay: Identifiable, Codable, Hashable, Sendable {
            (0..<main.count / 2).allSatisfy({ main[$0 * 2] == main[0] && main[$0 * 2 + 1] == main[1] }) {
             return "\(main.count / 2) × (Run \(Format.clock(main[0].seconds)) · Walk \(Format.clock(main[1].seconds)))"
         }
-        let lengths = runs.map { Format.minutes($0.seconds) }
+        return unevenRuns
+    }
+
+    /// The day's runs in plain words, for under its title on the iPhone: "6 runs of 1½ min",
+    /// "1 run of 20 min", or each length where they differ: "Runs of 3, 5, 3 and 5 min".
+    var runLengths: String {
+        let runs = segments.filter(\.kind.isRun)
+        guard let first = runs.first, runs.allSatisfy({ $0 == first }) else { return unevenRuns }
+        return "\(runs.count) \(runs.count == 1 ? "run" : "runs") of \(Format.minutes(first.seconds)) min"
+    }
+
+    private var unevenRuns: String {
+        let lengths = segments.filter(\.kind.isRun).map { Format.minutes($0.seconds) }
         let joined = lengths.count > 1 ? lengths.dropLast().joined(separator: ", ") + " and " + lengths.last! : lengths.joined()
         return "Runs of \(joined) min"
     }

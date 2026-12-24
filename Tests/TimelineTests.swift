@@ -21,8 +21,14 @@ final class TimelineTests: XCTestCase {
         XCTAssertEqual(C25KPlan.day(id: "w5d2")?.summary, "Runs of 8 and 8 min")
         XCTAssertEqual(C25KPlan.day(id: "w5d3")?.summary, "Run 20:00")
         XCTAssertEqual(C25KPlan.day(id: "w9d3")?.summary, "Run 30:00")
+        let lengths = ["w1d1": "8 runs of 1 min", "w2d2": "6 runs of 1½ min", "w3d1": "Runs of 1½, 3, 1½ and 3 min",
+                       "w4d1": "Runs of 3, 5, 3 and 5 min", "w5d2": "2 runs of 8 min", "w5d3": "1 run of 20 min"]
+        for (id, text) in lengths { XCTAssertEqual(C25KPlan.day(id: id)?.runLengths, text) }
         // Every day's line is short enough for one line on a phone.
-        for day in C25KPlan.days { XCTAssertLessThanOrEqual(day.summary.count, 32, day.id) }
+        for day in C25KPlan.days {
+            XCTAssertLessThanOrEqual(day.summary.count, 32, day.id)
+            XCTAssertLessThanOrEqual(day.runLengths.count, 32, day.id)
+        }
     }
 
     func testPosition() {
