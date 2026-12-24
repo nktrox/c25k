@@ -49,6 +49,16 @@ Pip's voice is AI-generated.
 
 Hello 5K isn't medical advice. Check with your doctor before starting a new exercise program.
 
+## What's New in 1.2 (4000 max)
+• A fresh Plan tab: what's up next, this week's runs, and the full 9 weeks one tap away. Each day is now one picture of its runs and walks.
+• Your progress syncs with iCloud, so it's there on a new iPhone.
+• New widgets show your next run on your iPhone and your watch face.
+• Cues are more dependable. If something interrupts one, Pip says it again, and the tap that starts each run is longer and easier to notice.
+• Choose how much Pip says: On, Reduced or Off.
+• If the app closes in the middle of a run, open it again and carry on where you were.
+• Your watch picks the best way to play cues through your headphones by itself.
+• A new app icon.
+
 ## Screenshots
 In `screenshots/`, in upload order (no transparency, as App Store Connect requires):
 - `iphone-*`: iPhone 6.9-inch, 1320 × 2868.

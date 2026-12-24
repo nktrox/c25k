@@ -18,7 +18,7 @@
 # Otherwise it opens the archive in Xcode's Organizer to upload by hand.
 set -e
 cd "$(dirname "$0")/.."
-export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode-beta.app/Contents/Developer}"
+export DEVELOPER_DIR="${DEVELOPER_DIR:-$(xcode-select -p)}"
 
 if [ -n "$(git status --porcelain)" ]; then
     echo "Commit or stash your changes first: the build number comes from git." >&2
