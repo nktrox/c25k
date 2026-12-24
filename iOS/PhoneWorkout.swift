@@ -294,6 +294,11 @@ final class PhoneWorkout: NSObject {
         case .cue(let text, let id, let basic):
             let confirm = { [weak self] in if let id { self?.reply(.cuePlaying(id: id)) } }
             guard ProgressStore.shared.settings.voiceCues else { confirm(); return }
+            if let id, !CueRouting.phoneSpeaks(output: ProgressStore.shared.settings.cueOutput, outputs: speaker.outputs) {
+                log.notice("No headphones here, so the watch speaks")
+                reply(.cueDeclined(id: id))
+                return
+            }
             // Without an answer the watch says it itself, so don't start late.
             speaker.say(text, basic: basic ?? false, startWithin: id == nil ? nil : 2, onStart: confirm)
         case .finished(let record):
@@ -302,7 +307,7 @@ final class PhoneWorkout: NSObject {
             status = nil
             starting = nil
             stopActivityUpdates()
-        case .command, .confirmsCues, .cuePlaying:
+        case .command, .confirmsCues, .cuePlaying, .cueDeclined:
             break
         }
     }
@@ -356,6 +361,9 @@ final class PhoneSpeaker {
             stop: { audio.stop() },
             release: { [weak self] in self?.deactivate() }))
     }
+
+    /// Where a cue would come out now.
+    var outputs: [String] { AVAudioSession.sharedInstance().currentRoute.outputs.map { $0.portType.rawValue } }
 
     func activate() {
         try? AVAudioSession.sharedInstance().setCategory(

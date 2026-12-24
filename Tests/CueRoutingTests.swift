@@ -10,6 +10,34 @@ final class CueRoutingTests: XCTestCase {
         XCTAssertEqual(CueRouting.speaker, speaker)
     }
 
+    func testCuesStayWithMusicOnTheWatch() {
+        XCTAssertFalse(CueRouting.speakOnPhone(output: .auto, startedFromPhone: true, musicOnWatch: true))
+        XCTAssertTrue(CueRouting.speakOnPhone(output: .auto, startedFromPhone: true, musicOnWatch: false))
+        for music in [true, false] {
+            XCTAssertFalse(CueRouting.speakOnPhone(output: .auto, startedFromPhone: false, musicOnWatch: music))
+            XCTAssertTrue(CueRouting.speakOnPhone(output: .phone, startedFromPhone: true, musicOnWatch: music), "chosen by hand")
+            XCTAssertFalse(CueRouting.speakOnPhone(output: .watch, startedFromPhone: true, musicOnWatch: music))
+        }
+    }
+
+    func testThePhoneOnlySpeaksIntoHeadphonesUnlessChosen() {
+        let receiver = AVAudioSession.Port.builtInReceiver.rawValue
+        XCTAssertEqual(CueRouting.receiver, receiver)
+        for builtIn in [speaker, receiver] {
+            XCTAssertFalse(CueRouting.phoneSpeaks(output: .auto, outputs: [builtIn]))
+            XCTAssertTrue(CueRouting.phoneSpeaks(output: .phone, outputs: [builtIn]), "chosen by hand")
+        }
+        for port in [AVAudioSession.Port.bluetoothA2DP, .bluetoothLE, .headphones, .usbAudio, .carAudio] {
+            XCTAssertTrue(CueRouting.phoneSpeaks(output: .auto, outputs: [port.rawValue]))
+        }
+        XCTAssertTrue(CueRouting.phoneSpeaks(output: .auto, outputs: []), "unknown")
+    }
+
+    func testADeclinedCueSurvivesTheTripToTheWatch() {
+        guard case .cueDeclined(let id)? = LiveMessage(data: LiveMessage.cueDeclined(id: "a").data) else { return XCTFail() }
+        XCTAssertEqual(id, "a")
+    }
+
     func testSwitchesWhenACueHitsTheSpeakerWhileMusicPlays() {
         XCTAssertTrue(CueRouting.shouldSwitch(outputs: [speaker], otherAudioPlaying: true))
     }

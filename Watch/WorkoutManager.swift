@@ -43,6 +43,9 @@ final class WorkoutManager: NSObject {
     @ObservationIgnored private var lastStatusSent = Date.distantPast
     @ObservationIgnored private var startDate = Date()
     @ObservationIgnored private var speechOnPhone = false
+    /// When music on the watch was first heard, while it keeps playing.
+    @ObservationIgnored private var musicSince: Date?
+    @ObservationIgnored private var lastListened = Date.distantPast
     /// The iPhone asked for this run, and shows a "Starting" screen until it hears back.
     @ObservationIgnored private var phoneIsWaiting = false
     /// Distance from before a recovery whose workout session couldn't be recovered too.
@@ -54,7 +57,7 @@ final class WorkoutManager: NSObject {
     /// The connected iPhone answers each cue (older versions of its app don't).
     @ObservationIgnored private var phoneConfirmsCues = false
     /// The cue the iPhone hasn't said it's playing yet.
-    @ObservationIgnored private var unconfirmedCue: String?
+    @ObservationIgnored private var unconfirmedCue: (id: String, text: String, basic: Bool)?
 
     var isActive: Bool { phase == .running || phase == .paused }
 
@@ -130,6 +133,7 @@ final class WorkoutManager: NSObject {
         let settings = ProgressStore.shared.settings
         plan = day
         phoneIsWaiting = startedFromPhone
+        musicSince = nil
         clock = RunClock(plan: day)
         summary = nil
         heartRate = 0
@@ -138,7 +142,8 @@ final class WorkoutManager: NSObject {
         recoveries = 0
         startDate = .now
         phoneConnected = false
-        speechOnPhone = settings.cueOutput == .phone || (settings.cueOutput == .auto && startedFromPhone)
+        speechOnPhone = CueRouting.speakOnPhone(output: settings.cueOutput, startedFromPhone: startedFromPhone,
+                                                musicOnWatch: false)   // see listenForMusic
 
         phoneConfirmsCues = false
         CueLog.startRun(day.title)
@@ -152,6 +157,7 @@ final class WorkoutManager: NSObject {
         phase = .countdown
         for _ in 0..<seconds {
             speaker.countdownTick()
+            listenForMusic()
             try? await Task.sleep(for: .seconds(1))
             guard phase == .countdown else { return }   // cancelled
         }
@@ -197,6 +203,7 @@ final class WorkoutManager: NSObject {
         clock?.start(at: startDate)
         phase = .running
         startTicker()
+        if speechOnPhone { CueLog.add("Started from iPhone. Music on the watch: \(speaker.musicPlaying ? "yes" : "no")") }
 
         // HealthKit setup finishes in the background so a slow or failing HealthKit
         // never delays the timer, the cues or connecting to the phone.
@@ -414,22 +421,54 @@ final class WorkoutManager: NSObject {
 
     // MARK: Cues
 
+    /// Moves the cues here for the rest of the run if music is playing on the watch. For
+    /// good, because the music may pause, or be paused by a cue in headphones mode.
+    /// It has to have been playing for a moment: a notification's sound doesn't count.
+    private func listenForMusic() {
+        let settings = ProgressStore.shared.settings
+        guard speechOnPhone,
+              !CueRouting.speakOnPhone(output: settings.cueOutput, startedFromPhone: true, musicOnWatch: true)
+        else { return }
+        lastListened = .now
+        guard speaker.musicPlaying else { musicSince = nil; return }
+        let since = musicSince ?? .now
+        musicSince = since
+        guard Date.now.timeIntervalSince(since) >= CueRouting.musicAfter else { return }
+        speakHere(because: "Music on the watch")
+    }
+
+    private func speakHere(because reason: String) {
+        guard speechOnPhone else { return }
+        speechOnPhone = false
+        CueLog.add("\(reason), so cues play here")
+        speaker.prepare(settings: ProgressStore.shared.settings, speechOnPhone: false)
+    }
+
+    /// The iPhone has no headphones: say this cue here, and the rest of them.
+    fileprivate func cueDeclined(id: String) {
+        guard let cue = unconfirmedCue, cue.id == id else { return }
+        unconfirmedCue = nil
+        speakHere(because: "No headphones on the iPhone")
+        speaker.say(cue.text, basic: cue.basic)
+    }
+
     /// Speak on the phone when that's the chosen output and it's connected; otherwise here.
     /// `basic`: when to run or walk, which is worth repeating for longer if it can't be heard.
     private func announce(_ text: String, basic: Bool = false) {
+        listenForMusic()
         guard phoneConnected, speechOnPhone, let s = session else {
             unconfirmedCue = nil
             speaker.say(text, basic: basic)
             return
         }
         let id = UUID().uuidString
-        unconfirmedCue = id
+        unconfirmedCue = (id, text, basic)
         let data = LiveMessage.cue(text, id: id, basic: basic).data
         Task {
             do { try await s.sendToRemoteWorkoutSession(data: data) }
             catch {   // phone dropped out: fall back to the watch
                 connectionLost(s)
-                guard unconfirmedCue == id else { return }
+                guard unconfirmedCue?.id == id else { return }
                 unconfirmedCue = nil
                 CueLog.add("Couldn't reach iPhone: \(text)")
                 speaker.say(text, basic: basic)
@@ -440,7 +479,7 @@ final class WorkoutManager: NSObject {
             // the end of a run, when the connection closes before it can answer.
             guard phoneConfirmsCues, phase != .finished else { return }
             try? await Task.sleep(for: .seconds(2.5))
-            guard unconfirmedCue == id, phase != .finished else { return }
+            guard unconfirmedCue?.id == id, phase != .finished else { return }
             unconfirmedCue = nil
             CueLog.add("iPhone didn't play it: \(text)")
             speaker.say(text, basic: basic)
@@ -448,7 +487,7 @@ final class WorkoutManager: NSObject {
     }
 
     fileprivate func cuePlaying(id: String) {
-        guard unconfirmedCue == id else { return }
+        guard unconfirmedCue?.id == id else { return }
         unconfirmedCue = nil
         CueLog.add("iPhone is playing it")
     }
@@ -473,6 +512,7 @@ final class WorkoutManager: NSObject {
 
     private func tick() {
         if Date.now.timeIntervalSince(lastSaved) > 5 { save() }
+        if speechOnPhone, Date.now.timeIntervalSince(lastListened) >= 1 { listenForMusic() }
         let settings = ProgressStore.shared.settings
         guard phase == .running, let r = clock?.tick(at: .now, distance: distance, voice: settings.voiceCueLevel,
                                                       motivation: settings.motivation) else { return }
@@ -563,6 +603,7 @@ final class WorkoutManager: NSObject {
             phoneConnected = true
             sendStatus()
         case .cuePlaying(let id): cuePlaying(id: id)
+        case .cueDeclined(let id): cueDeclined(id: id)
         case .status, .cue, .finished: break
         }
     }

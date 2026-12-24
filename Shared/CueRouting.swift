@@ -11,8 +11,31 @@ import Foundation
 enum CueRouting {
     /// The output port name of the watch speaker (AVAudioSession.Port.builtInSpeaker).
     static let speaker = "Speaker"
+    /// The iPhone's earpiece (AVAudioSession.Port.builtInReceiver).
+    static let receiver = "Receiver"
     /// Device-only memory: this watch needed the switch before.
     static let rememberedKey = "cuesNeedLongFormAudio"
+
+    /// Seconds of other audio before it counts as music.
+    static let musicAfter = 1.5
+
+    /// Whether the iPhone should speak the cues of a run on the watch. Left to choose, that's
+    /// the device the run was started on, unless music is playing on the watch: then the
+    /// headphones are connected there, and that's where the cues belong.
+    static func speakOnPhone(output: CueOutput, startedFromPhone: Bool, musicOnWatch: Bool) -> Bool {
+        switch output {
+        case .phone: true
+        case .watch: false
+        case .auto: startedFromPhone && !musicOnWatch
+        }
+    }
+
+    /// On the iPhone: whether to speak a cue the watch has sent. Left to choose, only into
+    /// headphones (or a car, or a speaker someone has connected): with none, they may well
+    /// be on the watch, and a phone in a pocket is no place for a cue.
+    static func phoneSpeaks(output: CueOutput, outputs: [String]) -> Bool {
+        output != .auto || outputs.isEmpty || !outputs.allSatisfy { $0 == speaker || $0 == receiver }
+    }
 
     /// After a cue starts: it went to the speaker, and other audio was playing when it did.
     static func shouldSwitch(outputs: [String], otherAudioPlaying: Bool) -> Bool {

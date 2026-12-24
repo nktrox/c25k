@@ -625,6 +625,11 @@ extension RunDevice {
 
 extension Settings {
     var voiceNote: String {
+        guard voiceCues, cueOutput == .auto else { return levelNote }
+        return levelNote + "\n\nAutomatic speaks on the device you start from. Starting from your iPhone, cues still play on the watch if music is playing there, or if no headphones are connected to the iPhone."
+    }
+
+    private var levelNote: String {
         switch voiceCueLevel {
         case .off: "Nothing is spoken."
         case .reduced: "Only says when to run, walk, warm up and cool down."

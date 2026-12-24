@@ -238,7 +238,7 @@ struct StartRunButton: View {
             workout.checkWatchApp()
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(3))
-                if case .missing = workout.watchApp { workout.checkWatchApp() }
+                if workout.watchApp != .installed { workout.checkWatchApp() }
             }
         }
     }

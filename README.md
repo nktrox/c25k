@@ -22,9 +22,11 @@ cues keep firing when the screen is off or your wrist is down.
   heart rate, distance) with its own Pause, Skip and End buttons.
 - A run you start on the watch also appears live on the phone if the phone is nearby.
 
-**Which device speaks the cues:** set in Settings › Speak cues on. The default, *Device I
-start on*, assumes your headphones are paired to the device you started on. *Watch* or
-*iPhone* forces one. If the phone loses its connection mid-run, the watch speaks the cues.
+**Which device speaks the cues:** set in Settings › Speak cues on. The default,
+*Automatic*, uses the device you started on. For a run started from the iPhone, the watch
+takes the cues over for the rest of the run if music is playing on it, or if the iPhone has
+no headphones connected. *Watch* or *iPhone* forces one. (The watch simulator never reports
+other apps' audio, so check the music part on a real watch: the cue log says what it saw.) If the phone loses its connection mid-run, the watch speaks the cues.
 Haptics always play on the watch.
 
 **During a run (watch):** swipe left for Pause / Skip / End. The main screen shows the current

@@ -49,6 +49,9 @@ final class CueSpeaker {
         }
     }
 
+    /// Music or other audio from another app is playing on this watch.
+    var musicPlaying: Bool { AVAudioSession.sharedInstance().isOtherAudioPlaying }
+
     /// `speechOnPhone`: cues are expected to play on the iPhone, so don't take over the
     /// watch's audio with a long-form session (short prompts remain as a fallback).
     func prepare(settings: Settings, speechOnPhone: Bool = false) {

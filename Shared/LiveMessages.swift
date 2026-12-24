@@ -34,6 +34,8 @@ enum LiveMessage: Codable, Sendable {
     case confirmsCues
     /// iPhone to watch: this cue is playing (or the iPhone's voice cues are off).
     case cuePlaying(id: String)
+    /// iPhone to watch: say this cue there, and the rest of them. No headphones here.
+    case cueDeclined(id: String)
 
     var data: Data { (try? JSONEncoder().encode(self)) ?? Data() }
     init?(data: Data) {
@@ -48,7 +50,7 @@ enum CueOutput: String, Codable, CaseIterable, Sendable {
 
     var label: String {
         switch self {
-        case .auto: "Device I start on"
+        case .auto: "Automatic"
         case .watch: "Watch"
         case .phone: "iPhone"
         }
