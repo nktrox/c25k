@@ -31,10 +31,10 @@ struct C25KPhoneApp: App {
             .fullScreenCover(isPresented: .constant(workout.isPresenting)) {
                 LiveRunView().environment(store).environment(workout)
             }
-            .alert("Couldn't start run", isPresented: Binding(
-                get: { workout.errorMessage != nil }, set: { if !$0 { workout.errorMessage = nil } })) {
+            .alert(workout.notice?.title ?? "", isPresented: Binding(
+                get: { workout.notice != nil }, set: { if !$0 { workout.notice = nil } })) {
                 Button("OK", role: .cancel) {}
-            } message: { Text(workout.errorMessage ?? "") }
+            } message: { Text(workout.notice?.message ?? "") }
             .task {
                 #if DEBUG
                 workout.showDemoIfRequested()

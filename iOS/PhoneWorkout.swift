@@ -1,6 +1,7 @@
 import AVFoundation
 import HealthKit
 import Observation
+import os
 import WatchConnectivity
 
 /// iPhone side of a live run, in one of two modes:
@@ -17,7 +18,10 @@ final class PhoneWorkout: NSObject {
     private(set) var starting: PlanDay?
     private(set) var status: LiveStatus?
     private(set) var summary: RunRecord?
-    var errorMessage: String?
+    /// An alert about the last start.
+    var notice: Notice?
+
+    struct Notice { var title: String, message: String }
 
     /// True while the current run is on this iPhone (no watch).
     private(set) var runningOnPhone = false
@@ -45,13 +49,24 @@ final class PhoneWorkout: NSObject {
     @ObservationIgnored private var local: PhoneRunner?
     @ObservationIgnored private let activity = RunActivityController()
     @ObservationIgnored private var activityTimer: Timer?
+    /// When the watch said the run being started began.
+    @ObservationIgnored private var beganAt: Date?
+    /// Counts starts, so that a cancelled one stops waiting.
+    @ObservationIgnored private var startAttempt = 0
+    @ObservationIgnored private let log = Logger(subsystem: "Hello5K", category: "start")
 
     private override init() {
         super.init()
         // Must be set at launch: iOS may launch the app in the background to hand over
         // a workout the watch has started mirroring (also for runs started on the watch).
         health.workoutSessionMirroringStartHandler = { [weak self] mirrored in
+            // Straight away, so that what the watch sends first isn't missed.
+            mirrored.delegate = self
             Task { @MainActor in self?.attach(mirrored) }
+        }
+        ProgressStore.shared.onRunBegan = { [weak self] in
+            guard let self, starting != nil, beganAt == nil else { return }
+            beganAt = .now
         }
     }
 
@@ -100,7 +115,7 @@ final class PhoneWorkout: NSObject {
     }
 
     private func makeRunner(_ day: PlanDay) -> PhoneRunner {
-        errorMessage = nil
+        notice = nil
         summary = nil
         let runner = PhoneRunner(plan: day, health: health, speaker: speaker)
         runner.onStatus = { [weak self] s in self?.status = s }
@@ -121,7 +136,7 @@ final class PhoneWorkout: NSObject {
     /// Launch the watch app into a running workout for `day`.
     func startOnWatch(_ day: PlanDay) async {
         guard !isPresenting else { return }
-        errorMessage = nil
+        notice = nil
         summary = nil
         runningOnPhone = false
         starting = day
@@ -131,28 +146,42 @@ final class PhoneWorkout: NSObject {
             return
         }
 
+        startAttempt += 1
+        let attempt = startAttempt
+        beganAt = nil
         let config = HKWorkoutConfiguration()
         config.activityType = .running
         config.locationType = .outdoor
+        var openFailed = false
         do {
             try await health.startWatchApp(toHandle: config)
         } catch {
-            fail("Couldn't open Hello 5K on your watch. Make sure it's unlocked and on your wrist.")
-            return
+            log.error("Opening the watch app failed: \(error.localizedDescription, privacy: .public)")
+            openFailed = true
         }
 
-        // Tell the watch which day to run (it falls back to the next planned day).
-        for _ in 0..<16 {
-            if ProgressStore.shared.requestWatchStart(day) { break }
-            try? await Task.sleep(for: .milliseconds(250))
-        }
-
-        // Wait for the mirrored session to arrive.
-        for _ in 0..<60 where status == nil && starting != nil {
-            try? await Task.sleep(for: .milliseconds(250))
-        }
-        if status == nil, starting != nil {
-            fail("The run may have started on your watch, but the iPhone couldn't connect to it.")
+        // Tell the watch which day to run (it falls back to the next planned day), then
+        // wait for the mirrored session to arrive.
+        let asked = Date.now
+        var told = false
+        while attempt == startAttempt, starting != nil, status == nil {
+            if !told, beganAt == nil { told = ProgressStore.shared.requestWatchStart(day) }
+            switch WatchStart.outcome(elapsed: Date.now.timeIntervalSince(asked), openFailed: openFailed,
+                                      sinceBegan: beganAt.map { Date.now.timeIntervalSince($0) }) {
+            case .wait:
+                try? await Task.sleep(for: .milliseconds(250))
+            case .startedNotConnected:
+                log.notice("The run began on the watch, but its session hasn't connected")
+                starting = nil
+                notice = Notice(title: "Your run has started",
+                                message: "It's running on your watch. The live view opens here if your iPhone connects to it.")
+            case .noAnswer:
+                starting = nil
+                notice = Notice(title: "No answer from your watch",
+                                message: "Check your watch. If the run is going there, you can carry on without the iPhone.")
+            case .notOpened:
+                fail("Couldn't open Hello 5K on your watch. Make sure it's unlocked and on your wrist.")
+            }
         }
     }
 
@@ -219,12 +248,12 @@ final class PhoneWorkout: NSObject {
 
     private func fail(_ message: String) {
         starting = nil
-        errorMessage = message
+        notice = Notice(title: "Couldn't start run", message: message)
     }
 
     private func attach(_ mirrored: HKWorkoutSession) {
+        log.notice("Connected to the run on the watch")
         session = mirrored
-        mirrored.delegate = self
         speaker.activate()
         reply(.confirmsCues)
     }
@@ -240,6 +269,7 @@ final class PhoneWorkout: NSObject {
             if status == nil { startActivityUpdates() }
             status = s
             starting = nil
+            notice = nil   // it would cover the live screen
         case .cue(let text, let id, let basic):
             let confirm = { [weak self] in if let id { self?.reply(.cuePlaying(id: id)) } }
             guard ProgressStore.shared.settings.voiceCues else { confirm(); return }
@@ -256,11 +286,14 @@ final class PhoneWorkout: NSObject {
         }
     }
 
-    fileprivate func sessionEnded() {
+    /// `ended`: the run is over, rather than out of reach. The watch keeps trying to
+    /// reconnect, so an older session can go away after a newer one has arrived.
+    fileprivate func sessionGone(_ gone: HKWorkoutSession, ended: Bool) {
+        guard gone === session else { return }
         stopActivityUpdates()
         session = nil
         status = nil
-        starting = nil
+        if ended { starting = nil }
         speaker.release()
     }
 }
@@ -269,7 +302,7 @@ extension PhoneWorkout: HKWorkoutSessionDelegate {
     nonisolated func workoutSession(_ s: HKWorkoutSession, didChangeTo to: HKWorkoutSessionState,
                                     from: HKWorkoutSessionState, date: Date) {
         if to == .ended || to == .stopped {
-            Task { @MainActor in self.sessionEnded() }
+            Task { @MainActor in self.sessionGone(s, ended: true) }
         }
     }
 
@@ -281,7 +314,7 @@ extension PhoneWorkout: HKWorkoutSessionDelegate {
     }
 
     nonisolated func workoutSession(_ s: HKWorkoutSession, didDisconnectFromRemoteDeviceWithError error: Error?) {
-        Task { @MainActor in self.sessionEnded() }
+        Task { @MainActor in self.sessionGone(s, ended: false) }
     }
 }
 

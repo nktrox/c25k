@@ -43,10 +43,14 @@ final class WorkoutManager: NSObject {
     @ObservationIgnored private var lastStatusSent = Date.distantPast
     @ObservationIgnored private var startDate = Date()
     @ObservationIgnored private var speechOnPhone = false
+    /// The iPhone asked for this run, and shows a "Starting" screen until it hears back.
+    @ObservationIgnored private var phoneIsWaiting = false
     /// Distance from before a recovery whose workout session couldn't be recovered too.
     @ObservationIgnored private var earlierDistance: Double = 0
     @ObservationIgnored private var lastSaved = Date.distantPast
     @ObservationIgnored private var recoveries = 0
+    /// Tries to reach the iPhone until it answers.
+    @ObservationIgnored private var connecting: Task<Void, Never>?
     /// The connected iPhone answers each cue (older versions of its app don't).
     @ObservationIgnored private var phoneConfirmsCues = false
     /// The cue the iPhone hasn't said it's playing yet.
@@ -79,6 +83,7 @@ final class WorkoutManager: NSObject {
     /// The phone launched us via HKHealthStore.startWatchApp. Its message saying which
     /// day to run usually arrives right after; if it doesn't, run the next planned day.
     func handlePhoneLaunch() {
+        if isActive { answerPhone() }
         guard !isActive, phase != .waitingForPhone, phase != .countdown else { return }
         phase = .waitingForPhone
         Task {
@@ -90,9 +95,24 @@ final class WorkoutManager: NSObject {
     }
 
     private func startRequestedByPhone(_ day: PlanDay) {
+        if isActive { answerPhone() }
         guard !isActive, phase != .countdown else { return }
         phase = .idle
         Task { await start(day, startedFromPhone: true) }
+    }
+
+    /// Tells the iPhone, which is waiting, that a run is going here, and connects to it.
+    private func answerPhone() {
+        if !phoneConnected { connect(after: 0) }
+        guard let day = plan else { return }
+        Task {
+            // Repeated, because a message can get lost and saying it twice does no harm.
+            for _ in 0..<10 {
+                guard isActive, !phoneConnected else { return }
+                ProgressStore.shared.tellPhoneRunBegan(day)
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
     }
 
     // MARK: Controls
@@ -109,6 +129,7 @@ final class WorkoutManager: NSObject {
         guard !isActive, phase != .countdown else { return }
         let settings = ProgressStore.shared.settings
         plan = day
+        phoneIsWaiting = startedFromPhone
         clock = RunClock(plan: day)
         summary = nil
         heartRate = 0
@@ -178,27 +199,50 @@ final class WorkoutManager: NSObject {
         startTicker()
 
         // HealthKit setup finishes in the background so a slow or failing HealthKit
-        // never delays the timer and cues. Then mirror to the phone if it's around;
-        // without a phone that just fails quietly.
-        if let s = session, let b = builder {
+        // never delays the timer, the cues or connecting to the phone.
+        if let b = builder {
             let start = startDate
-            Task {
-                try? await b.beginCollection(at: start)
-                await mirror(s)
-            }
+            Task { try? await b.beginCollection(at: start) }
         }
+        connect(after: 0)
+        if phoneIsWaiting { phoneIsWaiting = false; answerPhone() }
         save()
         tick()
     }
 
-    private func mirror(_ s: HKWorkoutSession) async {
-        do {
-            try await s.startMirroringToCompanionDevice()
-            phoneConnected = true
-            sendStatus()
-        } catch {
-            phoneConnected = false
+    /// Mirrors the run to the iPhone, trying again for as long as the run goes on: the
+    /// iPhone may be out of reach now and back later. Without one it fails quietly.
+    private func connect(after delay: Double) {
+        guard let s = session else { return }
+        connecting?.cancel()
+        connecting = Task {
+            var failures = 0
+            var delay = delay
+            while true {
+                if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
+                guard !Task.isCancelled, isActive, session === s, !phoneConnected else { return }
+                // Starting can succeed with no iPhone there, or fail because it's already
+                // mirroring. Only a message that gets through shows they're connected.
+                try? await s.startMirroringToCompanionDevice()
+                if let data = statusData(), (try? await s.sendToRemoteWorkoutSession(data: data)) != nil {
+                    guard !Task.isCancelled, session === s else { return }
+                    phoneConnected = true
+                    CueLog.add("Connected to iPhone")
+                    return
+                }
+                failures += 1
+                if failures == 1 { CueLog.add("iPhone not connected") }
+                delay = WatchStart.retryDelay(failures: failures)
+            }
         }
+    }
+
+    private func connectionLost(_ s: HKWorkoutSession) {
+        guard session === s, phoneConnected else { return }
+        phoneConnected = false
+        phoneConfirmsCues = false
+        CueLog.add("Lost the iPhone")
+        connect(after: WatchStart.retryDelay(failures: 1))
     }
 
     // MARK: Recovery
@@ -261,7 +305,7 @@ final class WorkoutManager: NSObject {
             if phase == .paused { session?.pause() }
             try? await builder?.beginCollection(at: now)
         }
-        if let s = session { await mirror(s) }
+        connect(after: 0)
     }
 
     /// Saves the Health workout of a run that was dropped too long ago to carry on.
@@ -384,6 +428,7 @@ final class WorkoutManager: NSObject {
         Task {
             do { try await s.sendToRemoteWorkoutSession(data: data) }
             catch {   // phone dropped out: fall back to the watch
+                connectionLost(s)
                 guard unconfirmedCue == id else { return }
                 unconfirmedCue = nil
                 CueLog.add("Couldn't reach iPhone: \(text)")
@@ -438,19 +483,27 @@ final class WorkoutManager: NSObject {
     }
 
     private func sendStatus() {
-        guard phoneConnected, let s = session, let plan, let clock else { return }
+        guard phoneConnected, let s = session, let data = statusData() else { return }
         lastStatusSent = .now
+        Task {
+            do { try await s.sendToRemoteWorkoutSession(data: data) }
+            catch { connectionLost(s) }
+        }
+    }
+
+    private func statusData() -> Data? {
+        guard let plan, let clock else { return nil }
         let status = LiveStatus(dayID: plan.id, paused: phase == .paused, accumulated: clock.accumulated,
                                 resumedAt: clock.resumedAt, heartRate: heartRate, distance: distance,
                                 pace: clock.pace)
-        let data = LiveMessage.status(status).data
-        Task { try? await s.sendToRemoteWorkoutSession(data: data) }
+        return LiveMessage.status(status).data
     }
 
     private func finish(completed: Bool) {
         guard let plan else { return }
         ticker?.invalidate()
         ticker = nil
+        connecting?.cancel()
         let active = clock?.stop(at: .now) ?? 0
         phase = .finished
         RunRecovery.clear()
@@ -505,7 +558,10 @@ final class WorkoutManager: NSObject {
     fileprivate func receive(_ message: LiveMessage) {
         switch message {
         case .command(let command): handle(command)
-        case .confirmsCues: phoneConfirmsCues = true
+        case .confirmsCues:   // the iPhone has just connected
+            phoneConfirmsCues = true
+            phoneConnected = true
+            sendStatus()
         case .cuePlaying(let id): cuePlaying(id: id)
         case .status, .cue, .finished: break
         }
@@ -533,7 +589,7 @@ extension WorkoutManager: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegate
     }
 
     nonisolated func workoutSession(_ s: HKWorkoutSession, didDisconnectFromRemoteDeviceWithError error: Error?) {
-        Task { @MainActor in self.phoneConnected = false }
+        Task { @MainActor in self.connectionLost(s) }
     }
 
     nonisolated func workoutBuilderDidCollectEvent(_ b: HKLiveWorkoutBuilder) {}

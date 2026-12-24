@@ -219,6 +219,9 @@ final class ProgressStore {
         bridge.onReceive = { [weak self] data in
             Task { @MainActor in self?.merge(data) }
         }
+        bridge.onRunBegan = { [weak self] in
+            Task { @MainActor in self?.onRunBegan?() }
+        }
         bridge.onStartRequest = { [weak self] dayID in
             Task { @MainActor in
                 if let day = C25KPlan.day(id: dayID) { self?.onStartRequest?(day) }
@@ -281,7 +284,13 @@ final class ProgressStore {
 
     /// Phone → watch: ask the (just launched) watch app to start this day.
     /// Returns false if the watch app isn't reachable yet.
-    func requestWatchStart(_ day: PlanDay) -> Bool { bridge.sendStartRequest(day.id) }
+    func requestWatchStart(_ day: PlanDay) -> Bool { bridge.sendMessage("start", day.id) }
+
+    /// Watch side: tells the phone that the run it asked for is going.
+    func tellPhoneRunBegan(_ day: PlanDay) { _ = bridge.sendMessage("began", day.id) }
+
+    /// Phone side: called when the watch says a run began.
+    var onRunBegan: (() -> Void)?
 
     /// Watch side: called when the phone asks to start a day.
     var onStartRequest: ((PlanDay) -> Void)?
@@ -416,19 +425,22 @@ final class SyncBridge: NSObject, WCSessionDelegate, @unchecked Sendable {
         if let data = ctx["state"] as? Data { onReceive?(data) }
     }
 
-    // MARK: Start requests (phone → watch, live message; needs the watch app running)
+    // MARK: Starting on the watch (live messages; they need the other app running)
+    // "start" asks the watch to run a day, "began" tells the phone it's under way.
 
     var onStartRequest: (@Sendable (String) -> Void)?
+    var onRunBegan: (@Sendable () -> Void)?
 
-    func sendStartRequest(_ dayID: String) -> Bool {
+    func sendMessage(_ kind: String, _ dayID: String) -> Bool {
         guard WCSession.isSupported(), WCSession.default.activationState == .activated,
               WCSession.default.isReachable else { return false }
-        WCSession.default.sendMessage(["start": dayID], replyHandler: nil)
+        WCSession.default.sendMessage([kind: dayID], replyHandler: nil)
         return true
     }
 
     func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
         if let id = message["start"] as? String { onStartRequest?(id) }
+        if message["began"] != nil { onRunBegan?() }
     }
 
     #if os(iOS)
