@@ -5,7 +5,7 @@ Don't use "C25K" or "Couch to 5K" in any field: both are registered trademarks
 terms and popular app names in metadata.
 
 ## Name (30 max)
-Hello 5K: Slippers to Sneakers
+Hello 5K
 
 ## Subtitle (30 max)
 Walk to Run Plan for Beginners
