@@ -49,6 +49,12 @@ Pip's voice is AI-generated.
 
 Hello 5K isn't medical advice. Check with your doctor before starting a new exercise program.
 
+## What's New in 1.2.1 (4000 max)
+• Starting a run on your watch from your iPhone no longer says it couldn't start when it did, and your watch keeps trying to connect to your iPhone during the run.
+• When you start from your iPhone, cues play on your watch if your music is there, or if your iPhone has no headphones connected.
+• If Hello 5K isn't on your watch yet, the Start button tells you and shows how to install it.
+• Start buttons are easier to read at the largest text sizes.
+
 ## What's New in 1.2 (4000 max)
 • A fresh Plan tab: what's up next, this week's runs, and the full 9 weeks one tap away. Each day is now one picture of its runs and walks.
 • Your progress syncs with iCloud, so it's there on a new iPhone.
