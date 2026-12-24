@@ -116,8 +116,6 @@ final class PhoneWorkout: NSObject {
         status = nil
         local = nil
         stopActivityUpdates()
-        // Let the last phrase play before releasing audio.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [speaker] in speaker.deactivate() }
     }
 
     /// Launch the watch app into a running workout for `day`.
@@ -228,6 +226,12 @@ final class PhoneWorkout: NSObject {
         session = mirrored
         mirrored.delegate = self
         speaker.activate()
+        reply(.confirmsCues)
+    }
+
+    private func reply(_ message: LiveMessage) {
+        guard let session else { return }
+        Task { try? await session.sendToRemoteWorkoutSession(data: message.data) }
     }
 
     fileprivate func receive(_ message: LiveMessage) {
@@ -236,15 +240,18 @@ final class PhoneWorkout: NSObject {
             if status == nil { startActivityUpdates() }
             status = s
             starting = nil
-        case .cue(let text):
-            if ProgressStore.shared.settings.voiceCues { speaker.say(text) }
+        case .cue(let text, let id, let basic):
+            let confirm = { [weak self] in if let id { self?.reply(.cuePlaying(id: id)) } }
+            guard ProgressStore.shared.settings.voiceCues else { confirm(); return }
+            // Without an answer the watch says it itself, so don't start late.
+            speaker.say(text, basic: basic ?? false, startWithin: id == nil ? nil : 2, onStart: confirm)
         case .finished(let record):
             ProgressStore.shared.add(record)
             summary = record
             status = nil
             starting = nil
             stopActivityUpdates()
-        case .command:
+        case .command, .confirmsCues, .cuePlaying:
             break
         }
     }
@@ -254,7 +261,7 @@ final class PhoneWorkout: NSObject {
         session = nil
         status = nil
         starting = nil
-        speaker.deactivate()
+        speaker.release()
     }
 }
 
@@ -282,9 +289,18 @@ extension PhoneWorkout: HKWorkoutSessionDelegate {
 @MainActor
 final class PhoneSpeaker {
     private let audio = CueAudio()
+    private var delivery: CueDelivery!
 
     init() {
         audio.onIdle = { [weak self] in self?.deactivate() }
+        let audio = audio
+        delivery = CueDelivery(output: .init(
+            activate: { _ in try AVAudioSession.sharedInstance().setActive(true) },
+            play: { audio.play($0) },
+            isPlaying: { audio.isPlaying },
+            completed: { audio.completed },
+            stop: { audio.stop() },
+            release: { [weak self] in self?.deactivate() }))
     }
 
     func activate() {
@@ -292,12 +308,17 @@ final class PhoneSpeaker {
             .playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
     }
 
-    func say(_ text: String) {
-        try? AVAudioSession.sharedInstance().setActive(true)
-        audio.play(text)
+    /// `basic`: when to run or walk, which is worth repeating for longer if it can't be heard.
+    func say(_ text: String, basic: Bool = false, startWithin: TimeInterval? = nil, onStart: (() -> Void)? = nil) {
+        delivery.say(text, window: CueDelivery.window(basic: basic), startWithin: startWithin, onStart: onStart)
     }
 
-    func deactivate() {
+    /// Lets go of the audio session, unless a cue is still going: that does so when it ends.
+    func release() {
+        if !delivery.isBusy { deactivate() }
+    }
+
+    private func deactivate() {
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 }

@@ -73,6 +73,7 @@
 		3A755DB7D94930783DD6346F /* 5-minutes-done-looking-great.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 68BF4E8F6799C645C04F6133 /* 5-minutes-done-looking-great.m4a */; };
 		3A7AA637F5D5AA3ACB63DEBE /* start-running-for-3-minutes-run-1-of-4.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 67B4A6E119B6D062BEA5DA53 /* start-running-for-3-minutes-run-1-of-4.m4a */; };
 		3AE0E4C859C45A109B0BF83F /* hi-i-m-pip-your-running-buddy-this-is-our-very-first-run-every-runner-starts-somewhere-and-today-is-our-day.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 815B6FAEEE1A3CF9879F3B3E /* hi-i-m-pip-your-running-buddy-this-is-our-very-first-run-every-runner-starts-somewhere-and-today-is-our-day.m4a */; };
+		3B1AB55897BFCFD79EE2B1EF /* CueLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D152D7BB68BE3E3C2216734 /* CueLog.swift */; };
 		3B250498227E5DDF79AB3C24 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAAB22E06EBFB27E091D736F /* CloudSync.swift */; };
 		3B506DE223CF7AD426ACA333 /* nice-and-easy-there-s-no-rush.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 3B7F8A18B967F2711AB92598 /* nice-and-easy-there-s-no-rush.m4a */; };
 		3B94345EFCD68D011164BCA4 /* NextRunWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 999E5D0EC071BC8295B368AD /* NextRunWidget.swift */; };
@@ -114,8 +115,10 @@
 		5DE8956003273867EAA41FF2 /* start-running-for-1-minute-run-5-of-8.m4a in Resources */ = {isa = PBXBuildFile; fileRef = F8A0AA9B3335268E8F3D6A13 /* start-running-for-1-minute-run-5-of-8.m4a */; };
 		5E277FC6856D6EAB31B11BCF /* workout-complete-that-s-week-5-done-i-m-so-proud-of-you.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 1C81D75E58871F3B7A3FA585 /* workout-complete-that-s-week-5-done-i-m-so-proud-of-you.m4a */; };
 		5FF57973ADF674DBA5F283BC /* start-running-for-5-minutes-run-2-of-4.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 452493171966F4A692E56F24 /* start-running-for-5-minutes-run-2-of-4.m4a */; };
+		6114F1FCE74836A528A8F321 /* CueDeliveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0618C893AD204D48E1A8E0F7 /* CueDeliveryTests.swift */; };
 		61C1634138108D9BFF41593E /* PipStory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C21E8892156668AE07A7F8 /* PipStory.swift */; };
 		621432D7D00EEC9BC1ECE93D /* starting-week-2-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 65684E0D448493AD3471E565 /* starting-week-2-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
+		62684D59C42B9F2C2B0C3355 /* CueLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D152D7BB68BE3E3C2216734 /* CueLog.swift */; };
 		6342FA65E6832F909463C0B9 /* start-running-for-1-minute-run-4-of-8.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 1FF497698A46590DA5A4A167 /* start-running-for-1-minute-run-4-of-8.m4a */; };
 		649DCC9E78E2C6FA86DB4F2D /* CueRouting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A7B7A482A6FBAE0B0BE35E6 /* CueRouting.swift */; };
 		658FA3B69E3A68C5CFC79DD3 /* workout-complete-you-did-it-you-finished-hello-5k-you-re-a-runner.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 8CF807BCA759CEB983960181 /* workout-complete-you-did-it-you-finished-hello-5k-you-re-a-runner.m4a */; };
@@ -140,6 +143,7 @@
 		77BAC52451AAD30A39B1DAF0 /* get-ready-to-run.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 4DC2A51472E2F6B5EEE19EB8 /* get-ready-to-run.m4a */; };
 		78AF4883DD38BF6AE3DFA2B6 /* starting-week-4-day-1-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 4F1580580CB5AF2B39912D07 /* starting-week-4-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */; };
 		7927D729A3EF19BA7129FD6A /* start-running-for-1-minute-run-3-of-8.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 319E74FD30C0F9BF6B280791 /* start-running-for-1-minute-run-3-of-8.m4a */; };
+		7B762754ECB1723AD84A5174 /* CueDelivery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D765B130FE447FF5F174D60 /* CueDelivery.swift */; };
 		7D1C18A0F01FE9F9F8EABAC8 /* starting-week-7-day-3-warm-up-with-a-brisk-5-minute-walk.m4a in Resources */ = {isa = PBXBuildFile; fileRef = E291340D58559E222B1B3CD9 /* starting-week-7-day-3-warm-up-with-a-brisk-5-minute-walk.m4a */; };
 		7D7F3AFD744DD78A21593C2B /* pip-s-tip-drop-your-shoulders-and-keep-your-hands-loose-no-fists.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 07705B1FFA6C9ADCFC481977 /* pip-s-tip-drop-your-shoulders-and-keep-your-hands-loose-no-fists.m4a */; };
 		7E9BC9F73AB67C824AA78BBD /* the-runs-get-longer-this-week-slow-is-fine-just-keep-those-legs-moving.m4a in Resources */ = {isa = PBXBuildFile; fileRef = AC5013BB1542C5B1180E439A /* the-runs-get-longer-this-week-slow-is-fine-just-keep-those-legs-moving.m4a */; };
@@ -271,6 +275,7 @@
 		DE986679E87388F35548AB99 /* CueSpeaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45780E0D1994E878E5C5CC98 /* CueSpeaker.swift */; };
 		E05196C6A6FEDB4734C23CD4 /* CueVoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = E742F2EDB2A07A879EAA6C5F /* CueVoice.swift */; };
 		E1155A92551DA5FAA680F944 /* workout-complete-that-s-week-1-done-i-m-so-proud-of-you.m4a in Resources */ = {isa = PBXBuildFile; fileRef = A4DCC61605AE66838647754D /* workout-complete-that-s-week-1-done-i-m-so-proud-of-you.m4a */; };
+		E27BA5694D416102403AC364 /* CueDelivery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D765B130FE447FF5F174D60 /* CueDelivery.swift */; };
 		E314FBF55FF754EAB205A6D5 /* workout-complete-that-s-week-6-done-i-m-so-proud-of-you.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 54634B066A5E8B8CB98B0579 /* workout-complete-that-s-week-6-done-i-m-so-proud-of-you.m4a */; };
 		E911299EC3C0E0D1F5C72743 /* 25-minutes-done-nearly-there-keep-going.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 344B05A2AE2B682121131639 /* 25-minutes-done-nearly-there-keep-going.m4a */; };
 		E95DA088668C4232A2AB3DBE /* start-running-for-1-and-a-half-minutes-last-run.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 01E72CD8607FF99A9988C0A4 /* start-running-for-1-and-a-half-minutes-last-run.m4a */; };
@@ -377,6 +382,7 @@
 		03CCABD325314D1B32AADB62 /* PhoneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneApp.swift; sourceTree = "<group>"; };
 		043D12E5D8FE268CE983C565 /* workout-ended.m4a */ = {isa = PBXFileReference; path = "workout-ended.m4a"; sourceTree = "<group>"; };
 		05CB2665474F94B74DBBA938 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		0618C893AD204D48E1A8E0F7 /* CueDeliveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CueDeliveryTests.swift; sourceTree = "<group>"; };
 		07705B1FFA6C9ADCFC481977 /* pip-s-tip-drop-your-shoulders-and-keep-your-hands-loose-no-fists.m4a */ = {isa = PBXFileReference; path = "pip-s-tip-drop-your-shoulders-and-keep-your-hands-loose-no-fists.m4a"; sourceTree = "<group>"; };
 		08848B9CEC06F7652685A2BF /* start-running-for-28-minutes.m4a */ = {isa = PBXFileReference; path = "start-running-for-28-minutes.m4a"; sourceTree = "<group>"; };
 		0947C2EE0989322A7B044D58 /* 20-minutes-done-you-re-stronger-than-you-think.m4a */ = {isa = PBXFileReference; path = "20-minutes-done-you-re-stronger-than-you-think.m4a"; sourceTree = "<group>"; };
@@ -432,6 +438,7 @@
 		4AB16BFFFA7818BE7D30E556 /* start-running-for-20-minutes.m4a */ = {isa = PBXFileReference; path = "start-running-for-20-minutes.m4a"; sourceTree = "<group>"; };
 		4AE71D5D1BB31987DD866EAB /* pip-s-tip-run-slowly-enough-to-chat-if-you-can-t-talk-slow-down.m4a */ = {isa = PBXFileReference; path = "pip-s-tip-run-slowly-enough-to-chat-if-you-can-t-talk-slow-down.m4a"; sourceTree = "<group>"; };
 		4B9586D494AD62CEB91A61DF /* RunLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunLiveActivity.swift; sourceTree = "<group>"; };
+		4D765B130FE447FF5F174D60 /* CueDelivery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CueDelivery.swift; sourceTree = "<group>"; };
 		4DC2A51472E2F6B5EEE19EB8 /* get-ready-to-run.m4a */ = {isa = PBXFileReference; path = "get-ready-to-run.m4a"; sourceTree = "<group>"; };
 		4F1580580CB5AF2B39912D07 /* starting-week-4-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-4-day-1-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
 		4F2FF663CE6E52BC14C2CDA8 /* walk-for-1-and-a-half-minutes.m4a */ = {isa = PBXFileReference; path = "walk-for-1-and-a-half-minutes.m4a"; sourceTree = "<group>"; };
@@ -468,6 +475,7 @@
 		88C7C7F2CAD1D110F941524F /* start-running-for-1-and-a-half-minutes-run-5-of-6.m4a */ = {isa = PBXFileReference; path = "start-running-for-1-and-a-half-minutes-run-5-of-6.m4a"; sourceTree = "<group>"; };
 		8CF807BCA759CEB983960181 /* workout-complete-you-did-it-you-finished-hello-5k-you-re-a-runner.m4a */ = {isa = PBXFileReference; path = "workout-complete-you-did-it-you-finished-hello-5k-you-re-a-runner.m4a"; sourceTree = "<group>"; };
 		8D06496D016F5EC279906B4E /* starting-week-1-day-1-warm-up-with-a-brisk-5-minute-walk.m4a */ = {isa = PBXFileReference; path = "starting-week-1-day-1-warm-up-with-a-brisk-5-minute-walk.m4a"; sourceTree = "<group>"; };
+		8D152D7BB68BE3E3C2216734 /* CueLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CueLog.swift; sourceTree = "<group>"; };
 		8E3BBBC56709CB794BA26CB0 /* WorkoutIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutIntents.swift; sourceTree = "<group>"; };
 		90A538478B6398796F5EAEF9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9194352078625771B8E94D7D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -540,7 +548,7 @@
 		F8A0AA9B3335268E8F3D6A13 /* start-running-for-1-minute-run-5-of-8.m4a */ = {isa = PBXFileReference; path = "start-running-for-1-minute-run-5-of-8.m4a"; sourceTree = "<group>"; };
 		FE590D2BC97A34B27DF8E4BA /* C25KWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = C25KWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FE61ECCD5DE55022E0DF8333 /* RatingPrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RatingPrompt.swift; sourceTree = "<group>"; };
-		"TEMP_131E20A0-FA28-486C-90B7-01B6F913AE94" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		"TEMP_4E4E3AE5-30C3-4E32-8748-03767FCA523D" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -560,6 +568,8 @@
 			children = (
 				DAAB22E06EBFB27E091D736F /* CloudSync.swift */,
 				F06EEAAD742858AAC5E5CCAA /* CueClips.swift */,
+				4D765B130FE447FF5F174D60 /* CueDelivery.swift */,
+				8D152D7BB68BE3E3C2216734 /* CueLog.swift */,
 				3A7B7A482A6FBAE0B0BE35E6 /* CueRouting.swift */,
 				E742F2EDB2A07A879EAA6C5F /* CueVoice.swift */,
 				8347815FBA18C54D9FA7931C /* LiveMessages.swift */,
@@ -787,6 +797,7 @@
 			children = (
 				02548E36BE1E89841061A0A3 /* CloudSyncTests.swift */,
 				92DF7C13BBF1ACEB1915C7D4 /* CueClipTests.swift */,
+				0618C893AD204D48E1A8E0F7 /* CueDeliveryTests.swift */,
 				5CC6B1688D17F4736F26C4C7 /* CueRoutingTests.swift */,
 				A1D9D94D2D768E5E753765F9 /* NextDayTests.swift */,
 				5922EADEBEE0D40DEE63E4B1 /* PipStoryTests.swift */,
@@ -800,10 +811,10 @@
 			path = Tests;
 			sourceTree = "<group>";
 		};
-		"TEMP_346FDD44-99E5-48B0-AB79-B6BCC704EE63" /* c25k */ = {
+		"TEMP_7365D524-D77E-4164-A335-2B070698EF48" /* c25k */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_131E20A0-FA28-486C-90B7-01B6F913AE94" /* Signing.xcconfig */,
+				"TEMP_4E4E3AE5-30C3-4E32-8748-03767FCA523D" /* Signing.xcconfig */,
 			);
 			path = c25k;
 			sourceTree = "<group>";
@@ -1228,6 +1239,8 @@
 				3B250498227E5DDF79AB3C24 /* CloudSync.swift in Sources */,
 				486FC88B0FFF9FD6D9F30F36 /* CoffeeLink.swift in Sources */,
 				C034DAF27235D975E2F710B7 /* CueClips.swift in Sources */,
+				E27BA5694D416102403AC364 /* CueDelivery.swift in Sources */,
+				3B1AB55897BFCFD79EE2B1EF /* CueLog.swift in Sources */,
 				F8EB171315630633D0A55F35 /* CueRouting.swift in Sources */,
 				E05196C6A6FEDB4734C23CD4 /* CueVoice.swift in Sources */,
 				7EC3DCEE2BC169A3AC7E2BFB /* LiveMessages.swift in Sources */,
@@ -1256,6 +1269,7 @@
 			files = (
 				08A1384739972372AFD02508 /* CloudSyncTests.swift in Sources */,
 				226DE3AFDFEDC4233D83D612 /* CueClipTests.swift in Sources */,
+				6114F1FCE74836A528A8F321 /* CueDeliveryTests.swift in Sources */,
 				C71E27AD0BB70E430D37BFFB /* CueRoutingTests.swift in Sources */,
 				DA1ED5B029484AE3D321C037 /* NextDayTests.swift in Sources */,
 				A8FD1873539B4390A17FC574 /* PipStoryTests.swift in Sources */,
@@ -1274,6 +1288,8 @@
 			files = (
 				31B9271208A27DBA54E853F6 /* CloudSync.swift in Sources */,
 				0C302B495F2891516983E2FA /* CueClips.swift in Sources */,
+				7B762754ECB1723AD84A5174 /* CueDelivery.swift in Sources */,
+				62684D59C42B9F2C2B0C3355 /* CueLog.swift in Sources */,
 				649DCC9E78E2C6FA86DB4F2D /* CueRouting.swift in Sources */,
 				DE986679E87388F35548AB99 /* CueSpeaker.swift in Sources */,
 				77877CEE8846B3DCE4DF825F /* CueVoice.swift in Sources */,
@@ -1346,7 +1362,7 @@
 /* Begin XCBuildConfiguration section */
 		05AE70D7E0775FCFB5CAA356 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_131E20A0-FA28-486C-90B7-01B6F913AE94" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_4E4E3AE5-30C3-4E32-8748-03767FCA523D" /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -1480,7 +1496,7 @@
 		};
 		7DE947F427D0FEFF0375FAAF /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_131E20A0-FA28-486C-90B7-01B6F913AE94" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_4E4E3AE5-30C3-4E32-8748-03767FCA523D" /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;

@@ -25,9 +25,15 @@ struct LiveStatus: Codable, Equatable, Sendable {
 
 enum LiveMessage: Codable, Sendable {
     case status(LiveStatus)
-    case cue(String)
+    /// `id` is for the iPhone to answer with `cuePlaying` and `basic` says
+    /// it's about when to run or walk (both nil from older watch builds).
+    case cue(String, id: String? = nil, basic: Bool? = nil)
     case finished(RunRecord)
     case command(RemoteCommand)
+    /// iPhone to watch, on connecting: it will answer each cue. Older builds don't.
+    case confirmsCues
+    /// iPhone to watch: this cue is playing (or the iPhone's voice cues are off).
+    case cuePlaying(id: String)
 
     var data: Data { (try? JSONEncoder().encode(self)) ?? Data() }
     init?(data: Data) {

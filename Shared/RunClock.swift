@@ -132,10 +132,13 @@ struct RunClock: Sendable {
         let due = timeline.cues(after: lastCueCheck, through: e)
             .filter { $0.spoken(voice, motivation: motivation) != nil || $0.haptic != .none }
         lastCueCheck = e
-        // If several are due at once (e.g. after a skip), only the latest is relevant.
-        out.cue = due.last
-
         let pos = timeline.position(at: e)
+        // If several are due at once (after a skip, or the app was held up), only the latest
+        // is relevant, except that being told to run or walk comes first while there's
+        // still more than half of it to go.
+        let opening = pos.progress < 0.5 ? due.last { $0.at == timeline.starts[pos.index] } : nil
+        out.cue = opening ?? due.last
+
         if marks.last?.index != pos.index {
             marks.append(Mark(index: pos.index, elapsed: e, distance: distance))
             out.segmentChanged = true

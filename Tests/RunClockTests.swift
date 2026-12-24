@@ -60,6 +60,28 @@ final class RunClockTests: XCTestCase {
         XCTAssertTrue(r.segmentChanged)
     }
 
+    func testHeldUpAppStillSaysToRun() {
+        // Ticks stop just before each run and return well into it, with a later cue due too.
+        for day in C25KPlan.days {
+            let t = Timeline(plan: day)
+            for i in day.segments.indices where day.segments[i].kind.isRun {
+                var c = RunClock(plan: day)
+                c.start(at: t0)
+                let start = Double(t.starts[i])
+                _ = c.tick(at: at(start - 1), distance: 0, motivation: true)
+                let late = Double(day.segments[i].seconds) * 0.45
+                XCTAssertEqual(c.tick(at: at(start + late), distance: 0, motivation: true).cue?.at, t.starts[i], day.id)
+            }
+        }
+    }
+
+    func testHeldUpNearTheEndOfARunSaysTheLatestCue() {
+        var c = RunClock(plan: w1d1)
+        c.start(at: t0)
+        _ = c.tick(at: at(299), distance: 0, motivation: true)
+        XCTAssertEqual(c.tick(at: at(352), distance: 0, motivation: true).cue?.text, "Ten seconds.")
+    }
+
     func testFinishAndIntervals() {
         var c = RunClock(plan: w1d1)
         c.start(at: t0)

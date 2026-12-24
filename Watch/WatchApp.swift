@@ -261,11 +261,28 @@ struct WatchSettingsView: View {
                 ForEach(CueOutput.allCases, id: \.self) { Text($0.label).tag($0) }
             }
             Toggle("Kilometres", isOn: $store.settings.useMetric)
+            NavigationLink("Cue log") { CueLogView() }
             Text(Format.appVersion)
                 .font(.footnote).foregroundStyle(.secondary)
                 .listRowBackground(Color.clear)
         }
         .navigationTitle("Settings")
+    }
+}
+
+/// What happened to each recent cue, newest first (see CueLog).
+struct CueLogView: View {
+    @State private var lines: [String] = []
+
+    var body: some View {
+        List(Array(lines.enumerated()), id: \.offset) { _, line in
+            Text(line).font(.caption2)
+        }
+        .overlay {
+            if lines.isEmpty { Text("Cues from your runs show here.").font(.footnote).foregroundStyle(.secondary) }
+        }
+        .navigationTitle("Cue log")
+        .onAppear { lines = CueLog.lines.reversed() }
     }
 }
 

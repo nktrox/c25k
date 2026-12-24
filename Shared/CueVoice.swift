@@ -8,6 +8,7 @@ import Observation
 final class CueAudio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
     private let synth = AVSpeechSynthesizer()
     private var player: AVAudioPlayer?
+    private var utterance: AVSpeechUtterance?
 
     /// Called when nothing is playing any more (to release the audio session).
     var onIdle: (() -> Void)?
@@ -19,20 +20,27 @@ final class CueAudio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelega
         synth.delegate = self
     }
 
+    /// What was last played got to its end, rather than failing or being cut off.
+    private(set) var completed = false
+
     /// A new cue replaces any that is still playing; the latest one is the one that matters.
-    func play(_ text: String) {
+    /// False if it couldn't start.
+    @discardableResult
+    func play(_ text: String) -> Bool {
+        completed = false
         player?.stop()
         synth.stopSpeaking(at: .immediate)
         if let url = CueClips.url(for: text), let p = try? AVAudioPlayer(contentsOf: url) {
             player = p
             p.delegate = self
-            p.play()
-            return
+            return p.play()
         }
         let u = AVSpeechUtterance(string: text)
         u.voice = CueVoice.best()
         u.prefersAssistiveTechnologySettings = false
+        utterance = u
         synth.speak(u)
+        return true
     }
 
     func stop() {
@@ -45,11 +53,19 @@ final class CueAudio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelega
     }
 
     nonisolated func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) {
-        Task { @MainActor in self.finished() }
+        let id = ObjectIdentifier(u)
+        Task { @MainActor in
+            if let u = self.utterance, ObjectIdentifier(u) == id { self.completed = true }
+            self.finished()
+        }
     }
 
     nonisolated func audioPlayerDidFinishPlaying(_ p: AVAudioPlayer, successfully flag: Bool) {
-        Task { @MainActor in self.finished() }
+        let id = ObjectIdentifier(p)
+        Task { @MainActor in
+            if flag, let p = self.player, ObjectIdentifier(p) == id { self.completed = true }
+            self.finished()
+        }
     }
 }
 

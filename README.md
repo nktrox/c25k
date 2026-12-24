@@ -32,7 +32,8 @@ segment, a countdown ring, heart rate, distance, what's next and how long is lef
 
 **Cues:** spoken at each segment start, plus "Get ready to run" (10 s before a run),
 "Halfway" (runs of 8 min or longer), "One minute left" (runs of 3 min or longer), "Ten seconds",
-and "Workout complete". Each cue also gives a distinct haptic (run = up, walk = down).
+and "Workout complete". Each cue also gives a distinct haptic (run = up, walk = down); the run
+one is the longest, to stand out among notifications.
 
 **Voice cues** (Settings): *On* says all of the above, *Reduced* only the start of each
 segment and "Workout complete", *Off* nothing (haptics still play).
@@ -68,6 +69,13 @@ connected), the watch switches to long-form audio and replays the cue, and remem
 start in that mode next time music is playing. Without music it can't tell whether
 headphones are connected, so it stays with prompts. Verify this on a real watch with
 headphones: the simulator has no Bluetooth. Haptics fire either way.
+
+**When a cue can't be heard:** a cue that can't start, or that something cuts off (a
+notification, Siri, a call), is tried again (`CueDelivery`): for up to 10 s when it says to
+run or walk, 3 s for the rest. If headphones mode stops working, the watch goes back to
+prompts. When the iPhone speaks the cues it answers each one, and the watch says it itself if
+there's no answer within 2.5 s. Settings › Cue log on the watch lists what happened to each
+recent cue (`CueLog`); it stays on the watch.
 
 ## If the app goes away mid-run
 

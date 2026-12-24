@@ -2,6 +2,7 @@ import CoreLocation
 import Foundation
 import HealthKit
 import Observation
+import WatchKit
 
 /// Runs one C25K session on the watch: keeps the app alive with an HKWorkoutSession
 /// (so cues fire with the wrist down / screen off), tracks HR + GPS distance + route,
@@ -46,6 +47,10 @@ final class WorkoutManager: NSObject {
     @ObservationIgnored private var earlierDistance: Double = 0
     @ObservationIgnored private var lastSaved = Date.distantPast
     @ObservationIgnored private var recoveries = 0
+    /// The connected iPhone answers each cue (older versions of its app don't).
+    @ObservationIgnored private var phoneConfirmsCues = false
+    /// The cue the iPhone hasn't said it's playing yet.
+    @ObservationIgnored private var unconfirmedCue: String?
 
     var isActive: Bool { phase == .running || phase == .paused }
 
@@ -113,6 +118,9 @@ final class WorkoutManager: NSObject {
         startDate = .now
         phoneConnected = false
         speechOnPhone = settings.cueOutput == .phone || (settings.cueOutput == .auto && startedFromPhone)
+
+        phoneConfirmsCues = false
+        CueLog.startRun(day.title)
 
         makeSession()
         startLocation()
@@ -226,6 +234,7 @@ final class WorkoutManager: NSObject {
         phoneConnected = false
         recoveries = saved.recoveries + 1
         phase = restored.isRunning ? .running : .paused
+        CueLog.add("Run picked up again")
         save()
         speaker.prepare(settings: ProgressStore.shared.settings, speechOnPhone: speechOnPhone)
         startLocation()
@@ -362,22 +371,50 @@ final class WorkoutManager: NSObject {
     // MARK: Cues
 
     /// Speak on the phone when that's the chosen output and it's connected; otherwise here.
-    private func announce(_ text: String) {
+    /// `basic`: when to run or walk, which is worth repeating for longer if it can't be heard.
+    private func announce(_ text: String, basic: Bool = false) {
         guard phoneConnected, speechOnPhone, let s = session else {
-            speaker.say(text)
+            unconfirmedCue = nil
+            speaker.say(text, basic: basic)
             return
         }
-        let data = LiveMessage.cue(text).data
+        let id = UUID().uuidString
+        unconfirmedCue = id
+        let data = LiveMessage.cue(text, id: id, basic: basic).data
         Task {
             do { try await s.sendToRemoteWorkoutSession(data: data) }
-            catch { speaker.say(text) }   // phone dropped out: fall back to the watch
+            catch {   // phone dropped out: fall back to the watch
+                guard unconfirmedCue == id else { return }
+                unconfirmedCue = nil
+                CueLog.add("Couldn't reach iPhone: \(text)")
+                speaker.say(text, basic: basic)
+                return
+            }
+            CueLog.add("Sent to iPhone: \(text)")
+            // Sent isn't heard: if the phone doesn't say it's playing, say it here. Not at
+            // the end of a run, when the connection closes before it can answer.
+            guard phoneConfirmsCues, phase != .finished else { return }
+            try? await Task.sleep(for: .seconds(2.5))
+            guard unconfirmedCue == id, phase != .finished else { return }
+            unconfirmedCue = nil
+            CueLog.add("iPhone didn't play it: \(text)")
+            speaker.say(text, basic: basic)
         }
+    }
+
+    fileprivate func cuePlaying(id: String) {
+        guard unconfirmedCue == id else { return }
+        unconfirmedCue = nil
+        CueLog.add("iPhone is playing it")
     }
 
     private func fire(_ cue: Timeline.Cue) {
         let settings = ProgressStore.shared.settings
         speaker.haptic(cue.haptic)
-        if let text = cue.spoken(settings.voiceCueLevel, motivation: settings.motivation) { announce(text) }
+        guard let text = cue.spoken(settings.voiceCueLevel, motivation: settings.motivation) else { return }
+        let front = WKApplication.shared().applicationState == .active
+        CueLog.add("Due at \(Format.clock(cue.at))\(front ? "" : ", app not in front"): \(text)")
+        announce(text, basic: cue.basic)
     }
 
     // MARK: Ticking
@@ -419,8 +456,7 @@ final class WorkoutManager: NSObject {
         RunRecovery.clear()
         location.stopUpdatingLocation()
         if !completed { announce("Workout ended.") }
-        // Let the final phrase finish before releasing audio.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [speaker] in speaker.stop() }
+        speaker.stopWhenDone()
 
         let avgHR = builder.flatMap(Self.averageHeartRate)
         let intervals = clock?.intervals(activeSeconds: active, distance: distance) ?? []
@@ -466,7 +502,16 @@ final class WorkoutManager: NSObject {
         Task { try? await rb.insertRouteData(good) }
     }
 
-    fileprivate func handle(_ command: RemoteCommand) {
+    fileprivate func receive(_ message: LiveMessage) {
+        switch message {
+        case .command(let command): handle(command)
+        case .confirmsCues: phoneConfirmsCues = true
+        case .cuePlaying(let id): cuePlaying(id: id)
+        case .status, .cue, .finished: break
+        }
+    }
+
+    private func handle(_ command: RemoteCommand) {
         switch command {
         case .pause: pause()
         case .resume: resume()
@@ -483,10 +528,8 @@ extension WorkoutManager: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegate
     nonisolated func workoutSession(_ s: HKWorkoutSession, didFailWithError error: Error) {}
 
     nonisolated func workoutSession(_ s: HKWorkoutSession, didReceiveDataFromRemoteWorkoutSession data: [Data]) {
-        let commands = data.compactMap { LiveMessage(data: $0) }.compactMap { m -> RemoteCommand? in
-            if case .command(let c) = m { return c } else { return nil }
-        }
-        Task { @MainActor in commands.forEach(self.handle) }
+        let messages = data.compactMap { LiveMessage(data: $0) }
+        Task { @MainActor in messages.forEach(self.receive) }
     }
 
     nonisolated func workoutSession(_ s: HKWorkoutSession, didDisconnectFromRemoteDeviceWithError error: Error?) {
