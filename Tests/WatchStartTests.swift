@@ -23,6 +23,23 @@ final class WatchStartTests: XCTestCase {
         XCTAssertEqual(WatchStart.outcome(elapsed: 12, openFailed: true, sinceBegan: nil), .notOpened)
     }
 
+    func testTheButtonFollowsTheWatchApp() {
+        for runOn in [RunDevice.auto, .watch] {
+            XCTAssertEqual(WatchStart.button(runOn: runOn, watchApp: .missing(seconds: 0)), .waiting)
+            XCTAssertEqual(WatchStart.button(runOn: runOn, watchApp: .missing(seconds: 119)), .waiting)
+            XCTAssertEqual(WatchStart.button(runOn: runOn, watchApp: .missing(seconds: 120)), .install)
+            XCTAssertEqual(WatchStart.button(runOn: runOn, watchApp: .installed), .startOnWatch)
+        }
+    }
+
+    func testWithoutAWatchNothingWaits() {
+        XCTAssertEqual(WatchStart.button(runOn: .auto, watchApp: .noWatch), .startOnPhone)
+        XCTAssertEqual(WatchStart.button(runOn: .watch, watchApp: .noWatch), .startOnWatch)
+        for app in [WatchStart.WatchApp.noWatch, .installed, .missing(seconds: 0), .missing(seconds: 999)] {
+            XCTAssertEqual(WatchStart.button(runOn: .phone, watchApp: app), .startOnPhone)
+        }
+    }
+
     func testRetriesSlowDownToOnceAMinute() {
         XCTAssertEqual((1...7).map { WatchStart.retryDelay(failures: $0) }, [2, 4, 8, 16, 32, 60, 60])
     }

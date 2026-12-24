@@ -203,26 +203,20 @@ struct LiveRunView: View {
 }
 
 /// Start button for the plan header and day screens. Starts where Settings › Run with
-/// says; when that's the watch, a second button runs it on the iPhone instead.
+/// says; when that's the watch, a second button runs it on the iPhone instead. While the
+/// watch app is missing, the main button says so.
 struct StartRunButton: View {
     @Environment(PhoneWorkout.self) private var workout
-    @Environment(ProgressStore.self) private var store
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var showInstallSteps = false
     let day: PlanDay
 
     var body: some View {
-        let onWatch = workout.startsOnWatch
+        let kind = workout.startButton
         VStack(spacing: 12) {
-            Button {
-                Task { await workout.start(day, onWatch: onWatch) }
-            } label: {
-                PipPrimaryLabel {
-                    Label(onWatch ? "Start on Apple Watch" : "Start run", systemImage: onWatch ? "applewatch" : "figure.run")
-                        .labelStyle(CenteredTitleLabel())
-                }
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(PipPalette.orange)
-            if onWatch {
+            mainButton(kind)
+            if kind != .startOnPhone {
                 Button {
                     Task { await workout.start(day, onWatch: false) }
                 } label: {
@@ -235,16 +229,118 @@ struct StartRunButton: View {
             }
         }
         .disabled(workout.isPresenting)
+        .sheet(isPresented: $showInstallSteps) { WatchInstallSteps() }
+        .onChange(of: kind) { _, new in if new != .install { showInstallSteps = false } }
+        // iOS says when the watch app arrives; checking too covers a missed call, and
+        // moves on from waiting to the install steps.
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            workout.checkWatchApp()
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(3))
+                if case .missing = workout.watchApp { workout.checkWatchApp() }
+            }
+        }
+    }
+
+    @ViewBuilder private func mainButton(_ kind: WatchStart.Button) -> some View {
+        switch kind {
+        case .startOnPhone, .startOnWatch:
+            let onWatch = kind == .startOnWatch
+            Button {
+                Task { await workout.start(day, onWatch: onWatch) }
+            } label: {
+                PipPrimaryLabel {
+                    Label(onWatch ? "Start on Apple Watch" : "Start run", systemImage: onWatch ? "applewatch" : "figure.run")
+                        .labelStyle(CenteredTitleLabel())
+                }
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(PipPalette.orange)
+        case .waiting:
+            // Not a disabled button: those dim their text too far to read easily.
+            Label { Text("Waiting for watch app…") } icon: { ProgressView().tint(.secondary) }
+                .labelStyle(CenteredTitleLabel())
+                .font(.headline)
+                .foregroundStyle(.secondary)
+                .frame(minHeight: 50)
+                .padding(.vertical, 7)
+                .background(Color(.tertiarySystemFill), in: Capsule())
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Waiting for watch app")
+        case .install:
+            Button { showInstallSteps = true } label: {
+                Label("Install on Apple Watch", systemImage: "applewatch")
+                    .labelStyle(CenteredTitleLabel())
+                    .font(.headline)
+                    .frame(minHeight: 50)
+                    .overlay(alignment: .trailing) {
+                        if !typeSize.isAccessibilitySize {
+                            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).accessibilityHidden(true)
+                        }
+                    }
+            }
+            .buttonStyle(.bordered)
+            .tint(Color.appTint)
+            .accessibilityHint("Shows how to install it")
+        }
+    }
+}
+
+/// How to put Hello 5K on the watch by hand. An iPhone app can't install it itself.
+struct WatchInstallSteps: View {
+    @Environment(\.dismiss) private var dismiss
+    private let steps: [LocalizedStringKey] = [
+        "Open the **Watch** app on this iPhone.", "Scroll down to **Hello 5K**.", "Tap **Install**.",
+    ]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Install on Apple Watch").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                ForEach(steps.indices, id: \.self) { i in
+                    HStack(spacing: 14) {
+                        Text("\(i + 1)").font(.subheadline.bold()).foregroundStyle(PipPalette.ink)
+                            .frame(minWidth: 28, minHeight: 28)
+                            .background(PipPalette.orange, in: Circle())
+                        Text(steps[i])
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Keep your watch nearby. You can start as soon as it's installed.")
+                    Text("Not using a watch? Choose “iPhone only” in Settings › Run with.")
+                }
+                .font(.footnote).foregroundStyle(.secondary)
+                Button { dismiss() } label: {
+                    Text("Done").font(.headline).frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.bordered).tint(.primary)
+            }
+            .padding(24)
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
     }
 }
 
 /// For full-width buttons: the title sits in the exact centre and the icon hangs just to
 /// its left. Centring icon and title together pushes the title off to the right.
+/// At the accessibility text sizes the title needs the whole width, so there's no icon.
 struct CenteredTitleLabel: LabelStyle {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.title
+            .multilineTextAlignment(.center)
             .overlay(alignment: .leading) {
-                configuration.icon.alignmentGuide(.leading) { $0[.trailing] + 8 }
+                // Hidden rather than left out: an `if` here would lose the alignment guide.
+                configuration.icon
+                    .opacity(typeSize.isAccessibilitySize ? 0 : 1)
+                    .alignmentGuide(.leading) { $0[.trailing] + 8 }
             }
             .frame(maxWidth: .infinity)
     }

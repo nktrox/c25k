@@ -28,19 +28,38 @@ final class PhoneWorkout: NSObject {
 
     var isPresenting: Bool { starting != nil || status != nil || summary != nil }
 
-    /// the app is installed on a paired watch.
-    var watchAvailable: Bool {
-        WCSession.isSupported() && WCSession.default.activationState == .activated
-            && WCSession.default.isPaired && WCSession.default.isWatchAppInstalled
+    /// Hello 5K on the paired watch, as last checked.
+    private(set) var watchApp = WatchStart.WatchApp.noWatch
+
+    /// What the main Start button offers, per Settings › Run with and the watch.
+    var startButton: WatchStart.Button {
+        WatchStart.button(runOn: ProgressStore.shared.settings.runOn, watchApp: watchApp)
     }
 
-    /// Where a run started from the iPhone happens, per Settings › Run with.
-    var startsOnWatch: Bool {
-        switch ProgressStore.shared.settings.runOn {
-        case .auto: watchAvailable
-        case .watch: true
-        case .phone: false
+    /// Where a run started from the iPhone happens.
+    var startsOnWatch: Bool { startButton == .startOnWatch }
+
+    private static let missingSinceKey = "watchMissingSince"
+
+    func checkWatchApp() {
+        guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
+        let defaults = UserDefaults.standard
+        var now = WatchStart.WatchApp.noWatch
+        if WCSession.default.isPaired {
+            if WCSession.default.isWatchAppInstalled {
+                now = .installed
+            } else {
+                // Kept between launches, so the install steps don't take two minutes every time.
+                var since = defaults.double(forKey: Self.missingSinceKey)
+                if since == 0 {
+                    since = Date.now.timeIntervalSince1970
+                    defaults.set(since, forKey: Self.missingSinceKey)
+                }
+                now = .missing(seconds: max(0, Date.now.timeIntervalSince1970 - since))
+            }
         }
+        if case .missing = now {} else { defaults.removeObject(forKey: Self.missingSinceKey) }
+        if now != watchApp { watchApp = now }
     }
 
     @ObservationIgnored private let health = HKHealthStore()
@@ -64,6 +83,8 @@ final class PhoneWorkout: NSObject {
             mirrored.delegate = self
             Task { @MainActor in self?.attach(mirrored) }
         }
+        ProgressStore.shared.onWatchStateChange = { [weak self] in self?.checkWatchApp() }
+        checkWatchApp()
         ProgressStore.shared.onRunBegan = { [weak self] in
             guard let self, starting != nil, beganAt == nil else { return }
             beganAt = .now

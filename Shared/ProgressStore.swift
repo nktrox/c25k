@@ -219,6 +219,9 @@ final class ProgressStore {
         bridge.onReceive = { [weak self] data in
             Task { @MainActor in self?.merge(data) }
         }
+        bridge.onWatchStateChange = { [weak self] in
+            Task { @MainActor in self?.onWatchStateChange?() }
+        }
         bridge.onRunBegan = { [weak self] in
             Task { @MainActor in self?.onRunBegan?() }
         }
@@ -288,6 +291,9 @@ final class ProgressStore {
 
     /// Watch side: tells the phone that the run it asked for is going.
     func tellPhoneRunBegan(_ day: PlanDay) { _ = bridge.sendMessage("began", day.id) }
+
+    /// Phone side: called when a watch is paired or unpaired, or its app comes or goes.
+    var onWatchStateChange: (() -> Void)?
 
     /// Phone side: called when the watch says a run began.
     var onRunBegan: (() -> Void)?
@@ -360,6 +366,7 @@ final class ProgressStore {
 /// comes back. Merging is a union, so repeats are harmless.
 final class SyncBridge: NSObject, WCSessionDelegate, @unchecked Sendable {
     var onReceive: (@Sendable (Data) -> Void)?
+    var onWatchStateChange: (@Sendable () -> Void)?
     private let log = Logger(subsystem: "com.nktrox.c25k", category: "sync")
     private let lock = NSLock()
     private var _latest: Data?
@@ -408,6 +415,7 @@ final class SyncBridge: NSObject, WCSessionDelegate, @unchecked Sendable {
     func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
         if let error { log.error("Activation failed: \(error.localizedDescription, privacy: .public)") }
         if let data = session.receivedApplicationContext["state"] as? Data { onReceive?(data) }
+        onWatchStateChange?()
         resend()
     }
 
@@ -416,7 +424,10 @@ final class SyncBridge: NSObject, WCSessionDelegate, @unchecked Sendable {
     }
 
     #if os(iOS)
-    func sessionWatchStateDidChange(_ session: WCSession) { resend() }
+    func sessionWatchStateDidChange(_ session: WCSession) {
+        onWatchStateChange?()
+        resend()
+    }
     #else
     func sessionCompanionAppInstalledDidChange(_ session: WCSession) { resend() }
     #endif
